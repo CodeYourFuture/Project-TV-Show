@@ -1,8 +1,5 @@
 //You can edit ALL of the code here
-//function setup() {
-// const allEpisodes = getOneEpisode();
-//makePageForEpisodes(allEpisodes);
-//}
+
 const rootElem = document.getElementById("root");
 const episodeCard = document.getElementById("episodes-template");
 
@@ -16,8 +13,9 @@ function makePageForEpisodes(episodeList) {
   const imgMedium = filmCard.querySelector(".episode-image");
 
   imgMedium.src = episodeList.image.medium;
+  imgMedium.alt = episodeList.name;
 
-  filmCard.querySelector(".episode-summary").textContent = episodeList.summary;
+  filmCard.querySelector(".episode-summary").innerHTML = episodeList.summary;
 
   return filmCard;
 }
