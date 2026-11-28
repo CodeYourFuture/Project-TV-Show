@@ -34,6 +34,8 @@ function createTvCard(episode) {
 function makePageForEpisodes(state) {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = "";
+  const selectElem = document.getElementById("select");
+  selectElem.innerHTML = "<option value='all-episodes'>All Episodes</option>"
 
   const filteredEpisodes = state.allEpisodes.filter((episode) =>
     (episode.name.toLowerCase().includes(state.searchTerm.toLowerCase())) ||
