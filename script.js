@@ -14,9 +14,10 @@ function setup() {
 function createTvCard(episode) {
   const template = document.getElementById("tv-show-card");
   const card = template.content.cloneNode(true);
+  const episodeCode = createEpisodeCode(episode);
 
   card.querySelector("h3").textContent =
-    `${episode.name} – ${createEpisodeCode(episode)}`;
+    `${episode.name} – ${episodeCode}`;
   card.querySelector("p").innerHTML = episode.summary;
 
   const img = card.querySelector("img");
@@ -57,12 +58,17 @@ function makePageForEpisodes(state) {
 
 function eventListening(state) {
   const searchBox = document.getElementById("search");
+  const selectElem = document.getElementById("select");
 
   searchBox.addEventListener("input", handleSearchInput);
+  selectElem.addEventListener("click", handleSelect);
 
   function handleSearchInput(event) {
     state.searchTerm = event.target.value;
     makePageForEpisodes(state);
+  }
+  function handleSelect(event) {
+
   }
 }
 
