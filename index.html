@@ -10,6 +10,21 @@
   </head>
 
   <body>
+    <header class="controls">
+      <select id="episode-select" aria-label="Select an episode">
+        <option value="all">Show all episodes</option>
+      </select>
+
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search episodes..."
+        aria-label="Search episodes"
+      />
+
+      <p id="episode-count"></p>
+    </header>
+
     <main>
       <div id="root"></div>
       <template id="template-card-episode">
@@ -19,12 +34,14 @@
         <p class="episode-summary"></p>
       </template>
     </main>
+
     <footer>
       <p>
         All data on this page originally comes from
         <a href="https://tvmaze.com/">TVMaze.com</a>
       </p>
     </footer>
+
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
 
