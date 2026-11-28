@@ -198,5 +198,17 @@ function makeEpisodeCode(season, episodeNumber) {
 
   return `S${seasonCode}E${episodeCode}`;
 }
+// build the search functionality 
+const searchInput = document.getElementById("search");
+searchInput.addEventListener("input",(event) =>{
+  const searchValue = event.target.value;
+  const filteredEpisodes = allEpisodes.filter((episode)=>{
+    return(
+      episode.name.toLowerCase().includes(searchValue.toLowerCase())||
+      episode.summary.toLowerCase().includes(searchValue.toLowerCase())
+    )
+  });
+  makePageForEpisodes(filteredEpisodes)
+});
 
 window.onload = setup;
