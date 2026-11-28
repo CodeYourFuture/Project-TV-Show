@@ -16,6 +16,8 @@ function createTvCard(episode) {
   const card = template.content.cloneNode(true);
   const episodeCode = createEpisodeCode(episode);
 
+  card.querySelector("section").id = episodeCode;
+
   card.querySelector("h3").textContent =
     `${episode.name} – ${episodeCode}`;
   card.querySelector("p").innerHTML = episode.summary;
@@ -61,14 +63,14 @@ function eventListening(state) {
   const selectElem = document.getElementById("select");
 
   searchBox.addEventListener("input", handleSearchInput);
-  selectElem.addEventListener("click", handleSelect);
+  selectElem.addEventListener("change", handleSelect);
 
   function handleSearchInput(event) {
     state.searchTerm = event.target.value;
     makePageForEpisodes(state);
   }
   function handleSelect(event) {
-
+    document.getElementById(event.target.value).scrollIntoView();
   }
 }
 
