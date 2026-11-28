@@ -9,12 +9,23 @@
   </head>
 
   <body>
-     <label>
+    <label>
       Search
-      <input type="search" id="search" name="q" placeholder="Search term" /> 
+      <input type="search" id="search" name="q" placeholder="Search term" />
+    </label>
+    <br>
+    <label>
+      Select
+      <select id="select">
+        <option value="all-episodes">All Episodes</option>
+      </select>
     </label>
     <div id="ep-number-container">
-      <p>Displaying: <span id="displayed-eps-num"></span>/<span id="eps-num"></span></p>
+      <p>
+        Displaying: <span id="displayed-eps-num"></span>/<span
+          id="eps-num"
+        ></span>
+      </p>
     </div>
     <div id="root"></div>
     <footer>
