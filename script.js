@@ -16,7 +16,7 @@ function createTvCard(episode) {
   const card = template.content.cloneNode(true);
 
   card.querySelector("h3").textContent =
-    `${episode.name} – S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+    `${episode.name} – ${createEpisodeCode(episode)}`;
   card.querySelector("p").innerHTML = episode.summary;
 
   const img = card.querySelector("img");
@@ -29,6 +29,10 @@ function createTvCard(episode) {
   link.target = "_blank";
 
   return card;
+}
+
+function createEpisodeCode(episode) {
+  return `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`
 }
 
 function makePageForEpisodes(state) {
@@ -46,6 +50,8 @@ function makePageForEpisodes(state) {
 
   filteredEpisodes.forEach((episode) => {
     rootElem.appendChild(createTvCard(episode));
+    selectElem.innerHTML +=
+      `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
   });
 }
 
