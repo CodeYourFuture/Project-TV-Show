@@ -1,28 +1,35 @@
 //You can edit ALL of the code here
 const template = document.getElementById("episode-card");
+const container = document.getElementById("episodes");
+const searchBox = document.getElementById("search");
+const searchCount = document.getElementById("search-count");
+const episodeSelect = document.getElementById("episode-select");
+
+const state = { episodes: [], searchTerm: "" };
 
 function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
+  state.episodes = getAllEpisodes();
+  populateSelect();
+  makePageForEpisodes(state.episodes);
 }
 
-function makePageForEpisodes(episodeList) {
-  const episodeCards = episodeList.map(createEpisodeCard);
-
-  document.body.append(...episodeCards);
-}
-
-function createEpisodeCard(episode) {
-  const card = template.content.cloneNode(true);
-
-  const episodeCode =
+function getEpisodeCode(episode) {
+  return (
     "S" +
     (episode.season > 9 ? "" : "0") +
     episode.season +
     "E" +
     (episode.number > 9 ? "" : "0") +
-    episode.number;
+    episode.number
+  );
+}
 
+function createEpisodeCard(episode) {
+  const card = template.content.cloneNode(true);
+
+  const episodeCode = getEpisodeCode(episode);
+
+  card.querySelector("section").id = `episode-${episode.id}`;
   card.querySelector("h3").textContent = episode.name + " - " + episodeCode;
   card.querySelector(".episode-image").src = episode.image.medium;
   card.querySelector(".season-number").textContent = `Season ${episode.season}`;
@@ -31,6 +38,50 @@ function createEpisodeCard(episode) {
   card.querySelector(".episode-summary").innerHTML =
     `Summary: ${episode.summary}`;
   return card;
+}
+
+function makePageForEpisodes(episodeList) {
+  const episodeCards = episodeList.map(createEpisodeCard);
+  container.replaceChildren(...episodeCards);
+}
+
+function render() {
+  const filteredEpisodes = state.episodes.filter(function (episode) {
+    return episode.name.toLowerCase().includes(state.searchTerm.toLowerCase());
+  });
+
+  if (state.searchTerm.trim() === "") {
+    searchCount.textContent = "";
+  } else {
+    searchCount.textContent = `Episodes found: ${filteredEpisodes.length}`;
+  }
+
+  makePageForEpisodes(filteredEpisodes);
+}
+
+searchBox.addEventListener("input", function () {
+  state.searchTerm = searchBox.value;
+  render();
+});
+
+episodeSelect.addEventListener("change", function () {
+  state.searchTerm = "";
+  searchBox.value = "";
+  render();
+
+  const target = document.getElementById(`episode-${episodeSelect.value}`);
+  if (target) {
+    target.scrollIntoView({ behavior: "smooth" });
+  }
+});
+
+function populateSelect() {
+  state.episodes.forEach(function (episode) {
+    const option = document.createElement("option");
+    option.value = episode.id;
+    option.textContent = `${getEpisodeCode(episode)} - ${episode.name}`;
+    episodeSelect.append(option);
+  });
 }
 
 window.onload = setup;
