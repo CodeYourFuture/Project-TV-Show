@@ -107,3 +107,26 @@ function filterEpisodesByQuery(episodes, query) {
 		return inName || inSummary;
 	});
 }
+
+function initializePage(allEpisodes) {
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
+
+	const controls = document.createElement("div");
+	controls.className = "controls";
+
+	const count = document.createElement("p");
+	count.id = "episode-count";
+
+	const list = document.createElement("div");
+	list.className = "episode-list";
+
+	function renderEpisodes(episodesToShow, totalCount) {
+		count.textContent = `Displaying ${episodesToShow.length}/${totalCount} episode(s)`;
+		list.replaceChildren();
+
+		for (const episode of episodesToShow) {
+			list.append(createEpisodeCard(episode));
+		}
+	}
+}
