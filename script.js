@@ -1,5 +1,6 @@
 //You can edit ALL of the code here
 let allEpisodes = [];
+const ALL_EPISODES_VALUE = "all";
 
 function setup() {
   allEpisodes = getAllEpisodes();
@@ -22,7 +23,7 @@ function handleSearch() {
     .toLowerCase();
 
   // reset the selector whenever the user types
-  document.getElementById("episode-select").value = "all";
+  document.getElementById("episode-select").value = ALL_EPISODES_VALUE;
 
   const filteredEpisodes = allEpisodes.filter((episode) => {
     const name = episode.name.toLowerCase();
@@ -51,7 +52,7 @@ function handleSelect() {
   // clear the search box when the user picks from the selector
   document.getElementById("search-input").value = "";
 
-  if (selectedValue === "all") {
+  if (selectedValue === ALL_EPISODES_VALUE) {
     makePageForEpisodes(allEpisodes);
     updateCount(allEpisodes.length, allEpisodes.length);
     return;
@@ -75,15 +76,17 @@ function formatEpisodeCode(season, number) {
 }
 
 function updateCount(shown, total) {
-  document.getElementById("episode-count").textContent =
-    `Displaying ${shown}/${total} episodes`;
+  const countElem = document.getElementById("episode-count");
+  if (countElem) {
+    countElem.textContent = `Displaying ${shown}/${total} episodes`;
+  }
 }
 
-function makePageForEpisodes(episodeList) {
+function makePageForEpisodes(filteredEpisodes) {
   const rootElem = document.getElementById("root");
-  rootElem.innerHTML = ""; // clear old cards before showing new ones
+  rootElem.innerHTML = "";
 
-  for (const episode of episodeList) {
+  for (const episode of filteredEpisodes) {
     const card = createEpisodeCard(episode);
     rootElem.appendChild(card);
   }
