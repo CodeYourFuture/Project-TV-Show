@@ -1,4 +1,6 @@
 const SHOWS_URL = "https://api.tvmaze.com/shows";
+const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
+
 const resetButton = document.getElementById("reset-button");
 const backToShowsButton = document.getElementById("back-to-shows");
 
