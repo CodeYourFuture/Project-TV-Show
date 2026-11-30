@@ -92,3 +92,18 @@ function createSearchInput(onSearch) {
 
 	return {label, input};
 }
+
+function filterEpisodesByQuery(episodes, query) {
+	const normalized = query.trim().toLowerCase();
+	if (!normalized) {
+		return episodes;
+	}
+
+	return episodes.filter((episode) => {
+		const inName = episode.name.toLowerCase().includes(normalized);
+		const inSummary = extractPlainText(episode.summary)
+			.toLowerCase()
+			.includes(normalized);
+		return inName || inSummary;
+	});
+}
