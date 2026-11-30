@@ -129,4 +129,29 @@ function initializePage(allEpisodes) {
 			list.append(createEpisodeCard(episode));
 		}
 	}
+
+const { label: selectLabel, select } = createEpisodeSelect(allEpisodes, (code) => {
+    if (!code) {
+      return;
+    }
+    if (searchInput.value) {
+      searchInput.value = "";
+      renderEpisodes(allEpisodes, allEpisodes.length);
+    }
+    const target = document.getElementById(code);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  });
+
+  const { label: searchLabel, input: searchInput } = createSearchInput((query) => {
+    const matches = filterEpisodesByQuery(allEpisodes, query);
+    renderEpisodes(matches, allEpisodes.length);
+  });
+
+  controls.append(selectLabel, select, searchLabel, searchInput, count);
+  rootElem.append(controls, list);
+  renderEpisodes(allEpisodes, allEpisodes.length);
 }
+
+window.onload = setup;
