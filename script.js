@@ -47,3 +47,31 @@ function createEpisodeCard(episode) {
 	card.append(summary);
 	return card;
 }
+
+function createEpisodeSelect(allEpisodes, onSelect) {
+	const label = document.createElement("label");
+	label.htmlFor = "episode-selector";
+	label.textContent = "Jump to episode: ";
+
+	const select = document.createElement("select");
+	select.id = "episode-selector";
+
+	const placeholder = document.createElement("option");
+	placeholder.value = "";
+	placeholder.textContent = "Select an episode...";
+	select.append(placeholder);
+
+	for (const episode of allEpisodes) {
+		const code = formatEpisodeCode(episode);
+		const option = document.createElement("option");
+		option.value = code;
+		option.textContent = `${code} - ${episode.name}`;
+		select.append(option);
+	}
+
+	select.addEventListener("change", (event) => {
+		onSelect(event.target.value);
+	});
+
+	return {label, select};
+}
