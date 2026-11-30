@@ -15,7 +15,6 @@ function setup() {
   selectElem.addEventListener("change", handleSelect);
 }
 
-// ---------- Search ----------
 function handleSearch() {
   const searchTerm = document
     .getElementById("search-input")
@@ -35,14 +34,13 @@ function handleSearch() {
   updateCount(filteredEpisodes.length, allEpisodes.length);
 }
 
-// ---------- Selector ----------
 function populateSelector(episodeList) {
   const selectElem = document.getElementById("episode-select");
 
   for (const episode of episodeList) {
     const option = document.createElement("option");
     option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+    option.textContent = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
     selectElem.appendChild(option);
   }
 }
@@ -60,30 +58,27 @@ function handleSelect() {
   }
 
   const selectedEpisodes = allEpisodes.filter(
-    (episode) => String(episode.id) === selectedValue
+    (episode) => String(episode.id) === selectedValue,
   );
 
   makePageForEpisodes(selectedEpisodes);
   updateCount(selectedEpisodes.length, allEpisodes.length);
 }
 
-// ---------- Helpers ----------
-function formatEpisodeCode(episode) {
+function formatEpisodeCode(season, number) {
   return (
     `S` +
-    String(episode.season).padStart(2, "0") +
+    String(season).padStart(2, "0") +
     `E` +
-    String(episode.number).padStart(2, "0")
+    String(number).padStart(2, "0")
   );
 }
 
 function updateCount(shown, total) {
-  document.getElementById(
-    "episode-count"
-  ).textContent = `Displaying ${shown}/${total} episodes`;
+  document.getElementById("episode-count").textContent =
+    `Displaying ${shown}/${total} episodes`;
 }
 
-// ---------- Page building ----------
 function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = ""; // clear old cards before showing new ones
@@ -96,10 +91,15 @@ function makePageForEpisodes(episodeList) {
 
 function createEpisodeCard(episode) {
   const { name, image, summary } = episode;
-  const episodeCode = formatEpisodeCode(episode);
+  const episodeCode = formatEpisodeCode(episode.season, episode.number);
 
   const templateElem = document.getElementById("template-card-episode");
   const cardClone = templateElem.content.cloneNode(true);
+  const articleElem = cardClone.querySelector(".episode-card");
+  if (articleElem) {
+    articleElem.id = `episode-${episode.id}`;
+  }
+
   cardClone.querySelector(".episode-name").textContent = name;
   cardClone.querySelector(".episode-code").textContent = episodeCode;
 
@@ -111,8 +111,10 @@ function createEpisodeCard(episode) {
   }
 
   if (summary) {
-    cardClone.querySelector(".episode-summary").textContent = summary
-      .replace(/<[^>]*>/g, ""); // removes ALL html tags like <p>, </p>, <b>
+    cardClone.querySelector(".episode-summary").textContent = summary.replace(
+      /<[^>]*>/g,
+      "",
+    ); // removes ALL html tags like <p>, </p>, <b>
   } else {
     cardClone.querySelector(".episode-summary").textContent =
       "No summary available.";
