@@ -2,18 +2,31 @@
 let allEpisodes = [];
 const ALL_EPISODES_VALUE = "all";
 
-function setup() {
-  allEpisodes = getAllEpisodes();
+async function setup() {
+  const rootElem = document.getElementById("root");
+  rootElem.innerHTML = "<p>Loading episodes... Please wait.</p>";
 
-  populateSelector(allEpisodes);
-  makePageForEpisodes(allEpisodes);
-  updateCount(allEpisodes.length, allEpisodes.length);
+  try {
+    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+    allEpisodes = await response.json();
+    rootElem.innerHTML = "";
 
-  const searchInput = document.getElementById("search-input");
-  const selectElem = document.getElementById("episode-select");
+    populateSelector(allEpisodes);
+    makePageForEpisodes(allEpisodes);
+    updateCount(allEpisodes.length, allEpisodes.length);
 
-  searchInput.addEventListener("input", handleSearch);
-  selectElem.addEventListener("change", handleSelect);
+    const searchInput = document.getElementById("search-input");
+    const selectElem = document.getElementById("episode-select");
+
+    searchInput.addEventListener("input", handleSearch);
+    selectElem.addEventListener("change", handleSelect);
+  } catch (error) {
+    console.error(error);
+    rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load episodes. Please check your connection and try again.</p>`;
+  }
 }
 
 function handleSearch() {
