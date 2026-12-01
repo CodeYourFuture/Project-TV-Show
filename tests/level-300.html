@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Level 300 checks: loading and error states</title>
+	</head>
+	<body>
+		<h1>Level 300 checks</h1>
+		<p>
+			Open this page through a local web server (e.g. Live Server), not
+			file://. Each check loads the real page with <code>fetch</code>
+			replaced by a fake that simulates a problem.
+		</p>
+		<ul id="results"></ul>
+		<script>
+			const scenarios = [
+				{
+					name: "Network failure shows an error message",
+					fakeFetch: "() => Promise.reject(new TypeError('Failed to fetch'))",
+					selector: '[role="alert"]',
+				},
+				{
+					name: "Server error (500) shows an error message",
+					fakeFetch:
+						"() => Promise.resolve(new Response('', { status: 500 }))",
+					selector: '[role="alert"]',
+				},
+				{
+					name: "Slow response shows a loading message",
+					fakeFetch: "() => new Promise(() => {})",
+					selector: '[role="status"]',
+				},
+			];
+
+			async function runScenario({ name, fakeFetch, selector }) {
+				const html = await (await fetch("../index.html")).text();
+				const injected = html.replace(
+					"<head>",
+					`<head><base href="../" /><script>window.fetch = ${fakeFetch};<\/script>`,
+				);
+				const frame = document.createElement("iframe");
+				frame.srcdoc = injected;
+				frame.style.display = "none";
+				document.body.append(frame);
+				await new Promise((resolve) => (frame.onload = resolve));
+				await new Promise((resolve) => setTimeout(resolve, 300));
+				const found = frame.contentDocument.querySelector(selector);
+				const item = document.createElement("li");
+				item.textContent = `${found ? "PASS" : "FAIL"}: ${name}`;
+				document.getElementById("results").append(item);
+				frame.remove();
+			}
+
+			(async () => {
+				for (const scenario of scenarios) {
+					await runScenario(scenario);
+				}
+			})();
+		</script>
+	</body>
+</html>
