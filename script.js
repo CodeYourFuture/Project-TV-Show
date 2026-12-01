@@ -5,24 +5,42 @@ const rootElem = document.getElementById("root");
 const searchBox = document.getElementById("search");
 const selectElem = document.getElementById("select");
 
-function fetchEpisodes() {
-  return fetch("https://api.tvmaze.com/shows/82/episodes").then(
-    function (data) {
-      return data.json();
-    },
-  );
-}
+const state = {
+  allEpisodes: [],
+  searchTerm: "",
+};
 
 function setup() {
-  const state = {
-    allEpisodes: getAllEpisodes(),
-    searchTerm: "",
-  };
+  const message = document.getElementById("message");
 
-  document.getElementById("eps-num").textContent = state.allEpisodes.length;
+  message.textContent = "Loading episodes, Please wait...";
 
-  makePageForEpisodes(state);
-  eventListening(state);
+  fetchEpisodes()
+    .then(function (episodes) {
+      state.allEpisodes = episodes;
+
+      document.getElementById("eps-num").textContent = state.allEpisodes.length;
+
+      message.textContent = "";
+
+      makePageForEpisodes(state);
+      eventListening(state);
+    })
+    .catch(function () {
+      message.textContent =
+        "Sorry, we couldn't load the episodes. Please try again later.";
+    });
+}
+
+const episodesSource = "https://api.tvmaze.com/shows/82/episodes";
+
+function fetchEpisodes() {
+  return fetch(episodesSource).then(function (response) {
+    if (!response.ok) {
+      throw new Error("Failed to fetch episodes");
+    }
+    return response.json();
+  });
 }
 
 function createEpisodeCode(episode) {
