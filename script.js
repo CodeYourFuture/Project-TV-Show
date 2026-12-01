@@ -1,11 +1,20 @@
 const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
 
+function showMessage(text, role) {
+	const message = document.createElement("p");
+	message.className = "status-message";
+	message.setAttribute("role", role);
+	message.textContent = text;
+	document.getElementById("root").replaceChildren(message);
+}
+
 async function fetchEpisodes() {
 	const response = await fetch(EPISODES_URL);
 	return response.json();
 }
 
 async function setup() {
+	showMessage("Loading episodes, please wait...", "status");
 	const allEpisodes = await fetchEpisodes();
 	initializePage(allEpisodes);
 }
