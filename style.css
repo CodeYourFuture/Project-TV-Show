@@ -25,3 +25,7 @@
 .episode-card a {
   margin-top: auto;
 }
+.episode-title {
+  border: 1px solid black;
+  border-radius: 5px;
+}
