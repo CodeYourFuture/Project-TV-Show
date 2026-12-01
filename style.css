@@ -49,6 +49,16 @@ article img {
   height: auto;
 }
 
+.status-message {
+  padding: 1rem;
+  background: white;
+}
+
+.status-message[role="alert"] {
+  border-left: 0.25rem solid #b00020;
+  color: #b00020;
+}
+
 a {
   color: #004b91;
 }

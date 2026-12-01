@@ -10,13 +10,23 @@ function showMessage(text, role) {
 
 async function fetchEpisodes() {
 	const response = await fetch(EPISODES_URL);
+	if (!response.ok) {
+		throw new Error(`Request failed with status ${response.status}`);
+	}
 	return response.json();
 }
 
 async function setup() {
 	showMessage("Loading episodes, please wait...", "status");
-	const allEpisodes = await fetchEpisodes();
-	initializePage(allEpisodes);
+	try {
+		const allEpisodes = await fetchEpisodes();
+		initializePage(allEpisodes);
+	} catch (error) {
+		showMessage(
+			"Sorry, the episodes could not be loaded. Please check your connection and try again later.",
+			"alert",
+		);
+	}
 }
 
 function formatEpisodeCode(episode) {
