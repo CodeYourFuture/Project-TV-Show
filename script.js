@@ -10,6 +10,8 @@ function setup() {
     searchTerm: "",
   };
 
+  fetch();
+
   document.getElementById("eps-num").textContent = state.allEpisodes.length;
 
   makePageForEpisodes(state);
@@ -79,3 +81,5 @@ function eventListening(state) {
 }
 
 window.onload = setup;
+
+
