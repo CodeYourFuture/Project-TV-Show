@@ -8,3 +8,11 @@ function formatEpisodeCode(episode) {
 	const number = String(episode.number).padStart(2, "0");
 	return `S${season}E${number}`;
 }
+
+function extractPlainText(htmlString) {
+	if (!htmlString) {
+		return "";
+	}
+	const parsed = new DOMParser().parseFromString(htmlString, "text/html");
+	return parsed.body.textContent || "";
+}
