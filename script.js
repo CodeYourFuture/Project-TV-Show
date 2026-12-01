@@ -1,12 +1,28 @@
 //You can edit ALL of the code here
-function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
-}
+
+const rootElem = document.getElementById("root");
+const episodeCard = document.getElementById("episodes-template");
 
 function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
-}
+  const filmCard = episodeCard.content.cloneNode(true);
+  const season = String(episodeList.season).padStart(2, 0);
+  const episode = String(episodeList.number).padStart(2, 0);
 
+  filmCard.querySelector("h3").textContent =
+    `${episodeList.name}-S${season}E${episode}`;
+  const imgMedium = filmCard.querySelector(".episode-image");
+
+  imgMedium.src = episodeList.image.medium;
+  imgMedium.alt = episodeList.name;
+
+  filmCard.querySelector(".episode-summary").innerHTML = episodeList.summary;
+
+  return filmCard;
+}
+function setup() {
+  const allEpisodes = getAllEpisodes();
+
+  const filmCards = allEpisodes.map(makePageForEpisodes);
+  rootElem.append(...filmCards);
+}
 window.onload = setup;

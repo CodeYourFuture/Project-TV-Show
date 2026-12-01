@@ -1,3 +1,41 @@
 #root {
-  color: red;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 15px;
+  padding: 40px;
+  margin: 0 auto;
+  color: rgb(17, 17, 17);
+  background-color: rgb(225, 228, 230);
+}
+* {
+  box-sizing: border-box;
+}
+#episode-card {
+  border: 1px;
+  border-style: ridge;
+  border-radius: 5px;
+  padding: 0 20px 20px 20px;
+  text-align: center;
+  margin: 20px;
+  background-color: white;
+}
+p {
+  font-size: 1em;
+  text-align: left;
+  color: gray;
+  line-height: 1.5;
+  padding: 5px 5px 7px 5px;
+}
+h3 {
+  border: 1px solid;
+  border-radius: 5px;
+  padding: 20px 20px 20px 20px;
+  margin: 0 0 5px 0;
+  text-align: center;
+  font-weight: 900;
+}
+img {
+  width: 100%;
+  max-width: 250px;
+  margin: 20px 20px 0px 20px;
 }

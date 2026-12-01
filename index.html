@@ -9,12 +9,22 @@
   </head>
 
   <body>
-    <div id="root"></div>
-
+    <div id="root">
+      <template id="episodes-template">
+        <section id="episode-card">
+          <h3 class="episode-title">Episode Title</h3>
+          <img class="episode-image" src="" alt=" " />
+          <p class="episode-summary">Episode Summary</p>
+        </section>
+      </template>
+    </div>
+    <a href="https://www.tvmaze.com/api#licensing"
+      >Data Provided by TVmaze.com</a
+    >
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
 
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script src="script.js" type="module"></script>
   </body>
 </html>
