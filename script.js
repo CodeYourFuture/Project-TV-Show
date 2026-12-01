@@ -14,9 +14,12 @@ function setup() {
 function createTvCard(episode) {
   const template = document.getElementById("tv-show-card");
   const card = template.content.cloneNode(true);
+  const episodeCode = createEpisodeCode(episode);
+
+  card.querySelector("section").id = episodeCode;
 
   card.querySelector("h3").textContent =
-    `${episode.name} – S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+    `${episode.name} – ${episodeCode}`;
   card.querySelector("p").innerHTML = episode.summary;
 
   const img = card.querySelector("img");
@@ -31,9 +34,15 @@ function createTvCard(episode) {
   return card;
 }
 
+function createEpisodeCode(episode) {
+  return `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`
+}
+
 function makePageForEpisodes(state) {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = "";
+  const selectElem = document.getElementById("select");
+  selectElem.innerHTML = "<option value='all-episodes'>All Episodes</option>"
 
   const filteredEpisodes = state.allEpisodes.filter((episode) =>
     (episode.name.toLowerCase().includes(state.searchTerm.toLowerCase())) ||
@@ -44,17 +53,24 @@ function makePageForEpisodes(state) {
 
   filteredEpisodes.forEach((episode) => {
     rootElem.appendChild(createTvCard(episode));
+    selectElem.innerHTML +=
+      `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
   });
 }
 
 function eventListening(state) {
   const searchBox = document.getElementById("search");
+  const selectElem = document.getElementById("select");
 
   searchBox.addEventListener("input", handleSearchInput);
+  selectElem.addEventListener("change", handleSelect);
 
   function handleSearchInput(event) {
     state.searchTerm = event.target.value;
     makePageForEpisodes(state);
+  }
+  function handleSelect(event) {
+    document.getElementById(event.target.value).scrollIntoView();
   }
 }
 
