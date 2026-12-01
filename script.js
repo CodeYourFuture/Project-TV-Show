@@ -1,5 +1,12 @@
-function setup() {
-	const allEpisodes = getAllEpisodes();
+const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
+
+async function fetchEpisodes() {
+	const response = await fetch(EPISODES_URL);
+	return response.json();
+}
+
+async function setup() {
+	const allEpisodes = await fetchEpisodes();
 	initializePage(allEpisodes);
 }
 
