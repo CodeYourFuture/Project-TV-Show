@@ -1,16 +1,23 @@
 //You can edit ALL of the code here
+
 const template = document.getElementById("tv-show-card");
 const rootElem = document.getElementById("root");
 const searchBox = document.getElementById("search");
 const selectElem = document.getElementById("select");
+
+function fetchEpisodes() {
+  return fetch("https://api.tvmaze.com/shows/82/episodes").then(
+    function (data) {
+      return data.json();
+    },
+  );
+}
 
 function setup() {
   const state = {
     allEpisodes: getAllEpisodes(),
     searchTerm: "",
   };
-
-  fetch();
 
   document.getElementById("eps-num").textContent = state.allEpisodes.length;
 
@@ -81,5 +88,3 @@ function eventListening(state) {
 }
 
 window.onload = setup;
-
-
