@@ -47,3 +47,22 @@ function createEpisodeCard(episode) {
 	card.append(summary);
 	return card;
 }
+
+function initializePage(allEpisodes) {
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
+
+	const count = document.createElement("p");
+	count.textContent = `Got ${allEpisodes.length} episode(s)`;
+
+	const list = document.createElement("div");
+	list.className = "episode-list";
+
+	for (const episode of allEpisodes) {
+		list.append(createEpisodeCard(episode));
+	}
+
+	rootElem.append(count, list);
+}
+
+window.onload = setup;
