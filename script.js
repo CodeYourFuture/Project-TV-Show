@@ -10,7 +10,7 @@ function setup() {
     searchTerm: "",
   };
 
-  document.getElementById("eps-num").textContent = `${getAllEpisodes().length}`;
+  document.getElementById("eps-num").textContent = state.allEpisodes.length;
 
   makePageForEpisodes(state);
   eventListening(state);
