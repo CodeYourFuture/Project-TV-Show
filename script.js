@@ -17,7 +17,7 @@ function setup() {
 
   fetchEpisodes().then((episodes) => {
     state.episodes = episodes;
-    populateSelect();
+    populateSelect(state.episodes);
     makePageForEpisodes(state.episodes);
   });
 }
@@ -69,6 +69,7 @@ function render() {
   }
 
   makePageForEpisodes(filteredEpisodes);
+  populateSelect(filteredEpisodes);
 }
 
 searchBox.addEventListener("input", function () {
@@ -79,7 +80,6 @@ searchBox.addEventListener("input", function () {
 episodeSelect.addEventListener("change", function () {
   state.searchTerm = "";
   searchBox.value = "";
-  render();
 
   const target = document.getElementById(`episode-${episodeSelect.value}`);
   if (target) {
@@ -87,8 +87,11 @@ episodeSelect.addEventListener("change", function () {
   }
 });
 
-function populateSelect() {
-  state.episodes.forEach(function (episode) {
+function populateSelect(episodeList) {
+  episodeSelect.innerHTML =
+    "<option value='all'>All episodes</option>";
+
+  episodeList.forEach(function (episode) {
     const option = document.createElement("option");
     option.value = episode.id;
     option.textContent = `${getEpisodeCode(episode)} - ${episode.name}`;
