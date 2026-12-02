@@ -13,17 +13,17 @@ function makePageForEpisodes(episodeList) {
     const filmTitle = document.createElement("h3");
     filmTitle.textContent = episode.name;
     filmCard.appendChild(filmTitle);
-    const filmSeason = document.createElement("h3");
+    const filmSeason = document.createElement("p");
     filmSeason.textContent = episode.season;
     filmCard.appendChild(filmSeason);
-    const filmNumber = document.createElement("h3");
+    const filmNumber = document.createElement("p");
     filmNumber.textContent = episode.number;
     filmCard.appendChild(filmNumber);
-    const filmRuntime = document.createElement("h3");
+    const filmRuntime = document.createElement("p");
     filmRuntime.textContent = episode.runtime;
     filmCard.appendChild(filmRuntime);
-    const filmImage = document.createElement("h3");
-    filmImage.textContent = episode.image;
+    const filmImage = document.createElement("img");
+    filmImage.src = episode.image.medium;
     filmCard.appendChild(filmImage);
   }
 }
