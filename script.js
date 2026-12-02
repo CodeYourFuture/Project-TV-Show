@@ -8,10 +8,14 @@ function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
   rootElem.textContent = `Got ${episodeList.length} episode(s)`;
   for (const episode of episodeList) {
-    episode.name;
-    episode.season;
-    episode.number;
-    episode.image;
+    const filmCard = document.createElement("div");
+    rootElem.appendChild(filmCard);
+    const filmTitle = document.createElement("h3");
+    filmTitle.textContent = episode.name;
+    filmCard.appendChild(filmTitle);
+    const filmSeason = document.createElement("h3");
+    filmSeason.textContent = episode.season;
+    filmCard.appendChild(filmSeason);
   }
 }
 
