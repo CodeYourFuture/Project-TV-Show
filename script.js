@@ -8,9 +8,18 @@ const episodeSelect = document.getElementById("episode-select");
 const state = { episodes: [], searchTerm: "" };
 
 function setup() {
-  state.episodes = getAllEpisodes();
-  populateSelect();
-  makePageForEpisodes(state.episodes);
+  const endpoint = "https://api.tvmaze.com/shows/82/episodes";
+
+  const fetchEpisodes = async () => {
+    const response = await fetch(endpoint);
+    return await response.json();
+  };
+
+  fetchEpisodes().then((episodes) => {
+    state.episodes = episodes;
+    populateSelect();
+    makePageForEpisodes(state.episodes);
+  });
 }
 
 function getEpisodeCode(episode) {
