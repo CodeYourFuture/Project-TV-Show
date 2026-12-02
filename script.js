@@ -10,3 +10,14 @@ function makePageForEpisodes(episodeList) {
 }
 
 window.onload = setup;
+// set up film card in the uI
+// set up title
+// title for the film card
+/// film card to the dom
+
+const filmCard = document.createElement("section");
+const title = document.createElement("h1");
+filmCard.textContent = film.title;
+filmCard.AppendChild(title);
+
+document.body.appendChild(filmCard);
