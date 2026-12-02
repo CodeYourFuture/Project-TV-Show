@@ -47,7 +47,10 @@ function makePageForEpisodes(episodeList) {
 
 function render() {
   const filteredEpisodes = state.episodes.filter(function (episode) {
-    return episode.name.toLowerCase().includes(state.searchTerm.toLowerCase());
+    return (
+      episode.name.toLowerCase().includes(state.searchTerm.toLowerCase()) ||
+      episode.summary.toLowerCase().includes(state.searchTerm.toLowerCase())
+    );
   });
 
   if (state.searchTerm.trim() === "") {
