@@ -7,17 +7,18 @@ function setup() {
 function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
   rootElem.textContent = `Got ${episodeList.length} episode(s)`;
+  for (const episode of episodeList) {
+    episode.name;
+    episode.season;
+    episode.number;
+    episode.image;
+  }
 }
 
 window.onload = setup;
-// set up film card in the uI
-// set up title
-// title for the film card
-/// film card to the dom
 
-const filmCard = document.createElement("section");
-const title = document.createElement("h1");
-filmCard.textContent = film.title;
-filmCard.AppendChild(title);
+// const filmTitle = document.createElement("h3");
+// filmTitle.textContent = episode.name;
+// console.log(filmTitle);
 
-document.body.appendChild(filmCard);
+// document.body.appendChild(filmCard);
