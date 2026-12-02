@@ -6,7 +6,9 @@ function setup() {
 
 function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
+  document.getElementById("episode-count").textContent =
+    `Got ${episodeList.length} episode(s)`;
+
   for (const episode of episodeList) {
     const season = String(episode.season);
     const number = String(episode.number);
@@ -26,9 +28,6 @@ function makePageForEpisodes(episodeList) {
     const filmImage = document.createElement("img");
     filmImage.src = episode.image.medium;
     filmCard.appendChild(filmImage);
-    const filmSummary = document.createElement("p");
-    filmSummary.innerHTML = episode.summary;
-    filmCard.appendChild(filmSummary);
   }
 }
 
