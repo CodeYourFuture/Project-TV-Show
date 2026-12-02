@@ -4,6 +4,7 @@
 
 body {
   background-color: #1a4b76;
+  line-height: 1.5;
 }
 
 #root div {
@@ -17,8 +18,39 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
   padding: 20px;
+  /* centered content */
+  text-align: center;
 }
 
 #root img {
+  /* card filled 90% + smooth transition  */
+  width: 90%;
   border-radius: 12px;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+/* on hoover enlargement + box-shadow */
+img:hover {
+  transform: scale(1.1);
+  box-shadow: 8px 8px 12px rgba(10, 37, 64, 0.6);
+}
+/* footer added and styled */
+footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #0a2540;
+  color: #e0eaf3;
+  border-top: 2px solid #829fba;
+  padding: 20px;
+  margin-top: 20px;
+  font-size: 0.95rem;
+}
+
+footer a {
+  color: #90caf9;
+  font-weight: bold;
+  text-decoration: none;
+  transition: color 0.3s ease;
 }
