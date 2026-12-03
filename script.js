@@ -9,11 +9,11 @@ const showSelect = document.getElementById("show-select");
 const state = { episodes: [], searchTerm: "" };
 
 function setup() {
-  const endpoint = "https://api.tvmaze.com/shows/82/episodes";
+  const showsUrl = "https://api.tvmaze.com/shows/82/episodes";
 
   const fetchEpisodes = async () => {
     try {
-      const response = await fetch(endpoint);
+      const response = await fetch(showsUrl);
       return await response.json();
     } catch (error) {
       document.getElementById("failure-msg").innerText = "Failed to load data.";
