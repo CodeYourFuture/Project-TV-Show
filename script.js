@@ -7,25 +7,55 @@ const episodeSelect = document.getElementById("episode-select");
 const showSelect = document.getElementById("show-select");
 
 const state = { episodes: [], searchTerm: "" };
+const episodeCache = {};
 
 function setup() {
-  const episodeUrl = "https://api.tvmaze.com/shows/82/episodes";
-  const showsUrl = "https://api.tvmaze.com/shows";
-  const fetchEpisodes = async (episodeUrl) => {
+  const fetchData = async (url) => {
     try {
-      const response = await fetch();
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Request failed: ${response.status}`);
+      }
       return await response.json();
     } catch (error) {
       document.getElementById("failure-msg").innerText = "Failed to load data.";
+      return [];
+    } finally {
       document.getElementById("loading-msg").setAttribute("hidden", "hidden");
     }
   };
 
-  fetchEpisodes().then((episodes) => {
+  const showUrl = "https://api.tvmaze.com/shows";
+  const episodeUrl = "https://api.tvmaze.com/shows/82/episodes";
+
+  fetchData(showUrl).then((shows) => {
+    shows.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
+    populateShowsSelect(shows);
+    showSelect.value = "82";
+  });
+
+  fetchData(episodeUrl).then((episodes) => {
     state.episodes = episodes;
     populateSelect(state.episodes);
     makePageForEpisodes(state.episodes);
-    document.getElementById("loading-msg").setAttribute("hidden", "hidden");
+  });
+
+  showSelect.addEventListener("change", function () {
+    const showId = showSelect.value;
+    const episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
+    document.getElementById("loading-msg").removeAttribute("hidden");
+
+    fetchData(episodesUrl).then((episodes) => {
+      state.episodes = episodes;
+      state.searchTerm = "";
+      searchBox.value = "";
+      searchCount.textContent = "";
+      populateSelect(state.episodes);
+      makePageForEpisodes(state.episodes);
+    });
   });
 }
 
@@ -93,6 +123,15 @@ episodeSelect.addEventListener("change", function () {
     target.scrollIntoView({ behavior: "smooth" });
   }
 });
+
+function populateShowsSelect(shows) {
+  shows.forEach(function (show) {
+    const option = document.createElement("option");
+    option.value = show.id;
+    option.textContent = show.name;
+    showSelect.append(option);
+  });
+}
 
 function populateSelect(episodeList) {
   episodeSelect.innerHTML = "<option value='all'>All episodes</option>";
