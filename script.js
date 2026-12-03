@@ -8,9 +8,25 @@ const episodeSelect = document.getElementById("episode-select");
 const state = { episodes: [], searchTerm: "" };
 
 function setup() {
-  state.episodes = getAllEpisodes();
-  populateSelect();
-  makePageForEpisodes(state.episodes);
+  const endpoint = "https://api.tvmaze.com/shows/82/episodes";
+
+  const fetchEpisodes = async () => {
+    try {
+      const response = await fetch(endpoint);
+      return await response.json();
+    } catch (error) {
+      document.getElementById("failure-msg").innerText = "Failed to load data.";
+      document.getElementById("loading-msg").setAttribute("hidden", "hidden");
+    };
+
+  };
+
+  fetchEpisodes().then((episodes) => {
+    state.episodes = episodes;
+    populateSelect(state.episodes);
+    makePageForEpisodes(state.episodes);
+    document.getElementById("loading-msg").setAttribute("hidden", "hidden");
+  });
 }
 
 function getEpisodeCode(episode) {
@@ -47,7 +63,10 @@ function makePageForEpisodes(episodeList) {
 
 function render() {
   const filteredEpisodes = state.episodes.filter(function (episode) {
-    return episode.name.toLowerCase().includes(state.searchTerm.toLowerCase());
+    return (
+      episode.name.toLowerCase().includes(state.searchTerm.toLowerCase()) ||
+      episode.summary.toLowerCase().includes(state.searchTerm.toLowerCase())
+    );
   });
 
   if (state.searchTerm.trim() === "") {
@@ -57,6 +76,7 @@ function render() {
   }
 
   makePageForEpisodes(filteredEpisodes);
+  populateSelect(filteredEpisodes);
 }
 
 searchBox.addEventListener("input", function () {
@@ -67,7 +87,6 @@ searchBox.addEventListener("input", function () {
 episodeSelect.addEventListener("change", function () {
   state.searchTerm = "";
   searchBox.value = "";
-  render();
 
   const target = document.getElementById(`episode-${episodeSelect.value}`);
   if (target) {
@@ -75,8 +94,10 @@ episodeSelect.addEventListener("change", function () {
   }
 });
 
-function populateSelect() {
-  state.episodes.forEach(function (episode) {
+function populateSelect(episodeList) {
+  episodeSelect.innerHTML = "<option value='all'>All episodes</option>";
+
+  episodeList.forEach(function (episode) {
     const option = document.createElement("option");
     option.value = episode.id;
     option.textContent = `${getEpisodeCode(episode)} - ${episode.name}`;

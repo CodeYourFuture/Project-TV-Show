@@ -9,14 +9,14 @@
   </head>
 
   <body>
-
     <div class="controls">
-    <select id="episode-select">
-      <option value="all">All episodes</option>
-    </select>
-    <input type="text" id="search" placeholder="Your search term..." />
+      <select id="episode-select"></select>
+      <input type="text" id="search" placeholder="Your search term..." />
       <p id="search-count"></p>
-  </div>
+    </div>
+
+    <p id="loading-msg">Loading...</p>
+    <p id="failure-msg"></p>
 
     <div id="root">
       <a href="https://tvmaze.com/"
