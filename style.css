@@ -7,7 +7,7 @@ body {
   line-height: 1.5;
 }
 
-#root div {
+#root .film-card {
   background: linear-gradient(135deg, #829fba, #7895b0);
   padding: 15px;
   border-radius: 12px;

@@ -9,9 +9,26 @@
   </head>
 
   <body>
-    <h2 id="episode-count"></h2>
-
+    <header>
+      <label>
+        <select id="episode-selector">
+          <option value="all">All episodes</option>
+        </select>
+      </label>
+      <label>
+        <input type="search" id="q" name="q" placeholder="Search term" />
+      </label>
+      <p id="episode-count"></p>
+    </header>
     <div id="root"></div>
+    <template id="film-template">
+      <article class="film-card">
+        <h3></h3>
+        <p></p>
+        <img />
+        <div class="summary"></div>
+      </article>
+    </template>
     <!--footer added-->
     <footer>
       <p>
