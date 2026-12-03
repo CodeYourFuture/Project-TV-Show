@@ -11,14 +11,21 @@ function setup() {
   const endpoint = "https://api.tvmaze.com/shows/82/episodes";
 
   const fetchEpisodes = async () => {
-    const response = await fetch(endpoint);
-    return await response.json();
+    try {
+      const response = await fetch(endpoint);
+      return await response.json();
+    } catch (error) {
+      document.getElementById("failure-msg").innerText = "Failed to load data.";
+      document.getElementById("loading-msg").setAttribute("hidden", "hidden");
+    };
+
   };
 
   fetchEpisodes().then((episodes) => {
     state.episodes = episodes;
     populateSelect(state.episodes);
     makePageForEpisodes(state.episodes);
+    document.getElementById("loading-msg").setAttribute("hidden", "hidden");
   });
 }
 
@@ -88,8 +95,7 @@ episodeSelect.addEventListener("change", function () {
 });
 
 function populateSelect(episodeList) {
-  episodeSelect.innerHTML =
-    "<option value='all'>All episodes</option>";
+  episodeSelect.innerHTML = "<option value='all'>All episodes</option>";
 
   episodeList.forEach(function (episode) {
     const option = document.createElement("option");
