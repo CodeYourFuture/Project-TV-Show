@@ -1,19 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <meta name="description" content="TV show project" />
+    <title>TV Show Project | Leigh Ross (leigh-ross)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header class="controls">
+      <select id="episode-select" aria-label="Select an episode" disabled>
+        <option value="all">Show all episodes</option>
+      </select>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search episodes..."
+        aria-label="Search episodes"
+        disabled
+      />
+
+      <p id="episode-count"></p>
+    </header>
+
+    <p id="status" role="status"></p>
+
+    <main>
+      <div id="root"></div>
+      <template id="template-card-episode">
+        <h2 class="episode-name"></h2>
+        <p class="episode-code"></p>
+        <img class="episode-image" alt="Episode image" />
+        <p class="episode-summary"></p>
+      </template>
+    </main>
+
+    <footer>
+      <p>
+        All data on this page originally comes from
+        <a href="https://tvmaze.com/">TVMaze.com</a>
+      </p>
+    </footer>
 
     <!-- Loads YOUR javascript code -->
     <script src="script.js"></script>
