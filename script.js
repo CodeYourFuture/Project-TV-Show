@@ -4,6 +4,7 @@ const container = document.getElementById("episodes");
 const searchBox = document.getElementById("search");
 const searchCount = document.getElementById("search-count");
 const episodeSelect = document.getElementById("episode-select");
+const showSelect = document.getElementById("show-select");
 
 const state = { episodes: [], searchTerm: "" };
 
