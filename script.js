@@ -1,4 +1,6 @@
 //You can edit ALL of the code here
+const SHOWS_URL = "https://api.tvmaze.com/shows";
+const DEFAULT_SHOW_ID = 82;
 const rootElem = document.getElementById("root");
 const searchInput = document.getElementById("search-input");
 const matchCount = document.getElementById("match-count");
