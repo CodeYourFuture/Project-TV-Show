@@ -6,13 +6,12 @@
     <meta name="description" content="TV show project" />
     <title>TV Show Project | Leigh Ross (leigh-ross)</title>
     <link href="style.css" rel="stylesheet" />
-    <script src="script.js" defer></script>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
     <header class="controls">
-      <select id="episode-select" aria-label="Select an episode">
+      <select id="episode-select" aria-label="Select an episode" disabled>
         <option value="all">Show all episodes</option>
       </select>
 
@@ -21,20 +20,21 @@
         id="search-input"
         placeholder="Search episodes..."
         aria-label="Search episodes"
+        disabled
       />
 
       <p id="episode-count"></p>
     </header>
 
+    <p id="status" role="status"></p>
+
     <main>
       <div id="root"></div>
       <template id="template-card-episode">
-        <article class="episode-card">
-          <h2 class="episode-name"></h2>
-          <p class="episode-code"></p>
-          <img class="episode-image" alt="Episode image" />
-          <p class="episode-summary"></p>
-        </article>
+        <h2 class="episode-name"></h2>
+        <p class="episode-code"></p>
+        <img class="episode-image" alt="Episode image" />
+        <p class="episode-summary"></p>
       </template>
     </main>
 
@@ -44,5 +44,8 @@
         <a href="https://tvmaze.com/">TVMaze.com</a>
       </p>
     </footer>
+
+    <!-- Loads YOUR javascript code -->
+    <script src="script.js"></script>
   </body>
 </html>

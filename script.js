@@ -1,42 +1,66 @@
-//You can edit ALL of the code here
+const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
+
 let allEpisodes = [];
-const ALL_EPISODES_VALUE = "all";
 
-async function setup() {
-  const rootElem = document.getElementById("root");
-  rootElem.innerHTML = "<p>Loading episodes... Please wait.</p>";
+function setup() {
+  showStatus("Loading episodes, please wait...");
 
-  try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-    allEpisodes = await response.json();
-    rootElem.innerHTML = "";
+  // Fetch only ONCE per visit. Search and select use allEpisodes after this.
+  fetch(EPISODES_URL)
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`The server replied with status ${response.status}`);
+      }
+      return response.json();
+    })
+    .then((episodes) => {
+      allEpisodes = episodes;
 
-    populateSelector(allEpisodes);
-    makePageForEpisodes(allEpisodes);
-    updateCount(allEpisodes.length, allEpisodes.length);
+      hideStatus();
+      populateSelector(allEpisodes);
+      makePageForEpisodes(allEpisodes);
+      updateCount(allEpisodes.length, allEpisodes.length);
 
-    const searchInput = document.getElementById("search-input");
-    const selectElem = document.getElementById("episode-select");
+      const searchInput = document.getElementById("search-input");
+      const selectElem = document.getElementById("episode-select");
 
-    searchInput.addEventListener("input", handleSearch);
-    selectElem.addEventListener("change", handleSelect);
-  } catch (error) {
-    console.error(error);
-    rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load episodes. Please check your connection and try again.</p>`;
-  }
+      searchInput.disabled = false;
+      selectElem.disabled = false;
+      searchInput.addEventListener("input", handleSearch);
+      selectElem.addEventListener("change", handleSelect);
+    })
+    .catch((error) => {
+      showStatus(
+        `Sorry, the episodes could not be loaded (${error.message}). Please check your internet connection and refresh the page.`,
+        true
+      );
+    });
 }
 
+// ---------- Loading / error message ----------
+function showStatus(message, isError = false) {
+  const statusElem = document.getElementById("status");
+  statusElem.textContent = message;
+  statusElem.style.display = "block";
+  statusElem.style.color = isError ? "crimson" : "inherit";
+  statusElem.style.textAlign = "center";
+  statusElem.style.padding = "1rem";
+}
+
+function hideStatus() {
+  const statusElem = document.getElementById("status");
+  statusElem.textContent = "";
+  statusElem.style.display = "none";
+}
+
+// ---------- Search ----------
 function handleSearch() {
   const searchTerm = document
     .getElementById("search-input")
     .value.trim()
     .toLowerCase();
 
-  // reset the selector whenever the user types
-  document.getElementById("episode-select").value = ALL_EPISODES_VALUE;
+  document.getElementById("episode-select").value = "all";
 
   const filteredEpisodes = allEpisodes.filter((episode) => {
     const name = episode.name.toLowerCase();
@@ -48,13 +72,14 @@ function handleSearch() {
   updateCount(filteredEpisodes.length, allEpisodes.length);
 }
 
+// ---------- Selector ----------
 function populateSelector(episodeList) {
   const selectElem = document.getElementById("episode-select");
 
   for (const episode of episodeList) {
     const option = document.createElement("option");
     option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
+    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
     selectElem.appendChild(option);
   }
 }
@@ -62,44 +87,44 @@ function populateSelector(episodeList) {
 function handleSelect() {
   const selectedValue = document.getElementById("episode-select").value;
 
-  // clear the search box when the user picks from the selector
   document.getElementById("search-input").value = "";
 
-  if (selectedValue === ALL_EPISODES_VALUE) {
+  if (selectedValue === "all") {
     makePageForEpisodes(allEpisodes);
     updateCount(allEpisodes.length, allEpisodes.length);
     return;
   }
 
   const selectedEpisodes = allEpisodes.filter(
-    (episode) => String(episode.id) === selectedValue,
+    (episode) => String(episode.id) === selectedValue
   );
 
   makePageForEpisodes(selectedEpisodes);
   updateCount(selectedEpisodes.length, allEpisodes.length);
 }
 
-function formatEpisodeCode(season, number) {
+// ---------- Helpers ----------
+function formatEpisodeCode(episode) {
   return (
     `S` +
-    String(season).padStart(2, "0") +
+    String(episode.season).padStart(2, "0") +
     `E` +
-    String(number).padStart(2, "0")
+    String(episode.number).padStart(2, "0")
   );
 }
 
 function updateCount(shown, total) {
-  const countElem = document.getElementById("episode-count");
-  if (countElem) {
-    countElem.textContent = `Displaying ${shown}/${total} episodes`;
-  }
+  document.getElementById(
+    "episode-count"
+  ).textContent = `Displaying ${shown}/${total} episodes`;
 }
 
-function makePageForEpisodes(filteredEpisodes) {
+// ---------- Page building ----------
+function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = "";
 
-  for (const episode of filteredEpisodes) {
+  for (const episode of episodeList) {
     const card = createEpisodeCard(episode);
     rootElem.appendChild(card);
   }
@@ -107,15 +132,10 @@ function makePageForEpisodes(filteredEpisodes) {
 
 function createEpisodeCard(episode) {
   const { name, image, summary } = episode;
-  const episodeCode = formatEpisodeCode(episode.season, episode.number);
+  const episodeCode = formatEpisodeCode(episode);
 
   const templateElem = document.getElementById("template-card-episode");
   const cardClone = templateElem.content.cloneNode(true);
-  const articleElem = cardClone.querySelector(".episode-card");
-  if (articleElem) {
-    articleElem.id = `episode-${episode.id}`;
-  }
-
   cardClone.querySelector(".episode-name").textContent = name;
   cardClone.querySelector(".episode-code").textContent = episodeCode;
 
@@ -129,8 +149,8 @@ function createEpisodeCard(episode) {
   if (summary) {
     cardClone.querySelector(".episode-summary").textContent = summary.replace(
       /<[^>]*>/g,
-      "",
-    ); // removes ALL html tags like <p>, </p>, <b>
+      ""
+    );
   } else {
     cardClone.querySelector(".episode-summary").textContent =
       "No summary available.";
