@@ -1,25 +1,59 @@
 //You can edit ALL of the code here
+
+const template = document.getElementById("tv-show-card");
+const rootElem = document.getElementById("root");
+const searchBox = document.getElementById("search");
+const selectElem = document.getElementById("select");
+
+const state = {
+  allEpisodes: [],
+  searchTerm: "",
+};
+
 function setup() {
-  const state = {
-    allEpisodes: getAllEpisodes(),
-    searchTerm: "",
-  };
+  const message = document.getElementById("message");
 
-  document.getElementById("eps-num").innerText = `${getAllEpisodes().length}`;
+  message.textContent = "Loading episodes, Please wait...";
 
-  makePageForEpisodes(state);
-  eventListening(state);
+  fetchEpisodes()
+    .then(function (episodes) {
+      state.allEpisodes = episodes;
+
+      document.getElementById("eps-num").textContent = state.allEpisodes.length;
+
+      message.textContent = "";
+
+      makePageForEpisodes(state);
+      eventListening(state);
+    })
+    .catch(function () {
+      message.textContent =
+        "Sorry, we couldn't load the episodes. Please try again later.";
+    });
 }
 
-function createTvCard(episode) {
-  const template = document.getElementById("tv-show-card");
+const episodesSource = "https://api.tvmaze.com/shows/82/episodes";
+
+function fetchEpisodes() {
+  return fetch(episodesSource).then(function (response) {
+    if (!response.ok) {
+      throw new Error("Failed to fetch episodes");
+    }
+    return response.json();
+  });
+}
+
+function createEpisodeCode(episode) {
+  return `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+}
+
+function createEpisodeCard(episode) {
   const card = template.content.cloneNode(true);
   const episodeCode = createEpisodeCode(episode);
 
   card.querySelector("section").id = episodeCode;
 
-  card.querySelector("h3").textContent =
-    `${episode.name} – ${episodeCode}`;
+  card.querySelector("h3").textContent = `${episode.name} – ${episodeCode}`;
   card.querySelector("p").innerHTML = episode.summary;
 
   const img = card.querySelector("img");
@@ -34,34 +68,27 @@ function createTvCard(episode) {
   return card;
 }
 
-function createEpisodeCode(episode) {
-  return `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`
-}
-
 function makePageForEpisodes(state) {
-  const rootElem = document.getElementById("root");
   rootElem.innerHTML = "";
-  const selectElem = document.getElementById("select");
-  selectElem.innerHTML = "<option value='all-episodes'>All Episodes</option>"
+  selectElem.innerHTML = "<option value='all-episodes'>All Episodes</option>";
 
-  const filteredEpisodes = state.allEpisodes.filter((episode) =>
-    (episode.name.toLowerCase().includes(state.searchTerm.toLowerCase())) ||
-    (episode.summary.toLowerCase().includes(state.searchTerm.toLowerCase())),
+  const term = state.searchTerm.toLowerCase();
+  const filteredEpisodes = state.allEpisodes.filter(
+    (episode) =>
+      episode.name.toLowerCase().includes(term) ||
+      episode.summary.toLowerCase().includes(term),
   );
 
-  document.getElementById("displayed-eps-num").innerText = filteredEpisodes.length;
+  document.getElementById("displayed-eps-num").textContent =
+    filteredEpisodes.length;
 
   filteredEpisodes.forEach((episode) => {
-    rootElem.appendChild(createTvCard(episode));
-    selectElem.innerHTML +=
-      `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
+    rootElem.appendChild(createEpisodeCard(episode));
+    selectElem.innerHTML += `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
   });
 }
 
 function eventListening(state) {
-  const searchBox = document.getElementById("search");
-  const selectElem = document.getElementById("select");
-
   searchBox.addEventListener("input", handleSearchInput);
   selectElem.addEventListener("change", handleSelect);
 
@@ -69,10 +96,13 @@ function eventListening(state) {
     state.searchTerm = event.target.value;
     makePageForEpisodes(state);
   }
+
   function handleSelect(event) {
-    document.getElementById(event.target.value).scrollIntoView();
+    const target = document.getElementById(event.target.value);
+    if (target) {
+      target.scrollIntoView();
+    }
   }
 }
 
 window.onload = setup;
-
