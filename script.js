@@ -1,9 +1,10 @@
-//You can edit ALL of the code here
 const SHOWS_URL = "https://api.tvmaze.com/shows";
 const DEFAULT_SHOW_ID = 82;
+
 const rootElem = document.getElementById("root");
 const searchInput = document.getElementById("search-input");
 const matchCount = document.getElementById("match-count");
+const showSelect = document.getElementById("show-select");
 const episodeSelect = document.getElementById("episode-select");
 const statusElement = document.getElementById("status");
 
@@ -50,14 +51,33 @@ function populateShowSelect(shows) {
 
 function populateEpisodeSelect() {
   episodeSelect.replaceChildren(new Option("All episodes", "all"));
-  allEpisodes.forEach((episodes) => {
-    const label = `${formatEpisodeCode(episodes.season, episodes.number)} - ${episodes.name}`;
-    episodeSelect.append(new Option(label, String(episodes.id)));
+  allEpisodes.forEach((episode) => {
+    const label = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
+    episodeSelect.append(new Option(label, String(episode.id)));
   });
 }
 
-function showStatus(message) {
-  statusElement.textContent = message;
+async function loadEpisodes(showId) {
+  const requestedShow = showSelect.value;
+
+  showStatus("Loading episodes, please wait...");
+  try {
+    const episodes = await fetchJSON(
+      `https://api.tvmaze.com/shows/${showId}/episodes`,
+    );
+    if (requestedShow !== showSelect.value) return;
+    allEpisodes = episodes;
+    showStatus("");
+  } catch (error) {
+    if (requestedShow !== showSelect.value) return;
+    allEpisodes = [];
+    showStatus(
+      "Sorry, the episodes could not be loaded. Please try again later.",
+    );
+  }
+
+  populateEpisodeSelect();
+  render();
 }
 
 async function setup() {
@@ -69,34 +89,27 @@ async function setup() {
     searchInput.value = "";
     render();
   });
+  showSelect.addEventListener("change", () => loadEpisodes(showSelect.value));
 
-  showStatus("Loading episodes, please wait...");
+  showStatus("Loading shows, please wait...");
   try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    allEpisodes = await response.json();
-    showStatus("");
-    populateEpisodeSelect();
-    render();
+    const shows = await fetchJSON(SHOWS_URL);
+    populateShowSelect(shows);
   } catch (error) {
-    showStatus(
-      "Sorry, the episode could not be loaded. Please try again later.",
-    );
+    showStatus("Sorry, the shows could not be loaded. Please try again later.");
+    return;
   }
-}
-
-function stripHTML(html) {
-  return (html || "").replace(/<[^>]*>/g, "");
+  await loadEpisodes(showSelect.value);
 }
 
 function getVisibleEpisodes() {
   const term = searchInput.value.trim().toLowerCase();
   const selected = episodeSelect.value;
-  return allEpisodes.filter((episodes) => {
-    if (selected !== "all") return String(episodes.id) === selected;
+  return allEpisodes.filter((episode) => {
+    if (selected !== "all") return String(episode.id) === selected;
     return (
-      episodes.name.toLowerCase().includes(term) ||
-      stripHTML(episodes.summary).toLowerCase().includes(term)
+      episode.name.toLowerCase().includes(term) ||
+      stripHTML(episode.summary).toLowerCase().includes(term)
     );
   });
 }
@@ -105,11 +118,6 @@ function render() {
   const visible = getVisibleEpisodes();
   rootElem.replaceChildren(...visible.map(createEpisodeCard));
   matchCount.textContent = `Displaying ${visible.length}/${allEpisodes.length} episodes`;
-}
-
-function formatEpisodeCode(season, number) {
-  const pad = (n) => String(n ?? 0).padStart(2, "0");
-  return `S${pad(season)}E${pad(number)}`;
 }
 
 function createEpisodeCard(episode) {
@@ -135,22 +143,6 @@ function createEpisodeCard(episode) {
   card.append(summary);
 
   return card;
-}
-
-function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
-  rootElem.replaceChildren();
-
-  const episodeCount = document.createElement("p");
-  episodeCount.id = "episode-count";
-  episodeCount.textContent = `Got ${episodeList.length} episode(s)`;
-  rootElem.append(episodeCount);
-
-  const episodeCards = document.createDocumentFragment();
-  episodeList.forEach((episode) => {
-    episodeCards.append(createEpisodeCard(episode));
-  });
-  rootElem.append(episodeCards);
 }
 
 window.onload = setup;
