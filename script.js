@@ -1,6 +1,32 @@
-function setup() {
-	const allEpisodes = getAllEpisodes();
-	initializePage(allEpisodes);
+const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
+
+function showMessage(text, role) {
+	const message = document.createElement("p");
+	message.className = "status-message";
+	message.setAttribute("role", role);
+	message.textContent = text;
+	document.getElementById("root").replaceChildren(message);
+}
+
+async function fetchEpisodes() {
+	const response = await fetch(EPISODES_URL);
+	if (!response.ok) {
+		throw new Error(`Request failed with status ${response.status}`);
+	}
+	return response.json();
+}
+
+async function setup() {
+	showMessage("Loading episodes, please wait...", "status");
+	try {
+		const allEpisodes = await fetchEpisodes();
+		initializePage(allEpisodes);
+	} catch (error) {
+		showMessage(
+			"Sorry, the episodes could not be loaded. Please check your connection and try again later.",
+			"alert",
+		);
+	}
 }
 
 function formatEpisodeCode(episode) {
