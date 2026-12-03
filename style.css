@@ -18,9 +18,26 @@ footer {
   text-align: center;
 }
 
-#episode-count {
-  grid-column: 1 / -1;
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1rem;
+  padding: 0 1rem;
 }
+
+.controls select,
+.controls input {
+  max-width: 100%;
+  padding: 0.3rem;
+}
+
+#status {
+  text-align: center;
+}
+
+
 
 .episode-card {
   background: #fff;
