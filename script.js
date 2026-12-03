@@ -1,8 +1,16 @@
 const SHOWS_URL = "https://api.tvmaze.com/shows";
-const DEFAULT_SHOW_ID = 82;
 
 const rootElem = document.getElementById("root");
 const statusElem = document.getElementById("status");
+const backLink = document.getElementById("back-link");
+
+const showsView = document.getElementById("shows-view");
+const showsRoot = document.getElementById("shows-root");
+const showSearch = document.getElementById("show-search");
+const showMatchCount = document.getElementById("show-match-count");
+
+const episodesView = document.getElementById("episodes-view");
+const showTitle = document.getElementById("show-title");
 const showSelect = document.getElementById("show-select");
 const episodeSelect = document.getElementById("episode-select");
 const searchInput = document.getElementById("search-input");
@@ -44,13 +52,110 @@ function makeEpisodeCode(season, number) {
 
 function stripHtml(html) {
   const template = document.createElement("template");
-  template.innerHTML = html;
+  template.innerHTML = html || "";
   return template.content.textContent || "";
+}
+
+function toHttps(url) {
+  return url.replace(/^http:/, "https:");
 }
 
 function sortByName(shows) {
   return [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  );
+}
+
+function showView(viewName) {
+  const isShows = viewName === "shows";
+  showsView.hidden = !isShows;
+  episodesView.hidden = isShows;
+  backLink.hidden = isShows;
+}
+
+function showShowsListing() {
+  latestRequestId++;
+  showStatus("");
+  showView("shows");
+}
+
+async function openShow(showId) {
+  const show = allShows.find((s) => String(s.id) === String(showId));
+  if (!show) return;
+  showTitle.textContent = show.name;
+  showSelect.value = String(show.id);
+  showView("episodes");
+  window.scrollTo(0, 0);
+  await loadEpisodesForShow(show.id);
+}
+
+function makeShowCard(show) {
+  const card = document.createElement("article");
+  card.className = "show-card";
+
+  const title = document.createElement("h2");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "link-button";
+  button.textContent = show.name;
+  button.addEventListener("click", () => openShow(show.id));
+  title.append(button);
+  card.append(title);
+
+  if (show.image?.medium) {
+    const image = document.createElement("img");
+    image.src = toHttps(show.image.medium);
+    image.alt = `Poster for ${show.name}`;
+    card.append(image);
+  }
+
+  const details = document.createElement("ul");
+  details.className = "show-details";
+  const runtime = show.runtime ?? show.averageRuntime;
+  const facts = [
+    ["Genres", show.genres?.length ? show.genres.join(", ") : "N/A"],
+    ["Status", show.status || "N/A"],
+    ["Rating", show.rating?.average ?? "N/A"],
+    ["Runtime", runtime ? `${runtime} min` : "N/A"],
+  ];
+  facts.forEach(([label, value]) => {
+    const item = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = `${label}: `;
+    item.append(strong, String(value));
+    details.append(item);
+  });
+  card.append(details);
+
+  const summary = document.createElement("div");
+  summary.className = "show-summary";
+  summary.textContent = stripHtml(show.summary) || "No summary available.";
+  card.append(summary);
+
+  return card;
+}
+
+function renderShows(showList) {
+  showsRoot.replaceChildren(...showList.map(makeShowCard));
+  showMatchCount.textContent = `Displaying ${showList.length}/${allShows.length} shows`;
+}
+
+function handleShowSearch() {
+  const term = showSearch.value.trim().toLowerCase();
+  const matching = allShows.filter((show) => {
+    const name = (show.name || "").toLowerCase();
+    const genres = (show.genres || []).join(" ").toLowerCase();
+    const summary = stripHtml(show.summary).toLowerCase();
+    return (
+      name.includes(term) || genres.includes(term) || summary.includes(term)
+    );
+  });
+  renderShows(matching);
+}
+
+function makeShowSelect(showList) {
+  showSelect.replaceChildren(
+    ...showList.map((show) => new Option(show.name, String(show.id))),
   );
 }
 
@@ -64,14 +169,13 @@ function makeEpisodeCard(episode) {
 
   if (episode.image?.medium) {
     const image = document.createElement("img");
-    image.src = episode.image.medium;
+    image.src = toHttps(episode.image.medium);
     image.alt = `Image from ${episode.name || "this episode"}`;
     card.append(image);
   }
 
   const summary = document.createElement("div");
-  summary.textContent =
-    stripHtml(episode.summary || "") || "No summary available.";
+  summary.textContent = stripHtml(episode.summary) || "No summary available.";
   card.append(summary);
 
   return card;
@@ -85,26 +189,20 @@ function updateMatchCount(matching, total) {
   matchCount.textContent = `Displaying ${matching}/${total} episodes`;
 }
 
-function makeShowSelect(showList) {
-  showSelect.replaceChildren(
-    ...showList.map((show) => new Option(show.name, show.id)),
-  );
-}
-
 function makeEpisodeSelect(episodeList) {
   episodeSelect.replaceChildren(new Option("Show all episodes", "all"));
   episodeList.forEach((episode) => {
     const label = `${makeEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
-    episodeSelect.append(new Option(label, episode.id));
+    episodeSelect.append(new Option(label, String(episode.id)));
   });
 }
 
 function handleSearch() {
-  const searchTerm = searchInput.value.toLowerCase();
+  const searchTerm = searchInput.value.trim().toLowerCase();
 
   const matchingEpisodes = allEpisodes.filter((episode) => {
     const name = (episode.name || "").toLowerCase();
-    const summary = stripHtml(episode.summary || "").toLowerCase();
+    const summary = stripHtml(episode.summary).toLowerCase();
     return name.includes(searchTerm) || summary.includes(searchTerm);
   });
 
@@ -126,14 +224,11 @@ function handleEpisodeSelect() {
   updateMatchCount(episodesToShow.length, allEpisodes.length);
 }
 
-function handleShowSelect() {
-  loadEpisodesForShow(showSelect.value);
-}
-
 async function loadEpisodesForShow(showId) {
   const requestId = ++latestRequestId;
   showStatus("Loading episodes, please wait...");
   rootElem.replaceChildren();
+  matchCount.textContent = "";
 
   try {
     const episodes = await fetchJson(`${SHOWS_URL}/${showId}/episodes`);
@@ -154,19 +249,22 @@ async function loadEpisodesForShow(showId) {
 }
 
 async function setup() {
+  showSearch.addEventListener("input", handleShowSearch);
   searchInput.addEventListener("input", handleSearch);
   episodeSelect.addEventListener("change", handleEpisodeSelect);
-  showSelect.addEventListener("change", handleShowSelect);
+  showSelect.addEventListener("change", () => openShow(showSelect.value));
+  backLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    showShowsListing();
+  });
 
+  showView("shows");
   showStatus("Loading shows, please wait...");
   try {
     allShows = sortByName(await fetchJson(SHOWS_URL));
     makeShowSelect(allShows);
-
-    const startShow =
-      allShows.find((show) => show.id === DEFAULT_SHOW_ID) || allShows[0];
-    showSelect.value = startShow.id;
-    await loadEpisodesForShow(startShow.id);
+    renderShows(allShows);
+    showStatus("");
   } catch (error) {
     showStatus(
       "Sorry, something went wrong loading the shows. Please try again later.",
