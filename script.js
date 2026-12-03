@@ -9,17 +9,16 @@ const showSelect = document.getElementById("show-select");
 const state = { episodes: [], searchTerm: "" };
 
 function setup() {
-  const showsUrl = "https://api.tvmaze.com/shows/82/episodes";
-
-  const fetchEpisodes = async () => {
+  const episodeUrl = "https://api.tvmaze.com/shows/82/episodes";
+  const showsUrl = "https://api.tvmaze.com/shows";
+  const fetchEpisodes = async (episodeUrl) => {
     try {
-      const response = await fetch(showsUrl);
+      const response = await fetch();
       return await response.json();
     } catch (error) {
       document.getElementById("failure-msg").innerText = "Failed to load data.";
       document.getElementById("loading-msg").setAttribute("hidden", "hidden");
-    };
-
+    }
   };
 
   fetchEpisodes().then((episodes) => {
