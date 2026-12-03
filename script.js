@@ -9,6 +9,34 @@ const statusElement = document.getElementById("status");
 
 let allEpisodes = [];
 
+const fetchCache = new Map();
+
+function fetchJSON(url) {
+  if (!fetchCache.has(url)) {
+    const request = fetch(url).then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    });
+
+    request.catch(() => fetchCache.delete(url));
+    fetchCache.set(url, request);
+  }
+  return fetchCache.get(url);
+}
+
+function showStatus(message) {
+  statusElement.textContent = message;
+}
+
+function formatEpisodeCode(season, number) {
+  const pad = (n) => String(n ?? 0).padStart(2, "0");
+  return `S${pad(season)}E${pad(number)}`;
+}
+
+function stripHTML(html) {
+  return (html || "").replace(/<[^>]*>/g, "");
+}
+
 function populateEpisodeSelect() {
   episodeSelect.replaceChildren(new Option("All episodes", "all"));
   allEpisodes.forEach((episodes) => {
