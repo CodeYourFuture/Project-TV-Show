@@ -13,23 +13,32 @@
       <h1>TV Show Episodes</h1>
     </header>
 
-    <section id="controls">
+    <section id="controls" aria-label="Show and episode controls">
+      <label for="show-select">Choose a show</label>
+      <select id="show-select"></select>
+
       <label for="episode-select">Choose an episode</label>
       <select id="episode-select"></select>
+
       <label for="search-input">Search episodes</label>
       <input id="search-input" type="text" placeholder="Search episodes..." />
-      <span id="match-count"></span>
+
+      <span id="match-count" aria-live="polite"></span>
     </section>
 
+    <p id="status" role="status"></p>
+
     <main id="root"></main>
+
     <footer>
       <p>
         Data originally from
-        <a href="https://tvmaze.com/" target="_blank">TVMaze.com</a>
+        <a href="https://tvmaze.com/" target="_blank" rel="noopener noreferrer"
+          >TVMaze.com</a
+        >
       </p>
     </footer>
 
-    <!-- Loads YOUR javascript code -->
     <script src="script.js"></script>
   </body>
 </html>
