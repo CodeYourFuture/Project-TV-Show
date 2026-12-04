@@ -10,19 +10,47 @@
 
   <body>
     <header>
-      <h1>TV Show Episodes</h1>
+      <h1>TV Shows</h1>
+      <nav aria-label="Main">
+        <a href="#shows" id="shows-link" hidden>&larr; Back to all shows</a>
+      </nav>
     </header>
-    <section class="controls" aria-label="Episode controls">
-      <label for="show-select">Choose a show</label>
-      <select id="show-select"></select>
-      <label for="episode-select">Jump to episode</label>
-      <select id="episode-select"></select>
-      <label for="search-input">Search episodes</label>
-      <input id="search-input" type="search" placeholder="Name or summary" />
-      <p id="match-count" aria-live="polite"></p>
-    </section>
+
     <p id="status" role="status"></p>
-    <main id="root"></main>
+
+    <main id="root">
+      <section id="shows-view" aria-labelledby="shows-heading">
+        <h2 id="shows-heading" tabindex="-1">All shows</h2>
+        <div class="controls">
+          <label for="show-search">Search shows</label>
+          <input
+            id="show-search"
+            type="search"
+            placeholder="Name, genre or summary"
+          />
+          <p id="show-count" aria-live="polite"></p>
+        </div>
+        <div id="shows-list"></div>
+      </section>
+
+      <section id="episodes-view" aria-labelledby="episodes-heading" hidden>
+        <h2 id="episodes-heading" tabindex="-1">Episodes</h2>
+        <div class="controls" aria-label="Episode controls">
+          <label for="show-select">Choose a show</label>
+          <select id="show-select"></select>
+          <label for="episode-select">Jump to episode</label>
+          <select id="episode-select"></select>
+          <label for="search-input">Search episodes</label>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Name or summary"
+          />
+          <p id="match-count" aria-live="polite"></p>
+        </div>
+        <div id="root"></div>
+      </section>
+    </main>
 
     <footer>
       <p>

@@ -1,13 +1,23 @@
 const SHOWS_URL = "https://api.tvmaze.com/shows";
-const DEFAULT_SHOW_ID = 82;
+
+const statusElement = document.getElementById("status");
+const showsLink = document.getElementById("shows-link");
+
+const showsView = document.getElementById("shows-view");
+const showsHeading = document.getElementById("shows-heading");
+const showSearch = document.getElementById("show-search");
+const showCount = document.getElementById("show-count");
+const showsList = document.getElementById("shows-list");
 
 const rootElem = document.getElementById("root");
 const searchInput = document.getElementById("search-input");
 const matchCount = document.getElementById("match-count");
 const showSelect = document.getElementById("show-select");
 const episodeSelect = document.getElementById("episode-select");
-const statusElement = document.getElementById("status");
+const episodeView = document.getElementById("episodes-view");
+const episodeHeading = document.getElementById("episodes-heading");
 
+let allShows = [];
 let allEpisodes = [];
 
 const fetchCache = new Map();
@@ -38,68 +48,99 @@ function stripHTML(html) {
   return (html || "").replace(/<[^>]*>/g, "");
 }
 
-function populateShowSelect(shows) {
-  const sorted = [...shows].sort((a, b) =>
-    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  );
-  showSelect.replaceChildren(
-    ...sorted.map((show) => new Option(show.name, String(show.id))),
-  );
-  const hasDefault = sorted.some((show) => show.id === DEFAULT_SHOW_ID);
-  showSelect.value = String(hasDefault ? DEFAULT_SHOW_ID : sorted[0].id);
+function toHttps(url) {
+  return url.replace(/^http:/, "https:");
 }
 
-function populateEpisodeSelect() {
+function sortByName(shows) {
+  return [...shows].sort((a, b) =>
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  );
+}
+
+function switchView(view) {
+  showsView.hidden = view !== "shows";
+  episodeView.hidden = view !== "episodes";
+  showsLink.hidden = view === "shows";
+  (view === "shows" ? showsHeading : episodeHeading).focus();
+}
+
+function createShowCard(show) {
+  const card = document.createElement("article");
+  card.className = "show-card";
+
+  const heading = document.createElement("h3");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = show.name;
+  button.addEventListener("click", () => openShow(show.id));
+  heading.append(button);
+  card.append(heading);
+
+  if (show.image?.medium) {
+    const img = document.createElement("img");
+    img.src = toHttps(show.image.medium);
+    img.alt = `Poster for ${show.name}`;
+    card.append(img);
+  }
+
+  const summary = document.createElement("div");
+  summary.className = "show-summary";
+  summary.innerHTML = show.summary || "<p>No summary available.</p>";
+  card.append(summary);
+
+  const runtime = show.runtime ?? show.averageRuntime;
+  const facts = [
+    ["Genres", show.genres?.length ? show.genres.join(", ") : "N/A"],
+    ["Status", show.status || "N/A"],
+    ["Rating", show.rating?.average ?? "N/A"],
+    ["Runtime", runtime ? `${runtime} min` : "N/A"],
+  ];
+  const list = document.createElement("ul");
+  facts.forEach(([label, value]) => {
+    const item = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = `${label}: `;
+    item.append(strong, String(value));
+    list.append(item);
+  });
+  card.append(list);
+
+  return card;
+}
+
+function getVisibleShows() {
+  const term = showSearch.value.trim().toLowerCase();
+  return allShows.filter((show) => {
+    const searchable = [
+      show.name,
+      (show.genres || []).join(" "),
+      stripHTML(show.summary),
+    ]
+      .join(" ")
+      .toLowerCase();
+    return searchable.includes(term);
+  });
+}
+
+function renderShows() {
+  const visible = getVisibleShows();
+  showsList.replaceChildren(...visible.map(createShowCard));
+  showCount.textContent = `Found ${visible.length}/${allShows.length} shows`;
+}
+
+function populateShowSelect() {
+  showSelect.replaceChildren(
+    ...allShows.map((show) => new Option(show.name, String(show.id))),
+  );
+}
+
+function populateEpisodeSelect(shows) {
   episodeSelect.replaceChildren(new Option("All episodes", "all"));
   allEpisodes.forEach((episode) => {
     const label = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
     episodeSelect.append(new Option(label, String(episode.id)));
   });
-}
-
-async function loadEpisodes(showId) {
-  const requestedShow = showSelect.value;
-
-  showStatus("Loading episodes, please wait...");
-  try {
-    const episodes = await fetchJSON(
-      `https://api.tvmaze.com/shows/${showId}/episodes`,
-    );
-    if (requestedShow !== showSelect.value) return;
-    allEpisodes = episodes;
-    showStatus("");
-  } catch (error) {
-    if (requestedShow !== showSelect.value) return;
-    allEpisodes = [];
-    showStatus(
-      "Sorry, the episodes could not be loaded. Please try again later.",
-    );
-  }
-
-  populateEpisodeSelect();
-  render();
-}
-
-async function setup() {
-  searchInput.addEventListener("input", () => {
-    episodeSelect.value = "all";
-    render();
-  });
-  episodeSelect.addEventListener("change", () => {
-    searchInput.value = "";
-    render();
-  });
-  showSelect.addEventListener("change", () => loadEpisodes(showSelect.value));
-
-  showStatus("Loading shows, please wait...");
-  try {
-    const shows = await fetchJSON(SHOWS_URL);
-    populateShowSelect(shows);
-  } catch (error) {
-    showStatus("Sorry, the shows could not be loaded. Please try again later.");
-    return;
-  }
-  await loadEpisodes(showSelect.value);
 }
 
 function getVisibleEpisodes() {
@@ -108,7 +149,7 @@ function getVisibleEpisodes() {
   return allEpisodes.filter((episode) => {
     if (selected !== "all") return String(episode.id) === selected;
     return (
-      episode.name.toLowerCase().includes(term) ||
+      (episode.name || "").toLowerCase().includes(term) ||
       stripHTML(episode.summary).toLowerCase().includes(term)
     );
   });
@@ -124,16 +165,16 @@ function createEpisodeCard(episode) {
   const card = document.createElement("article");
   card.className = "episode-card";
 
-  const heading = document.createElement("h2");
+  const heading = document.createElement("h3");
   const link = document.createElement("a");
-  link.href = episode.url.replace(/^http:/, "https:");
+  link.href = toHttps(episode.url);
   link.textContent = `${episode.name} - ${formatEpisodeCode(episode.season, episode.number)}`;
   heading.append(link);
   card.append(heading);
 
-  if (episode.image) {
+  if (episode.image?.medium) {
     const img = document.createElement("img");
-    img.src = episode.image.medium.replace(/^http:/, "https:");
+    img.src = toHttps(episode.image.medium);
     img.alt = `Scene from ${episode.name}`;
     card.append(img);
   }
@@ -143,6 +184,63 @@ function createEpisodeCard(episode) {
   card.append(summary);
 
   return card;
+}
+
+async function loadEpisodes(showId) {
+  const requestedShow = showSelect.value;
+
+  showStatus("Loading episodes, please wait...");
+  try {
+    const episodes = await fetchJSON(`${SHOWS_URL}/${showId}/episodes`);
+    if (requestedShow !== showSelect.value) return;
+    allEpisodes = episodes;
+    showStatus("");
+  } catch (error) {
+    if (requestedShow !== showSelect.value) return;
+    allEpisodes = [];
+    showStatus(
+      "Sorry, the episodes could not be loaded. Please try again later.",
+    );
+  }
+  searchInput.value = "";
+  populateEpisodeSelect();
+  render();
+}
+
+async function openShow(showId) {
+  showSelect.value = String(showId);
+  switchView("episodes");
+  await loadEpisodes(showId);
+}
+
+async function setup() {
+  searchInput.addEventListener("input", () => {
+    episodeSelect.value = "all";
+    render();
+  });
+  episodeSelect.addEventListener("change", () => {
+    searchInput.value = "";
+    render();
+  });
+  showSelect.addEventListener("change", () => loadEpisodes(showSelect.value));
+
+  showSearch.addEventListener("input", renderShows);
+  showsLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    showStatus("");
+    switchView("shows");
+  });
+
+  showStatus("Loading shows, please wait...");
+  try {
+    allShows = sortByName(await fetchJSON(SHOWS_URL));
+  } catch (error) {
+    showStatus("Sorry, the shows could not be loaded. Please try again later.");
+    return;
+  }
+  showStatus("");
+  populateShowSelect();
+  renderShows();
 }
 
 window.onload = setup;
