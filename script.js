@@ -129,15 +129,12 @@ function renderShows() {
   showCount.textContent = `Found ${visible.length}/${allShows.length} shows`;
 }
 
-function populateShowSelect(shows) {
-  const sorted = [...shows].sort((a, b) =>
-    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
-  );
-  showSelect.replaceChildren(
-    ...sorted.map((show) => new Option(show.name, String(show.id))),
-  );
-  const hasDefault = sorted.some((show) => show.id === DEFAULT_SHOW_ID);
-  showSelect.value = String(hasDefault ? DEFAULT_SHOW_ID : sorted[0].id);
+function populateEpisodeSelect(shows) {
+  episodeSelect.replaceChildren(new Option("All episodes", "all"));
+  allEpisodes.forEach((episode) => {
+    const label = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
+    episodeSelect.append(new Option(label, String(episode.id)));
+  });
 }
 
 function populateEpisodeSelect() {
