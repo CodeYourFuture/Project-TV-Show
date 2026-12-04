@@ -113,10 +113,20 @@ function getVisibleShows() {
   const term = showSearch.value.trim().toLowerCase();
   return allShows.filter((show) => {
     const searchable = [
-      show.name, (show.genres || []).join(" "), stripHTML(show.summary),
-    ].join(" ").toLowerCase();
+      show.name,
+      (show.genres || []).join(" "),
+      stripHTML(show.summary),
+    ]
+      .join(" ")
+      .toLowerCase();
     return searchable.includes(term);
   });
+}
+
+function renderShows() {
+  const visible = getVisibleShows();
+  showsList.replaceChildren(...visible.map(createShowCard));
+  showCount.textContent = `Found ${visible.length}/${allShows.length} shows`;
 }
 
 function populateShowSelect(shows) {
