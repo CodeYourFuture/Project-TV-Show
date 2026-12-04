@@ -23,7 +23,14 @@
         <h2 id="shows-heading" tabindex="-1">All shows</h2>
         <div class="controls">
           <label for="show-search">Search shows</label>
+          <input
+            id="show-search"
+            type="search"
+            placeholder="Name, genre or summary"
+          />
+          <p id="show-count" aria-live="polite"></p>
         </div>
+        <div id="shows-list"></div>
       </section>
 
       <section id="shows-view" aria-labelledby="shows-heading">
