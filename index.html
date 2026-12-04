@@ -1,21 +1,66 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Mathew Shaibu (MattCarolus10)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header>
+      <h1>TV Shows</h1>
+      <nav aria-label="Main navigation">
+        <a href="#" id="back-link" hidden>&larr; Back to shows listing</a>
+      </nav>
+    </header>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+    <p id="status" role="status"></p>
 
-    <!-- Loads YOUR javascript code -->
+    <section id="shows-view" aria-label="Shows listing">
+      <div class="controls">
+        <label for="show-search">Search shows</label>
+        <input
+          id="show-search"
+          type="search"
+          placeholder="Name, genre or summary"
+        />
+        <span id="show-match-count" aria-live="polite"></span>
+      </div>
+      <div id="shows-root" class="card-grid"></div>
+    </section>
+
+    <section id="episodes-view" aria-label="Episodes listing" hidden>
+      <h2 id="show-title"></h2>
+      <section
+        id="controls"
+        class="controls"
+        aria-label="Show and episode controls"
+      >
+        <label for="show-select">Choose a show</label>
+        <select id="show-select"></select>
+
+        <label for="episode-select">Choose an episode</label>
+        <select id="episode-select"></select>
+
+        <label for="search-input">Search episodes</label>
+        <input id="search-input" type="text" placeholder="Search episodes..." />
+
+        <span id="match-count" aria-live="polite"></span>
+      </section>
+      <main id="root" class="card-grid"></main>
+    </section>
+
+    <footer>
+      <p>
+        Data originally from
+        <a href="https://tvmaze.com/" target="_blank" rel="noopener noreferrer"
+          >TVMaze.com</a
+        >
+      </p>
+    </footer>
+
     <script src="script.js"></script>
   </body>
 </html>
