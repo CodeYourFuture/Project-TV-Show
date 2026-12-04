@@ -52,6 +52,12 @@ function toHttps(url) {
   return url.replace(/^http:/, "https:");
 }
 
+function sortByName(shows) {
+  return [...shows].sort((a, b) =>
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  );
+}
+
 function populateShowSelect(shows) {
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
