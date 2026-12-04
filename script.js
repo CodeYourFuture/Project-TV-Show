@@ -226,18 +226,21 @@ async function setup() {
 
   showSearch.addEventListener("input", renderShows);
   showsLink.addEventListener("click", (event) => {
-    event.pre
-  })
+    event.preventDefault();
+    showStatus("");
+    switchView("shows");
+  });
 
   showStatus("Loading shows, please wait...");
   try {
-    const shows = await fetchJSON(SHOWS_URL);
-    populateShowSelect(shows);
+    allShows = sortByName(await fetchJSON(SHOWS_URL));
   } catch (error) {
     showStatus("Sorry, the shows could not be loaded. Please try again later.");
     return;
   }
-  await loadEpisodes(showSelect.value);
+  showStatus("");
+  populateShowSelect();
+  renderShows();
 }
 
 window.onload = setup;
