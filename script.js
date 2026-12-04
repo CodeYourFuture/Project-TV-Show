@@ -191,9 +191,7 @@ async function loadEpisodes(showId) {
 
   showStatus("Loading episodes, please wait...");
   try {
-    const episodes = await fetchJSON(
-      `https://api.tvmaze.com/shows/${showId}/episodes`,
-    );
+    const episodes = await fetchJSON(`${SHOWS_URL}/${showId}/episodes`);
     if (requestedShow !== showSelect.value) return;
     allEpisodes = episodes;
     showStatus("");
@@ -204,9 +202,15 @@ async function loadEpisodes(showId) {
       "Sorry, the episodes could not be loaded. Please try again later.",
     );
   }
-
+  searchInput.value = "";
   populateEpisodeSelect();
   render();
+}
+
+async function openShow(showId){
+  showSelect.value = String(showId);
+  switchView("episodes");
+  await loadEpisodes(showId);
 }
 
 async function setup() {
