@@ -143,6 +143,24 @@ function populateEpisodeSelect(shows) {
   });
 }
 
+function getVisibleEpisodes() {
+  const term = searchInput.value.trim().toLowerCase();
+  const selected = episodeSelect.value;
+  return allEpisodes.filter((episode) => {
+    if (selected !== "all") return String(episode.id) === selected;
+    return (
+      (episode.name || "").toLowerCase().includes(term) ||
+      stripHTML(episode.summary).toLowerCase().includes(term)
+    );
+  });
+}
+
+function render() {
+  const visible = getVisibleEpisodes();
+  rootElem.replaceChildren(...visible.map(createEpisodeCard));
+  matchCount.textContent = `Displaying ${visible.length}/${allEpisodes.length} episodes`;
+}
+
 async function loadEpisodes(showId) {
   const requestedShow = showSelect.value;
 
@@ -186,24 +204,6 @@ async function setup() {
     return;
   }
   await loadEpisodes(showSelect.value);
-}
-
-function getVisibleEpisodes() {
-  const term = searchInput.value.trim().toLowerCase();
-  const selected = episodeSelect.value;
-  return allEpisodes.filter((episode) => {
-    if (selected !== "all") return String(episode.id) === selected;
-    return (
-      (episode.name || "").toLowerCase().includes(term) ||
-      stripHTML(episode.summary).toLowerCase().includes(term)
-    );
-  });
-}
-
-function render() {
-  const visible = getVisibleEpisodes();
-  rootElem.replaceChildren(...visible.map(createEpisodeCard));
-  matchCount.textContent = `Displaying ${visible.length}/${allEpisodes.length} episodes`;
 }
 
 function createEpisodeCard(episode) {
