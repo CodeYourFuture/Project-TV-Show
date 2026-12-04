@@ -17,6 +17,7 @@ const episodeSelect = document.getElementById("episode-select");
 const episodeView = document.getElementById("episodes-view");
 const episodeHeading = document.getElementById("episodes-heading");
 
+let allShows = [];
 let allEpisodes = [];
 
 const fetchCache = new Map();
