@@ -207,7 +207,7 @@ async function loadEpisodes(showId) {
   render();
 }
 
-async function openShow(showId){
+async function openShow(showId) {
   showSelect.value = String(showId);
   switchView("episodes");
   await loadEpisodes(showId);
@@ -223,6 +223,11 @@ async function setup() {
     render();
   });
   showSelect.addEventListener("change", () => loadEpisodes(showSelect.value));
+
+  showSearch.addEventListener("input", renderShows);
+  showsLink.addEventListener("click", (event) => {
+    event.pre
+  })
 
   showStatus("Loading shows, please wait...");
   try {
