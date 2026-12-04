@@ -1,4 +1,3 @@
-//You can edit ALL of the code here
 let allEpisodes = [];
 const ALL_EPISODES_VALUE = "all";
 
