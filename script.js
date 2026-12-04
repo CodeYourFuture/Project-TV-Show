@@ -65,6 +65,50 @@ function switchView(view) {
   (view === "shows" ? showsHeading : episodeHeading).focus();
 }
 
+function createShowCard(show) {
+  const card = document.createElement("article");
+  card.className = "show-card";
+
+  const heading = document.createElement("h3");
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = show.name;
+  button.addEventListener("click", () => openShow(show.id));
+  heading.append(button);
+  card.append(heading);
+
+  if (show.image?.medium) {
+    const img = document.createElement("img");
+    img.src = toHttps(show.image.medium);
+    img.alt = `Poster for ${show.name}`;
+    card.append(img);
+  }
+
+  const summary = document.createElement("div");
+  summary.className = "show-summary";
+  summary.innerHTML = show.summary || "<p>No summary available.</p>";
+  card.append(summary);
+
+  const runtime = show.runtime ?? show.averageRuntime;
+  const facts = [
+    ["Genres", show.genres?.length ? show.genres.join(", ") : "N/A"],
+    ["Status", show.status || "N/A"],
+    ["Rating", show.rating?.average ?? "N/A"],
+    ["Runtime", runtime ? `${runtime} min` : "N/A"],
+  ];
+  const list = document.createElement("ul");
+  facts.forEach(([label, value]) => {
+    const item = document.createElement("li");
+    const strong = document.createElement("strong");
+    strong.textContent = `${label}: `;
+    item.append(strong, String(value));
+    list.append(item);
+  });
+  card.append(list);
+
+  return card;
+}
+
 function populateShowSelect(shows) {
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
