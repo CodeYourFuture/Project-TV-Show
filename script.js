@@ -48,6 +48,10 @@ function stripHTML(html) {
   return (html || "").replace(/<[^>]*>/g, "");
 }
 
+function toHttps(url) {
+  return url.replace(/^http:/, "https:");
+}
+
 function populateShowSelect(shows) {
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
