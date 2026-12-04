@@ -161,6 +161,31 @@ function render() {
   matchCount.textContent = `Displaying ${visible.length}/${allEpisodes.length} episodes`;
 }
 
+function createEpisodeCard(episode) {
+  const card = document.createElement("article");
+  card.className = "episode-card";
+
+  const heading = document.createElement("h3");
+  const link = document.createElement("a");
+  link.href = toHttps(episode.url);
+  link.textContent = `${episode.name} - ${formatEpisodeCode(episode.season, episode.number)}`;
+  heading.append(link);
+  card.append(heading);
+
+  if (episode.image?.medium) {
+    const img = document.createElement("img");
+    img.src = toHttps(episode.image.medium);
+    img.alt = `Scene from ${episode.name}`;
+    card.append(img);
+  }
+
+  const summary = document.createElement("div");
+  summary.innerHTML = episode.summary || "<p>No summary available.</p>";
+  card.append(summary);
+
+  return card;
+}
+
 async function loadEpisodes(showId) {
   const requestedShow = showSelect.value;
 
@@ -204,31 +229,6 @@ async function setup() {
     return;
   }
   await loadEpisodes(showSelect.value);
-}
-
-function createEpisodeCard(episode) {
-  const card = document.createElement("article");
-  card.className = "episode-card";
-
-  const heading = document.createElement("h2");
-  const link = document.createElement("a");
-  link.href = episode.url.replace(/^http:/, "https:");
-  link.textContent = `${episode.name} - ${formatEpisodeCode(episode.season, episode.number)}`;
-  heading.append(link);
-  card.append(heading);
-
-  if (episode.image) {
-    const img = document.createElement("img");
-    img.src = episode.image.medium.replace(/^http:/, "https:");
-    img.alt = `Scene from ${episode.name}`;
-    card.append(img);
-  }
-
-  const summary = document.createElement("div");
-  summary.innerHTML = episode.summary || "<p>No summary available.</p>";
-  card.append(summary);
-
-  return card;
 }
 
 window.onload = setup;
