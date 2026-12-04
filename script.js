@@ -1,12 +1,21 @@
 const SHOWS_URL = "https://api.tvmaze.com/shows";
-const DEFAULT_SHOW_ID = 82;
+
+const statusElement = document.getElementById("status");
+const showsLink = document.getElementById("shows-link");
+
+const showsView = document.getElementById("shows-view");
+const showsHeading = document.getElementById("shows-heading");
+const showSearch = document.getElementById("show-search");
+const showCount = document.getElementById("show-count");
+const showsList = document.getElementById("shows-list");
 
 const rootElem = document.getElementById("root");
 const searchInput = document.getElementById("search-input");
 const matchCount = document.getElementById("match-count");
 const showSelect = document.getElementById("show-select");
 const episodeSelect = document.getElementById("episode-select");
-const statusElement = document.getElementById("status");
+const episodeView = document.getElementById("episodes-view");
+const episodeHeading = document.getElementById("episodes-heading");
 
 let allEpisodes = [];
 
