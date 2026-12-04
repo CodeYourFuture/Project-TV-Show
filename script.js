@@ -58,6 +58,13 @@ function sortByName(shows) {
   );
 }
 
+function switchView(view) {
+  showsView.hidden = view !== "shows";
+  episodeView.hidden = view !== "episodes";
+  showsLink.hidden = view === "shows";
+  (view === "shows" ? showsHeading : episodeHeading).focus();
+}
+
 function populateShowSelect(shows) {
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
