@@ -118,7 +118,7 @@ function getVisibleEpisodes() {
   return allEpisodes.filter((episode) => {
     if (selected !== "all") return String(episode.id) === selected;
     return (
-      episode.name.toLowerCase().includes(term) ||
+      (episode.name || "").toLowerCase().includes(term) ||
       stripHTML(episode.summary).toLowerCase().includes(term)
     );
   });
