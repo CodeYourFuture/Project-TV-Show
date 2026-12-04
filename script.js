@@ -109,6 +109,16 @@ function createShowCard(show) {
   return card;
 }
 
+function getVisibleShows() {
+  const term = showSearch.value.trim().toLowerCase();
+  return allShows.filter((show) => {
+    const searchable = [
+      show.name, (show.genres || []).join(" "), stripHTML(show.summary),
+    ].join(" ").toLowerCase();
+    return searchable.includes(term);
+  });
+}
+
 function populateShowSelect(shows) {
   const sorted = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
