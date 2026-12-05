@@ -1,7 +1,9 @@
 //You can edit ALL of the code here
 function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
+  fetch("https://api.tvmaze.com/shows/82/episodes");
+  .then((response)) => response.son())
+  .then((episodes) => {
+  makePageForEpisodes(episodes);
 }
 
 function makePageForEpisodes(episodeList) {
