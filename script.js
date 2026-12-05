@@ -26,7 +26,6 @@ function setup() {
   };
 
   const showUrl = "https://api.tvmaze.com/shows";
-  const episodeUrl = "https://api.tvmaze.com/shows/82/episodes";
 
   fetchData(showUrl).then((shows) => {
     shows.sort((a, b) =>
@@ -36,27 +35,38 @@ function setup() {
     showSelect.value = "82";
   });
 
-  fetchData(episodeUrl).then((episodes) => {
-    state.episodes = episodes;
-    populateSelect(state.episodes);
-    makePageForEpisodes(state.episodes);
-  });
-
-  showSelect.addEventListener("change", function () {
-    const showId = showSelect.value;
-    const episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  const loadEpisodes = (showId) => {
+    if (episodeCache[showId]) {
+      showEpisodes(episodeCache[showId]);
+      return;
+    }
 
     document.getElementById("loading-msg").removeAttribute("hidden");
 
-    fetchData(episodesUrl).then((episodes) => {
-      state.episodes = episodes;
-      state.searchTerm = "";
-      searchBox.value = "";
-      searchCount.textContent = "";
-      populateSelect(state.episodes);
-      makePageForEpisodes(state.episodes);
-    });
+    fetchData(`https://api.tvmaze.com/shows/${showId}/episodes`).then(
+      (episodes) => {
+        if (episodes.length > 0) {
+          episodeCache[showId] = episodes;
+        }
+        showEpisodes(episodes);
+      },
+    );
+  };
+
+  loadEpisodes("82");
+
+  showSelect.addEventListener("change", function () {
+    loadEpisodes(showSelect.value);
   });
+}
+
+function showEpisodes(episodes) {
+  state.episodes = episodes;
+  state.searchTerm = "";
+  searchBox.value = "";
+  searchCount.textContent = "";
+  populateSelect(state.episodes);
+  makePageForEpisodes(state.episodes);
 }
 
 function getEpisodeCode(episode) {
@@ -77,12 +87,20 @@ function createEpisodeCard(episode) {
 
   card.querySelector("section").id = `episode-${episode.id}`;
   card.querySelector("h3").textContent = episode.name + " - " + episodeCode;
-  card.querySelector(".episode-image").src = episode.image.medium;
+
+  const image = card.querySelector(".episode-image");
+  if (episode.image) {
+    image.src = episode.image.medium;
+    image.alt = `${episode.name} - ${episodeCode}`;
+  } else {
+    image.remove();
+  }
+
   card.querySelector(".season-number").textContent = `Season ${episode.season}`;
   card.querySelector(".episode-number").textContent =
     `Episode ${episode.number}`;
   card.querySelector(".episode-summary").innerHTML =
-    `Summary: ${episode.summary}`;
+    `Summary: ${episode.summary ?? "No summary available."}`;
   return card;
 }
 
@@ -92,11 +110,12 @@ function makePageForEpisodes(episodeList) {
 }
 
 function render() {
+  const term = state.searchTerm.toLowerCase();
+
   const filteredEpisodes = state.episodes.filter(function (episode) {
-    return (
-      episode.name.toLowerCase().includes(state.searchTerm.toLowerCase()) ||
-      episode.summary.toLowerCase().includes(state.searchTerm.toLowerCase())
-    );
+    const name = (episode.name ?? "").toLowerCase();
+    const summary = (episode.summary ?? "").toLowerCase();
+    return name.includes(term) || summary.includes(term);
   });
 
   if (state.searchTerm.trim() === "") {
@@ -115,10 +134,19 @@ searchBox.addEventListener("input", function () {
 });
 
 episodeSelect.addEventListener("change", function () {
+  const selectedId = episodeSelect.value;
+
   state.searchTerm = "";
   searchBox.value = "";
+  render();
+  episodeSelect.value = selectedId;
 
-  const target = document.getElementById(`episode-${episodeSelect.value}`);
+  if (selectedId === "all") {
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
+
+  const target = document.getElementById(`episode-${selectedId}`);
   if (target) {
     target.scrollIntoView({ behavior: "smooth" });
   }
