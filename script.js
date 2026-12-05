@@ -19,6 +19,18 @@ function setup() {
 
   fetchShows()
     .then(function (shows) {
+
+      function compare(a, b) {
+        if (a.name.toUpperCase() < b.name.toUpperCase()) {
+          return -1;
+        }
+        if (a.name.toUpperCase() > b.name.toUpperCase()) {
+          return 1;
+        }
+        return 0;
+      }
+      shows.sort(compare);
+
       state.allShows = shows;
 
       message.textContent = "";
@@ -26,7 +38,6 @@ function setup() {
       selectShow.innerHTML = "<option value='shows'>Select a show</option>";
 
       shows.forEach(show => {
-        //console.log(show.name, show.id);
         selectShow.innerHTML += `<option value='${show.name}'>${show.name}</option>`;
       });
     })
