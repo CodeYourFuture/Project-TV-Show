@@ -4,6 +4,9 @@ function setup() {
     .then((response) => response.json())
     .then((episodes) => {
       makePageForEpisodes(episodes);
+    })
+    .catch((error) => {
+      alert("Sorry, we couldn't load the episodes.");
     });
 }
 
