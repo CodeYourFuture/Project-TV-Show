@@ -3,8 +3,8 @@
 const template = document.getElementById("tv-show-card");
 const rootElem = document.getElementById("root");
 const searchBox = document.getElementById("search");
-const selectShowElem = document.getElementById("select-show");
-const selectElem = document.getElementById("select-episode");
+const selectShow = document.getElementById("select-show");
+const selectEpisode = document.getElementById("select-episode");
 
 const state = {
   allEpisodes: [],
@@ -71,7 +71,7 @@ function createEpisodeCard(episode) {
 
 function makePageForEpisodes(state) {
   rootElem.innerHTML = "";
-  selectElem.innerHTML = "<option value='all-episodes'>All Episodes</option>";
+  selectEpisode.innerHTML = "<option value='all-episodes'>All Episodes</option>";
 
   const term = state.searchTerm.toLowerCase();
   const filteredEpisodes = state.allEpisodes.filter(
@@ -85,13 +85,13 @@ function makePageForEpisodes(state) {
 
   filteredEpisodes.forEach((episode) => {
     rootElem.appendChild(createEpisodeCard(episode));
-    selectElem.innerHTML += `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
+    selectEpisode.innerHTML += `<option value="${createEpisodeCode(episode)}">${createEpisodeCode(episode)} - ${episode.name}</option>`;
   });
 }
 
 function eventListening(state) {
   searchBox.addEventListener("input", handleSearchInput);
-  selectElem.addEventListener("change", handleSelect);
+  selectEpisode.addEventListener("change", handleSelect);
 
   function handleSearchInput(event) {
     state.searchTerm = event.target.value;
