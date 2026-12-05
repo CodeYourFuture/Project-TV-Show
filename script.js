@@ -5,6 +5,7 @@ const rootElem = document.getElementById("root");
 const searchBox = document.getElementById("search");
 const selectShow = document.getElementById("select-show");
 const selectEpisode = document.getElementById("select-episode");
+const message = document.getElementById("message");
 
 const state = {
   allEpisodes: [],
@@ -12,9 +13,22 @@ const state = {
 };
 
 function setup() {
-  const message = document.getElementById("message");
-
   message.textContent = "Loading episodes, Please wait...";
+
+  fetchShows()
+    .then(function (shows) {
+      message.textContent = "";
+
+      selectShow.innerHTML = "<option value='shows'>Select a show</option>";
+
+      shows.forEach(show => {
+        selectShow.innerHTML += `<option value='${show.name}'>${show.name}</option>`;
+      });
+    })
+    .catch(function () {
+      message.textContent =
+        "Sorry, we couldn't load the shows. Please try again later.";
+    });
 
   fetchEpisodes()
     .then(function (episodes) {
@@ -31,6 +45,17 @@ function setup() {
       message.textContent =
         "Sorry, we couldn't load the episodes. Please try again later.";
     });
+}
+
+const showSource = "https://api.tvmaze.com/shows";
+
+function fetchShows() {
+  return fetch(showSource).then(function (response) {
+    if (!response.ok) {
+      throw new Error("Failed to fetch shows");
+    }
+    return response.json();
+  });
 }
 
 const episodesSource = "https://api.tvmaze.com/shows/82/episodes";
@@ -104,6 +129,14 @@ function eventListening(state) {
       target.scrollIntoView();
     }
   }
+}
+
+function showSelectListening() {
+  selectShow.addEventListener("change", handleShowSelect);
+}
+
+function handleShowSelect(event) {
+
 }
 
 window.onload = setup;
