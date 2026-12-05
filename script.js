@@ -1,9 +1,10 @@
 //You can edit ALL of the code here
 function setup() {
-  fetch("https://api.tvmaze.com/shows/82/episodes");
-  .then((response)) => response.son())
-  .then((episodes) => {
-  makePageForEpisodes(episodes);
+  fetch("https://api.tvmaze.com/shows/82/episodes")
+    .then((response) => response.json())
+    .then((episodes) => {
+      makePageForEpisodes(episodes);
+    });
 }
 
 function makePageForEpisodes(episodeList) {
