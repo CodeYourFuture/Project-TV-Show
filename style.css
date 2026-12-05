@@ -2,6 +2,10 @@
   color: rgb(3, 3, 11);
 }
 
+#episode-count {
+  color: #829fba;
+}
+
 body {
   background-color: #1a4b76;
   line-height: 1.5;
