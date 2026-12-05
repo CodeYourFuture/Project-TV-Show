@@ -16,5 +16,6 @@ card.querySelector(".summary").innerHTML = episode.summary;
 rootEl.append(card)
 }
 }
+
 window.onload = setup;
 
