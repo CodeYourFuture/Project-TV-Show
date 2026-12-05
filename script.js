@@ -1,9 +1,18 @@
 //You can edit ALL of the code here
 function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
-  SelectEpisode(allEpisodes);
-  searchEpisode(allEpisodes);
+  fetch("https://api.tvmaze.com/shows/82/episodes")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load episodes");
+      }
+      return response.json();
+    })
+    .then((episodes) => {
+      makePageForEpisodes(episodes);
+    })
+    .catch((error) => {
+      alert("Sorry, we couldn't load the episodes.");
+    });
 }
 
 function makePageForEpisodes(episodeList) {
