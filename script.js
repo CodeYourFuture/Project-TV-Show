@@ -1,4 +1,5 @@
-//You can edit ALL of the code here
+import { searchEpisode } from "./searchEpisode.js";
+import { selectEpisode } from "./selectEpisode.js";
 function setup() {
   fetch("https://api.tvmaze.com/shows/82/episodes")
     .then((response) => {
@@ -9,14 +10,17 @@ function setup() {
     })
     .then((episodes) => {
       makePageForEpisodes(episodes);
+      searchEpisode(episodes);
+      selectEpisode(episodes);
     })
     .catch((error) => {
       alert("Sorry, we couldn't load the episodes.");
     });
 }
 
-function makePageForEpisodes(episodeList) {
+export function makePageForEpisodes(episodeList) {
   const rootElem = document.getElementById("root");
+  rootElem.replaceChildren();
   document.getElementById("episode-count").textContent =
     `Got ${episodeList.length} episode(s)`;
 

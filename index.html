@@ -9,6 +9,21 @@
   </head>
 
   <body>
+    <header>
+      <label for="select-episode">
+        <select id="select-episode">
+          <option value="all">All episodes</option>
+        </select>
+      </label>
+      <label for="search-episode">
+        <input
+          type="search"
+          id="search-episode"
+          name="search-episode"
+          placeholder="Search"
+        />
+      </label>
+    </header>
     <main>
       <h2 id="episode-count"></h2>
 
@@ -21,11 +36,8 @@
         </p>
       </footer>
 
-      <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-      <script src="episodes.js"></script>
-
       <!-- Loads YOUR javascript code -->
-      <script src="script.js"></script>
+      <script type="module" src="script.js"></script>
     </main>
   </body>
 </html>
