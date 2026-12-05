@@ -3,7 +3,8 @@
 const template = document.getElementById("tv-show-card");
 const rootElem = document.getElementById("root");
 const searchBox = document.getElementById("search");
-const selectElem = document.getElementById("select");
+const selectShowElem = document.getElementById("select-show");
+const selectElem = document.getElementById("select-episode");
 
 const state = {
   allEpisodes: [],
