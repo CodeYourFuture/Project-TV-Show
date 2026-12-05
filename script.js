@@ -9,7 +9,7 @@ const showSearch = document.getElementById("show-search");
 const showCount = document.getElementById("show-count");
 const showsList = document.getElementById("shows-list");
 
-const rootElem = document.getElementById("root");
+const rootElem = document.getElementById("episodes-list");
 const searchInput = document.getElementById("search-input");
 const matchCount = document.getElementById("match-count");
 const showSelect = document.getElementById("show-select");
@@ -165,7 +165,7 @@ function createEpisodeCard(episode) {
   const card = document.createElement("article");
   card.className = "episode-card";
 
-  const heading = document.createElement("h3");
+  const heading = document.createElement("h2");
   const link = document.createElement("a");
   link.href = toHttps(episode.url);
   link.textContent = `${episode.name} - ${formatEpisodeCode(episode.season, episode.number)}`;

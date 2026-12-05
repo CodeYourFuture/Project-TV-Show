@@ -126,7 +126,7 @@ a:focus-visible {
 }
 
 #shows-list,
-#episodes-view > #root {
+#episodes-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
   gap: 1.1rem;
