@@ -1,41 +1,46 @@
-//You can edit ALL of the code here
 let allEpisodes = [];
+let allShows = [];
+let episodeCache = {};
 const ALL_EPISODES_VALUE = "all";
 
 async function setup() {
   const rootElem = document.getElementById("root");
-  rootElem.innerHTML = "<p>Loading episodes... Please wait.</p>";
+
+  const searchInput = document.getElementById("search-input");
+  const episodeSelect = document.getElementById("episode-select");
+  searchInput.addEventListener("input", handleEpisodeSearch);
+  episodeSelect.addEventListener("change", handleEpisodeSelector);
 
   try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
+    const response = await fetch("https://api.tvmaze.com/shows");
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
-    allEpisodes = await response.json();
-    rootElem.innerHTML = "";
+    allShows = await response.json();
+    allShows.sort((a, b) => {
+      const showA = a.name.toLowerCase();
+      const showB = b.name.toLowerCase();
+      return showA.localeCompare(showB);
+    });
+    rootElem.innerHTML =
+      "<p>Select a show from the dropdown to view its episodes.</p>";
 
-    populateSelector(allEpisodes);
-    makePageForEpisodes(allEpisodes);
-    updateCount(allEpisodes.length, allEpisodes.length);
-
-    const searchInput = document.getElementById("search-input");
-    const selectElem = document.getElementById("episode-select");
-
-    searchInput.addEventListener("input", handleSearch);
-    selectElem.addEventListener("change", handleSelect);
+    const showSelector = document.getElementById("show-select");
+    showSelector.innerHTML = `<option value="">Select a show...</option>`;
+    populateShowSelector(allShows);
+    showSelector.addEventListener("change", handleShowSelect);
   } catch (error) {
     console.error(error);
-    rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load episodes. Please check your connection and try again.</p>`;
+    rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load shows. Please check your connection and try again.</p>`;
   }
 }
 
-function handleSearch() {
+function handleEpisodeSearch() {
   const searchTerm = document
     .getElementById("search-input")
     .value.trim()
     .toLowerCase();
 
-  // reset the selector whenever the user types
   document.getElementById("episode-select").value = ALL_EPISODES_VALUE;
 
   const filteredEpisodes = allEpisodes.filter((episode) => {
@@ -45,38 +50,83 @@ function handleSearch() {
   });
 
   makePageForEpisodes(filteredEpisodes);
-  updateCount(filteredEpisodes.length, allEpisodes.length);
+  updateEpisodeCount(filteredEpisodes.length, allEpisodes.length);
 }
 
-function populateSelector(episodeList) {
-  const selectElem = document.getElementById("episode-select");
+function populateEpisodeSelector(episodeList) {
+  const selectEpisodeElem = document.getElementById("episode-select");
+  selectEpisodeElem.innerHTML = `<option value="${ALL_EPISODES_VALUE}">Show all episodes</option>`;
 
   for (const episode of episodeList) {
     const option = document.createElement("option");
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
-    selectElem.appendChild(option);
+    selectEpisodeElem.appendChild(option);
   }
 }
 
-function handleSelect() {
+function populateShowSelector(showList) {
+  const showSelector = document.getElementById("show-select");
+
+  for (const show of showList) {
+    const option = document.createElement("option");
+    option.value = show.id;
+    option.textContent = show.name;
+    showSelector.appendChild(option);
+  }
+}
+
+function handleEpisodeSelector() {
   const selectedValue = document.getElementById("episode-select").value;
 
-  // clear the search box when the user picks from the selector
   document.getElementById("search-input").value = "";
 
   if (selectedValue === ALL_EPISODES_VALUE) {
     makePageForEpisodes(allEpisodes);
-    updateCount(allEpisodes.length, allEpisodes.length);
+    updateEpisodeCount(allEpisodes.length, allEpisodes.length);
     return;
   }
 
-  const selectedEpisodes = allEpisodes.filter(
+  const selectedEpisode = allEpisodes.filter(
     (episode) => String(episode.id) === selectedValue,
   );
 
-  makePageForEpisodes(selectedEpisodes);
-  updateCount(selectedEpisodes.length, allEpisodes.length);
+  makePageForEpisodes(selectedEpisode);
+  updateEpisodeCount(selectedEpisode.length, allEpisodes.length);
+}
+
+async function handleShowSelect(event) {
+  const selectedShowId = event.target.value;
+
+  if (selectedShowId === "") {
+    return;
+  }
+
+  const rootElem = document.getElementById("root");
+  rootElem.innerHTML = "<p>Loading episodes... Please wait.</p>";
+
+  try {
+    if (episodeCache[selectedShowId]) {
+      allEpisodes = episodeCache[selectedShowId];
+    } else {
+      const response = await fetch(
+        `https://api.tvmaze.com/shows/${selectedShowId}/episodes`,
+      );
+      allEpisodes = await response.json();
+      episodeCache[selectedShowId] = allEpisodes;
+    }
+
+    document.getElementById("search-input").value = "";
+
+    makePageForEpisodes(allEpisodes);
+    populateEpisodeSelector(allEpisodes);
+    updateEpisodeCount(allEpisodes.length, allEpisodes.length);
+  } catch (error) {
+    console.error(error);
+    document.getElementById("episode-select").innerHTML =
+      `<option value="all">Show all episodes</option>`;
+    rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load episodes.</p>`;
+  }
 }
 
 function formatEpisodeCode(season, number) {
@@ -88,7 +138,7 @@ function formatEpisodeCode(season, number) {
   );
 }
 
-function updateCount(shown, total) {
+function updateEpisodeCount(shown, total) {
   const countElem = document.getElementById("episode-count");
   if (countElem) {
     countElem.textContent = `Displaying ${shown}/${total} episodes`;
@@ -130,7 +180,7 @@ function createEpisodeCard(episode) {
     cardClone.querySelector(".episode-summary").textContent = summary.replace(
       /<[^>]*>/g,
       "",
-    ); // removes ALL html tags like <p>, </p>, <b>
+    );
   } else {
     cardClone.querySelector(".episode-summary").textContent =
       "No summary available.";
