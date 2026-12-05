@@ -1,7 +1,12 @@
 //You can edit ALL of the code here
 function setup() {
   fetch("https://api.tvmaze.com/shows/82/episodes")
-    .then((response) => response.json())
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error("Failed to load episodes");
+      }
+      return response.json();
+    })
     .then((episodes) => {
       makePageForEpisodes(episodes);
     })
