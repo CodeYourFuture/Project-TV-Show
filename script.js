@@ -27,6 +27,9 @@ async function setup() {
 
     filteredShows = allShows;
     renderShows(filteredShows);
+    document
+      .getElementById("show-search")
+      .addEventListener("input", handleShowSearch);
   } catch (error) {
     console.error(error);
     rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load shows. Please check your connection and try again.</p>`;
@@ -49,6 +52,25 @@ function handleEpisodeSearch() {
 
   makePageForEpisodes(filteredEpisodes);
   updateEpisodeCount(filteredEpisodes.length, allEpisodes.length);
+}
+
+function handleShowSearch() {
+  const searchTerm = document
+    .getElementById("show-search")
+    .value.trim()
+    .toLowerCase();
+
+  const filteredShows = allShows.filter((show) => {
+    const name = show.name.toLowerCase();
+    const summary = (show.summary || "").toLowerCase();
+    const genres = show.genres.join(" ").toLowerCase();
+    return (
+      name.includes(searchTerm) ||
+      summary.includes(searchTerm) ||
+      genres.includes(searchTerm)
+    );
+  });
+  renderShows(filteredShows);
 }
 
 function populateEpisodeSelector(episodeList) {
