@@ -30,6 +30,15 @@ async function setup() {
     document
       .getElementById("show-search")
       .addEventListener("input", handleShowSearch);
+
+    document.getElementById("back-btn").addEventListener("click", () => {
+      document.getElementById("episodes-view").style.display = "none";
+      document.getElementById("episodes-controls").style.display = "none";
+      document.getElementById("shows-view").style.display = "block";
+
+      document.getElementById("show-search").value = "";
+      renderShows(allShows);
+    });
   } catch (error) {
     console.error(error);
     rootElem.innerHTML = `<p style="color: red; font-weight: bold;">Failed to load shows. Please check your connection and try again.</p>`;
@@ -85,17 +94,6 @@ function populateEpisodeSelector(episodeList) {
   }
 }
 
-function populateShowSelector(showList) {
-  const showSelector = document.getElementById("show-select");
-
-  for (const show of showList) {
-    const option = document.createElement("option");
-    option.value = show.id;
-    option.textContent = show.name;
-    showSelector.appendChild(option);
-  }
-}
-
 function handleEpisodeSelector() {
   const selectedValue = document.getElementById("episode-select").value;
 
@@ -115,12 +113,15 @@ function handleEpisodeSelector() {
   updateEpisodeCount(selectedEpisode.length, allEpisodes.length);
 }
 
-async function handleShowSelector(event) {
-  const selectedShowId = event.target.value;
+async function handleShowSelector(selectedShowId) {
+  if (selectedShowId === "") return;
 
-  if (selectedShowId === "") {
-    return;
-  }
+  document.getElementById("shows-view").style.display = "none";
+  document.getElementById("episodes-view").style.display = "block";
+  document.getElementById("episodes-controls").style.display = "flex";
+
+  const selectedShow = allShows.find((show) => show.id === selectedShowId);
+  document.getElementById("current-show-title").textContent = selectedShow.name;
 
   const rootElem = document.getElementById("root");
   rootElem.innerHTML = "<p>Loading episodes... Please wait.</p>";
@@ -252,6 +253,10 @@ function createShowCard(show) {
     cardClone.querySelector(".show-summary").textContent =
       "No summary available.";
   }
+
+  articleElem.addEventListener("click", () => {
+    handleShowSelector(show.id);
+  });
 
   return cardClone;
 }
