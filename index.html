@@ -9,6 +9,11 @@
   </head>
 
   <body>
+    <label for="episode-selector">
+      <select id="episode-selector">
+        <option value=""></option>
+      </select>
+    </label>
     <label>
       <input
         type="search"
@@ -21,7 +26,7 @@
     <span id="episode-count"></span>
     <div id="root">
       <template id="episodes-template">
-        <section id="episode-card">
+        <section class="episode-card">
           <h3 class="episode-title">Episode Title</h3>
           <img class="episode-image" src="" alt=" " />
           <p class="episode-summary">Episode Summary</p>
