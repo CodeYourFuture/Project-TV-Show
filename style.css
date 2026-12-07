@@ -15,112 +15,138 @@
 }
 
 body {
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Arial, sans-serif;
   background-color: var(--bg-page);
   color: var(--text-dark);
   line-height: 1.5;
 }
 
-.controls {
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.controls,
+.shows-header {
+  background-color: var(--mint-green);
+  padding: 20px;
+  border-bottom: 2px solid #8bdcd6;
+  margin-bottom: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 1rem;
-  padding: 1rem 2rem;
-  background-color: var(--mint-green);
-  border-bottom: 2px solid #8bdcd6;
+  gap: 15px;
 }
 
-.controls select,
-.controls input {
-  padding: 0.5rem;
+h1 {
+  font-size: 24px;
+}
+
+input[type="search"],
+select {
+  padding: 10px;
   border: 1px solid #ccc;
-  border-radius: 3px;
-  font-size: 1rem;
-  color: #333;
+  border-radius: 4px;
+  font-size: 16px;
   background-color: white;
 }
 
-.controls input {
-  flex-grow: 1;
+#show-search {
+  width: 100%;
   max-width: 400px;
 }
 
 #episode-count {
   margin-left: auto;
   font-weight: bold;
-  color: #222;
 }
 
-main {
-  max-width: 1200px;
-  margin: 2rem auto;
-  padding: 0 1rem;
-}
-
+#shows-root,
 #root {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
 }
 
+.show-card,
 .episode-card {
   background-color: var(--bg-content);
   border: 1px solid var(--border-color);
   border-radius: 4px;
+  width: 280px;
   display: flex;
   flex-direction: column;
+  overflow: hidden;
 }
 
+.show-card:hover,
 .episode-card:hover {
   border-color: var(--mint-green);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.show-image,
 .episode-image {
   width: 100%;
-  aspect-ratio: 16 / 9;
+  height: 150px;
   object-fit: cover;
-  display: block;
 }
 
+.show-info,
+.episode-card {
+  padding: 15px;
+}
+
+.show-name,
 .episode-name {
-  font-size: 1rem;
-  padding: 1rem 1rem 0.2rem;
   color: var(--text-link);
-  font-weight: bold;
+  font-size: 18px;
+  margin-bottom: 5px;
 }
 
+.show-genres,
 .episode-code {
-  font-size: 0.9rem;
   color: #666;
-  padding: 0 1rem 0.5rem;
+  font-size: 14px;
+  margin-bottom: 10px;
 }
 
-.episode-summary {
-  padding: 0.25rem 1rem 1rem;
-  font-size: 0.85rem;
-  color: #555;
-  flex-grow: 1;
+.show-meta {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
 
+.show-summary,
+.episode-summary {
+  font-size: 14px;
+  color: #555;
   height: 80px;
-  overflow-y: auto;
+  overflow: hidden;
+}
+
+#back-btn {
+  padding: 10px 15px;
+  background-color: var(--mint-green);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: bold;
 }
 
 footer {
   text-align: center;
-  padding: 2rem;
+  padding: 20px;
+  margin-top: 40px;
+  background-color: var(--yellow-box);
   border-top: 1px solid var(--border-color);
-  color: #555;
-  font-size: 0.9rem;
 }
 
 footer a {
+  color: var(--text-link);
   text-decoration: underline;
-  color: #0000cc;
-  font-weight: bold;
-}
-
-footer a:hover {
-  color: #000066;
 }
