@@ -141,7 +141,7 @@ function handleShowSelect(event) {
 
   const showName = event.target.value;
 
-  if (showName in localStorage){
+  if (showName in localStorage) {
     state.allEpisodes = JSON.parse(localStorage.getItem(showName));
     handleEpisodes();
     return;
@@ -177,7 +177,7 @@ function handleShowSelect(event) {
   }
 }
 
-function handleEpisodes(){
+function handleEpisodes() {
   document.getElementById("eps-num").textContent = state.allEpisodes.length;
   message.textContent = "";
   makePageForEpisodes(state);
