@@ -115,6 +115,7 @@ function makePageForEpisodes(state) {
 }
 
 function eventListening(state) {
+  searchBox.value = "";
   searchBox.addEventListener("input", handleSearchInput);
   selectEpisode.addEventListener("change", handleSelect);
 
@@ -139,7 +140,13 @@ function handleShowSelect(event) {
   message.textContent = "Loading shows, Please wait...";
 
   const showName = event.target.value;
-  //console.log(showName);
+
+  if (showName in localStorage){
+    state.allEpisodes = JSON.parse(localStorage.getItem(showName));
+    handleEpisodes();
+    return;
+  }
+
   let showId = "";
 
   state.allShows.forEach((show) => {
@@ -154,16 +161,8 @@ function handleShowSelect(event) {
     fetchEpisodes()
       .then(function (episodes) {
         state.allEpisodes = episodes;
-
-        document.getElementById("eps-num").textContent =
-          state.allEpisodes.length;
-
-        message.textContent = "";
-
-        makePageForEpisodes(state);
-        eventListening(state);
+        handleEpisodes(state);
         localStorage[showName] = JSON.stringify(state.allEpisodes);
-        console.log(state.allEpisodes);
       })
       .catch(function () {
         message.textContent =
@@ -176,6 +175,13 @@ function handleShowSelect(event) {
     makePageForEpisodes(state);
     document.getElementById("displayed-eps-num").textContent = "";
   }
+}
+
+function handleEpisodes(){
+  document.getElementById("eps-num").textContent = state.allEpisodes.length;
+  message.textContent = "";
+  makePageForEpisodes(state);
+  eventListening(state);
 }
 
 window.onload = setup;
