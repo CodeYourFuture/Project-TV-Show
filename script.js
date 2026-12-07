@@ -15,11 +15,10 @@ const state = {
 };
 
 function setup() {
-  message.textContent = "Loading episodes, Please wait...";
+  message.textContent = "Loading shows, Please wait...";
 
   fetchShows()
     .then(function (shows) {
-
       function compare(a, b) {
         if (a.name.toUpperCase() < b.name.toUpperCase()) {
           return -1;
@@ -37,7 +36,7 @@ function setup() {
 
       selectShow.innerHTML = "<option value='shows'>Select a show</option>";
 
-      shows.forEach(show => {
+      shows.forEach((show) => {
         selectShow.innerHTML += `<option value='${show.name}'>${show.name}</option>`;
       });
     })
@@ -46,7 +45,7 @@ function setup() {
         "Sorry, we couldn't load the shows. Please try again later.";
     });
 
-    showSelectListening();
+  showSelectListening();
 }
 
 const showSource = "https://api.tvmaze.com/shows";
@@ -96,7 +95,8 @@ function createEpisodeCard(episode) {
 
 function makePageForEpisodes(state) {
   rootElem.innerHTML = "";
-  selectEpisode.innerHTML = "<option value='all-episodes'>All Episodes</option>";
+  selectEpisode.innerHTML =
+    "<option value='all-episodes'>All Episodes</option>";
 
   const term = state.searchTerm.toLowerCase();
   const filteredEpisodes = state.allEpisodes.filter(
@@ -136,32 +136,44 @@ function showSelectListening() {
 }
 
 function handleShowSelect(event) {
+  message.textContent = "Loading shows, Please wait...";
+
   const showName = event.target.value;
-  console.log(showName)
+  console.log(showName);
   let showId = "";
 
-  state.allShows.forEach(show => {
-    if (show.name === showName){
+  state.allShows.forEach((show) => {
+    if (show.name === showName) {
       showId = show.id;
     }
-  })
-  state.episodeSource = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  });
 
-  fetchEpisodes()
-    .then(function (episodes) {
-      state.allEpisodes = episodes;
+  if (showId) {
+    state.episodeSource = `https://api.tvmaze.com/shows/${showId}/episodes`;
 
-      document.getElementById("eps-num").textContent = state.allEpisodes.length;
+    fetchEpisodes()
+      .then(function (episodes) {
+        state.allEpisodes = episodes;
 
-      message.textContent = "";
+        document.getElementById("eps-num").textContent =
+          state.allEpisodes.length;
 
-      makePageForEpisodes(state);
-      eventListening(state);
-    })
-    .catch(function () {
-      message.textContent =
-        "Sorry, we couldn't load the episodes. Please try again later.";
-    });
+        message.textContent = "";
+
+        makePageForEpisodes(state);
+        eventListening(state);
+      })
+      .catch(function () {
+        message.textContent =
+          "Sorry, we couldn't load the episodes. Please try again later.";
+      });
+  } else {
+    message.textContent = "";
+    document.getElementById("eps-num").textContent = "";
+    state.allEpisodes = [];
+    makePageForEpisodes(state);
+    document.getElementById("displayed-eps-num").textContent = "";
+  }
 }
 
 window.onload = setup;
