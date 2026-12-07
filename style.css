@@ -1,3 +1,165 @@
+:root {
+  --bg-page: #f5f5f5;
+  --bg-content: #ffffff;
+  --mint-green: #a6f2ed;
+  --text-dark: #333333;
+  --text-link: #0066cc;
+  --border-color: #e0e0e0;
+  --yellow-box: #fdfae8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--bg-page);
+  color: var(--text-dark);
+  line-height: 1.5;
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.controls,
+.shows-header {
+  background-color: var(--mint-green);
+  padding: 20px;
+  border-bottom: 2px solid #8bdcd6;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px;
+}
+
+h1 {
+  font-size: 24px;
+}
+
+input[type="search"],
+select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 16px;
+  background-color: white;
+}
+
+#show-search {
+  width: 100%;
+  max-width: 400px;
+}
+
+#episode-count {
+  margin-left: auto;
+  font-weight: bold;
+}
+
+#shows-root,
 #root {
-  color: red;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  justify-content: center;
+}
+
+.show-card,
+.episode-card {
+  background-color: var(--bg-content);
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.show-card:hover,
+.episode-card:hover {
+  border-color: var(--mint-green);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.show-image {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.episode-image {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+
+.show-info {
+  padding: 15px;
+}
+
+.episode-name {
+  padding: 15px 15px 5px 15px;
+}
+
+.episode-code,
+.episode-summary {
+  padding: 0 15px 15px 15px;
+}
+
+.show-name,
+.episode-name {
+  color: var(--text-link);
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.show-genres,
+.episode-code {
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.show-meta {
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 10px;
+}
+
+.show-summary,
+.episode-summary {
+  font-size: 14px;
+  color: #555;
+  height: 80px;
+  overflow: hidden;
+}
+
+#back-btn {
+  padding: 10px 15px;
+  background-color: var(--mint-green);
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  margin-bottom: 20px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 20px;
+  margin-top: 40px;
+  background-color: var(--yellow-box);
+  border-top: 1px solid var(--border-color);
+}
+
+footer a {
+  color: var(--text-link);
+  text-decoration: underline;
 }

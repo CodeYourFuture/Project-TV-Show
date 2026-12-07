@@ -3,19 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <meta name="description" content="TV show project" />
+    <title>TV Show Project | Leigh Ross (leigh-ross)</title>
     <link href="style.css" rel="stylesheet" />
+    <script src="script.js" defer></script>
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header class="controls" id="episodes-controls" style="display: none">
+      <select id="episode-select" aria-label="Select an episode">
+        <option value="all">Show all episodes</option>
+      </select>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search episodes..."
+        aria-label="Search episodes"
+      />
 
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+      <p id="episode-count"></p>
+    </header>
+
+    <main>
+      <section id="shows-view">
+        <header class="shows-header">
+          <h1>TV Shows</h1>
+          <input
+            type="search"
+            id="show-search"
+            placeholder="Search shows by name, genre, or summary..."
+            aria-label="Search shows"
+          />
+        </header>
+
+        <div id="shows-root" class="shows-grid"></div>
+      </section>
+
+      <section id="episodes-view" style="display: none">
+        <button id="back-btn">← Back to Shows</button>
+        <h1 id="current-show-title"></h1>
+        <div id="root"></div>
+      </section>
+
+      <template id="template-card-show">
+        <article class="show-card">
+          <img class="show-image" alt="Show image" />
+          <div class="show-info">
+            <h2 class="show-name"></h2>
+            <p class="show-genres"></p>
+            <p class="show-meta"></p>
+            <p class="show-summary"></p>
+          </div>
+        </article>
+      </template>
+
+      <template id="template-card-episode">
+        <article class="episode-card">
+          <h2 class="episode-name"></h2>
+          <p class="episode-code"></p>
+          <img class="episode-image" alt="Episode image" />
+          <p class="episode-summary"></p>
+        </article>
+      </template>
+    </main>
+
+    <footer>
+      <p>
+        All data on this page originally comes from
+        <a href="https://tvmaze.com/">TVMaze.com</a>
+      </p>
+    </footer>
   </body>
 </html>
