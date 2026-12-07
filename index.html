@@ -11,12 +11,7 @@
   </head>
 
   <body>
-    <header class="controls">
-      <label for="show-select">Choose a TV show</label>
-      <select id="show-select">
-        <option value="">Loading TV shows...</option>
-      </select>
-
+    <header class="controls" id="episodes-controls" style="display: none">
       <select id="episode-select" aria-label="Select an episode">
         <option value="all">Show all episodes</option>
       </select>
@@ -32,7 +27,38 @@
     </header>
 
     <main>
-      <div id="root"></div>
+      <section id="shows-view">
+        <header class="shows-header">
+          <h1>TV Shows</h1>
+          <input
+            type="search"
+            id="show-search"
+            placeholder="Search shows by name, genre, or summary..."
+            aria-label="Search shows"
+          />
+        </header>
+
+        <div id="shows-root" class="shows-grid"></div>
+      </section>
+
+      <section id="episodes-view" style="display: none">
+        <button id="back-btn">← Back to Shows</button>
+        <h1 id="current-show-title"></h1>
+        <div id="root"></div>
+      </section>
+
+      <template id="template-card-show">
+        <article class="show-card">
+          <img class="show-image" alt="Show image" />
+          <div class="show-info">
+            <h2 class="show-name"></h2>
+            <p class="show-genres"></p>
+            <p class="show-meta"></p>
+            <p class="show-summary"></p>
+          </div>
+        </article>
+      </template>
+
       <template id="template-card-episode">
         <article class="episode-card">
           <h2 class="episode-name"></h2>
