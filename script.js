@@ -7,6 +7,7 @@ const state = {
 const rootElem = document.getElementById("root");
 const episodeCard = document.getElementById("episodes-template");
 const searchInput = document.getElementById("search-item");
+const episodesCount = document.getElementById("episode-count");
 function makePageForEpisodes(episodeList) {
   const filmCard = episodeCard.content.cloneNode(true);
   const season = String(episodeList.season).padStart(2, 0);
@@ -39,6 +40,7 @@ function render() {
         .includes(String(state.searchTerm).toLowerCase())
     );
   });
+  episodesCount.textContent = `Displaying ${filterEpisodes.length}/${state.allEpisodes.length} episodes`;
   const filmCards = filterEpisodes.map(makePageForEpisodes);
   rootElem.append(...filmCards);
 }
