@@ -1,7 +1,6 @@
 let allEpisodes = [];
 let allShows = [];
 let episodeCache = {};
-let filteredShows = [];
 const ALL_EPISODES_VALUE = "all";
 
 async function setup() {
@@ -25,8 +24,7 @@ async function setup() {
       return showA.localeCompare(showB);
     });
 
-    filteredShows = allShows;
-    renderShows(filteredShows);
+    renderShows(allShows);
     document
       .getElementById("show-search")
       .addEventListener("input", handleShowSearch);
@@ -69,7 +67,7 @@ function handleShowSearch() {
     .value.trim()
     .toLowerCase();
 
-  const filteredShows = allShows.filter((show) => {
+  const searchResults = allShows.filter((show) => {
     const name = show.name.toLowerCase();
     const summary = (show.summary || "").toLowerCase();
     const genres = show.genres.join(" ").toLowerCase();
@@ -79,7 +77,7 @@ function handleShowSearch() {
       genres.includes(searchTerm)
     );
   });
-  renderShows(filteredShows);
+  renderShows(searchResults);
 }
 
 function populateEpisodeSelector(episodeList) {
