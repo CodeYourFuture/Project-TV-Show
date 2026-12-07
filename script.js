@@ -167,6 +167,8 @@ function handleShowSelect(event) {
         message.textContent =
           "Sorry, we couldn't load the episodes. Please try again later.";
       });
+
+      localStorage[showName] = JSON.stringify(episodes);
   } else {
     message.textContent = "";
     document.getElementById("eps-num").textContent = "";
