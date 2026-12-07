@@ -9,6 +9,15 @@
   </head>
 
   <body>
+    <label>
+      <input
+        type="search"
+        id="search-item"
+        name="q"
+        placeholder="Search term"
+      />
+      🔍
+    </label>
     <div id="root">
       <template id="episodes-template">
         <section id="episode-card">
@@ -21,6 +30,7 @@
     <a href="https://www.tvmaze.com/api#licensing"
       >Data Provided by TVmaze.com</a
     >
+
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
 

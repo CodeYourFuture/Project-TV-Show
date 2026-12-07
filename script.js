@@ -1,8 +1,12 @@
 //You can edit ALL of the code here
 
+const state = {
+  allEpisodes: [],
+  searchTerm: "",
+};
 const rootElem = document.getElementById("root");
 const episodeCard = document.getElementById("episodes-template");
-
+const searchInput = document.getElementById("search-item");
 function makePageForEpisodes(episodeList) {
   const filmCard = episodeCard.content.cloneNode(true);
   const season = String(episodeList.season).padStart(2, 0);
@@ -20,9 +24,29 @@ function makePageForEpisodes(episodeList) {
   return filmCard;
 }
 function setup() {
-  const allEpisodes = getAllEpisodes();
+  state.allEpisodes = getAllEpisodes();
+  render();
+}
 
-  const filmCards = allEpisodes.map(makePageForEpisodes);
+function render() {
+  const filterEpisodes = state.allEpisodes.filter(function (episode) {
+    return (
+      String(episode.name)
+        .toLowerCase()
+        .includes(String(state.searchTerm).toLowerCase()) ||
+      String(episode.summary)
+        .toLowerCase()
+        .includes(String(state.searchTerm).toLowerCase())
+    );
+  });
+  const filmCards = filterEpisodes.map(makePageForEpisodes);
   rootElem.append(...filmCards);
 }
+
+searchInput.addEventListener("keyup", function () {
+  state.searchTerm = searchInput.value;
+  rootElem.innerHTML = "";
+  render();
+});
+
 window.onload = setup;
