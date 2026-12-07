@@ -139,7 +139,7 @@ function handleShowSelect(event) {
   message.textContent = "Loading shows, Please wait...";
 
   const showName = event.target.value;
-  console.log(showName);
+  //console.log(showName);
   let showId = "";
 
   state.allShows.forEach((show) => {
@@ -162,13 +162,13 @@ function handleShowSelect(event) {
 
         makePageForEpisodes(state);
         eventListening(state);
+        localStorage[showName] = JSON.stringify(state.allEpisodes);
+        console.log(state.allEpisodes);
       })
       .catch(function () {
         message.textContent =
           "Sorry, we couldn't load the episodes. Please try again later.";
       });
-
-      localStorage[showName] = JSON.stringify(episodes);
   } else {
     message.textContent = "";
     document.getElementById("eps-num").textContent = "";
