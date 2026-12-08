@@ -10,7 +10,7 @@
 * {
   box-sizing: border-box;
 }
-#episode-card {
+.episode-card {
   border: 1px;
   border-style: ridge;
   border-radius: 5px;
