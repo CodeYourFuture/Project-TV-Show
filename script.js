@@ -8,3 +8,17 @@ function createStatusMessage(text, role) {
 	message.textContent = text;
 	return message;
 }
+
+function showMessage(text, role) {
+	document
+		.getElementById("root")
+		.replaceChildren(createStatusMessage(text, role));
+}
+
+async function fetchJson(url, errorMessage) {
+	const response = await fetch(url);
+	if (!response.ok) {
+		throw new Error(`${errorMessage} (HTTP ${response.status})`);
+	}
+	return response.json();
+}
