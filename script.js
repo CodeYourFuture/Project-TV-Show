@@ -176,3 +176,115 @@ function filterEpisodesByQuery(episodes, query) {
 		return inName || inSummary;
 	});
 }
+
+function initializePage(shows) {
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
+
+	let currentShowEpisodes = [];
+
+	const controls = document.createElement("div");
+	controls.className = "controls";
+
+	const count = document.createElement("p");
+	count.id = "episode-count";
+
+	const list = document.createElement("div");
+	list.className = "episode-list";
+
+	function renderEpisodes(episodesToShow, totalCount) {
+		count.textContent = `Displaying ${episodesToShow.length}/${totalCount} episode(s)`;
+		list.replaceChildren();
+
+		for (const episode of episodesToShow) {
+			list.append(createEpisodeCard(episode));
+		}
+	}
+
+	const {label: episodeLabel, select: episodeSelect} = createEpisodeSelect(
+		(code) => {
+			if (!code) {
+				return;
+			}
+			if (searchInput.value) {
+				searchInput.value = "";
+				renderEpisodes(currentShowEpisodes, currentShowEpisodes.length);
+			}
+			const target = document.getElementById(code);
+			if (target) {
+				target.scrollIntoView({behavior: "smooth", block: "start"});
+			}
+		},
+	);
+
+	const {label: searchLabel, input: searchInput} = createSearchInput(
+		(query) => {
+			const matches = filterEpisodesByQuery(currentShowEpisodes, query);
+			renderEpisodes(matches, currentShowEpisodes.length);
+		},
+	);
+
+	async function handleShowChange(showId) {
+		if (!showId) {
+			return;
+		}
+		searchInput.value = "";
+		episodeSelect.value = "";
+		count.textContent = "";
+		list.replaceChildren(
+			createStatusMessage("Loading episodes, please wait...", "status"),
+		);
+
+		try {
+			const episodes = await fetchEpisodesForShow(showId);
+			currentShowEpisodes = episodes;
+			populateEpisodeSelect(episodeSelect, currentShowEpisodes);
+			renderEpisodes(currentShowEpisodes, currentShowEpisodes.length);
+		} catch (error) {
+			currentShowEpisodes = [];
+			populateEpisodeSelect(episodeSelect, []);
+			list.replaceChildren(
+				createStatusMessage(
+					"Sorry, the episodes for this show could not be loaded. Please try another show or refresh.",
+					"alert",
+				),
+			);
+		}
+	}
+
+	const {label: showLabel, select: showSelect} = createShowSelect(
+		shows,
+		handleShowChange,
+	);
+
+	controls.append(
+		showLabel,
+		showSelect,
+		episodeLabel,
+		episodeSelect,
+		searchLabel,
+		searchInput,
+		count,
+	);
+	rootElem.append(controls, list);
+
+	if (shows.length > 0) {
+		showSelect.value = String(shows[0].id);
+		handleShowChange(String(shows[0].id));
+	}
+}
+
+async function setup() {
+	showMessage("Loading shows, please wait...", "status");
+	try {
+		const shows = await fetchAllShows();
+		initializePage(shows);
+	} catch (error) {
+		showMessage(
+			"Sorry, the TV shows could not be loaded. Please check your connection and try again later.",
+			"alert",
+		);
+	}
+}
+
+window.onload = setup;
