@@ -9,21 +9,21 @@
   </head>
 
   <body>
-    <label for="episode-selector">
-      <select id="episode-selector">
-        <option value=""></option>
-      </select>
-    </label>
-    <label>
-      <input
-        type="search"
-        id="search-item"
-        name="q"
-        placeholder="Search term"
-      />
-      🔍
-    </label>
-    <span id="episode-count"></span>
+    <header>
+      <label for="episode-selector">
+        <select id="episode-selector"></select>
+      </label>
+      <label>
+        <input
+          type="search"
+          id="search-item"
+          name="q"
+          placeholder="Search term"
+        />
+        🔍
+      </label>
+      <span id="episode-count"></span>
+    </header>
     <div id="root">
       <template id="episodes-template">
         <section class="episode-card">
