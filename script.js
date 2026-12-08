@@ -144,3 +144,20 @@ function createShowSelect(shows, onSelect) {
 
 	return {label, select};
 }
+
+function createSearchInput(onSearch) {
+	const label = document.createElement("label");
+	label.htmlFor = "episode-search";
+	label.textContent = "Search: ";
+
+	const input = document.createElement("input");
+	input.type = "search";
+	input.id = "episode-search";
+	input.placeholder = "Filter by name or summary...";
+
+	input.addEventListener("input", (event) => {
+		onSearch(event.target.value);
+	});
+
+	return {label, input};
+}
