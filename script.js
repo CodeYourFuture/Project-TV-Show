@@ -102,3 +102,23 @@ function populateEpisodeSelect(select, episodes) {
 
 	select.replaceChildren(placeholder, ...options);
 }
+
+function createEpisodeSelect(onSelect) {
+	const label = document.createElement("label");
+	label.htmlFor = "episode-selector";
+	label.textContent = "Jump to episode: ";
+
+	const select = document.createElement("select");
+	select.id = "episode-selector";
+
+	const placeholder = document.createElement("option");
+	placeholder.value = "";
+	placeholder.textContent = "Select an episode...";
+	select.append(placeholder);
+
+	select.addEventListener("change", (event) => {
+		onSelect(event.target.value);
+	});
+
+	return {label, select};
+}
