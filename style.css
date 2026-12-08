@@ -7,9 +7,9 @@
   --font: ui-sans-serif, system-ui, sans-serif;
 
   --paper: #e9e6ee;
-  --ink: #496b7a;
-  --primary: #6a92a5;
-  --secondary: #a9bac7;
+  --ink: #030303;
+  --primary: #c6c9c9;
+  --secondary: #2c2d2e;
   --accent: #d6c9df;
 
   --spacing-s: 4px;
@@ -30,6 +30,16 @@
 * {
   box-sizing: border-box;
 }
+#reset-button {
+  background: var(--white);
+
+}
+
+#back-to-shows {
+  background: var(--white);
+
+}
+
 
 html {
   min-height: 100%;
@@ -114,13 +124,9 @@ select {
 
 button {
   cursor: pointer;
-  background: var(--ink);
-  color: var(--paper);
+  background: var(--accent);
+  color: var(--ink);
   transition: background 200ms ease;
-}
-
-button:hover {
-  background: var(--primary);
 }
 
 input:focus,
