@@ -54,6 +54,10 @@ The data we're going to use comes from a website called TVmaze. For the first fe
 }
 ```
 
+The app lists the shows from the first page of the TVmaze show index. Search by show name, genre, or summary, then select a show to browse its episodes. Show and episode requests are cached for the current page visit.
+
+Run the focused checks with `node --test script.test.js`.
+
 ## Rules
 
 ### Your website must be accessible and use semantic HTML
