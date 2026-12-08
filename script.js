@@ -15,7 +15,7 @@ function makePageForEpisodes(episodeList) {
   const filmCard = episodeCard.content.cloneNode(true);
 
   filmCard.querySelector(".episode-title").textContent =
-    `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
+    `${episodeList.name} - ${formatEpisodeCode(episodeList)}`;
 
   const imgMedium = filmCard.querySelector(".episode-image");
   imgMedium.src = episodeList.image.medium;
@@ -69,7 +69,7 @@ episodeSelector.addEventListener("change", function () {
   if (selectedEpisode) {
     selectedEpisode.scrollIntoView({
       behavior: "smooth",
-      block: "start",
+      block: "center",
     });
   }
 });
@@ -87,11 +87,11 @@ function populateSelector() {
   episodeSelector.append(...options);
 }
 
-function formatEpisodeCode(episode) {
-  const season = String(episode.season).padStart(2, "0");
-  const number = String(episode.number).padStart(2, "0");
+function formatEpisodeCode({ season, number }) {
+  const paddedSeason = String(season).padStart(2, "0");
+  const paddedNumber = String(number).padStart(2, "0");
 
-  return `S${season}E${number}`;
+  return `S${paddedSeason}E${paddedNumber}`;
 }
 
 window.onload = setup;
