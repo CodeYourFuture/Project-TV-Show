@@ -3,18 +3,54 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Fung Nin Lee (leerogerfn)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <main id="root">
+      <h1>Game of Thrones episodes</h1>
+      <div class="episode-controls">
+        <div>
+          <label for="episode-search">Search episodes</label>
+          <input
+            id="episode-search"
+            type="search"
+            autocomplete="off"
+            aria-describedby="episode-count"
+          />
+        </div>
+        <div>
+          <label for="episode-selector">Jump to an episode</label>
+          <select id="episode-selector">
+            <option value="">Choose an episode</option>
+          </select>
+        </div>
+      </div>
+      <p id="episode-count" aria-live="polite"></p>
+      <div id="episodes-list" class="episode-grid"></div>
+    </main>
+
+    <footer>
+      <p>
+        Data originally from
+        <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVMaze.com</a>.
+      </p>
+    </footer>
+
+    <template id="film-card">
+      <section class="episode-card">
+        <h2 class="episode-title"></h2>
+        <img class="preview" alt="" />
+        <div class="summary"></div>
+        <p class="season-number"></p>
+        <p class="episode-number"></p>
+      </section>
+    </template>
 
     <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
     <script src="episodes.js"></script>
-
     <!-- Loads YOUR javascript code -->
     <script src="script.js"></script>
   </body>
