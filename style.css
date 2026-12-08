@@ -22,6 +22,60 @@ h1 {
   margin-bottom: 0;
 }
 
+.show-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.show-card img {
+  width: auto;
+  max-width: 100%;
+  max-height: 18rem;
+}
+
+.show-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #004b91;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.show-link:focus-visible {
+  outline: 0.2rem solid #004b91;
+  outline-offset: 0.2rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.controls p {
+  margin: 0;
+}
+
+.control-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.control-group select,
+.control-group input {
+  max-width: 100%;
+}
+
 .episode-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -33,7 +87,8 @@ article {
   background: white;
 }
 
-article h2 {
+article h2,
+article h3 {
   margin: 0;
   font-size: 1.25rem;
 }
