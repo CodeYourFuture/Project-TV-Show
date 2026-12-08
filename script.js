@@ -22,3 +22,22 @@ async function fetchJson(url, errorMessage) {
 	}
 	return response.json();
 }
+
+async function fetchAllShows() {
+	const shows = await fetchJson(SHOWS_URL, "Could not load shows list");
+	return [...shows].sort((a, b) =>
+		a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
+	);
+}
+
+async function fetchEpisodesForShow(showId) {
+	if (episodesCache.has(showId)) {
+		return episodesCache.get(showId);
+	}
+	const episodes = await fetchJson(
+		`https://api.tvmaze.com/shows/${showId}/episodes`,
+		"Could not load episodes for show",
+	);
+	episodesCache.set(showId, episodes);
+	return episodes;
+}
