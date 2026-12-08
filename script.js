@@ -86,3 +86,19 @@ function createEpisodeCard(episode) {
 	card.append(summary);
 	return card;
 }
+
+function populateEpisodeSelect(select, episodes) {
+	const placeholder = document.createElement("option");
+	placeholder.value = "";
+	placeholder.textContent = "Select an episode...";
+
+	const options = episodes.map((episode) => {
+		const code = formatEpisodeCode(episode);
+		const option = document.createElement("option");
+		option.value = code;
+		option.textContent = `${code} - ${episode.name}`;
+		return option;
+	});
+
+	select.replaceChildren(placeholder, ...options);
+}
