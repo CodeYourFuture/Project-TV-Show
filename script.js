@@ -122,3 +122,25 @@ function createEpisodeSelect(onSelect) {
 
 	return {label, select};
 }
+
+function createShowSelect(shows, onSelect) {
+	const label = document.createElement("label");
+	label.htmlFor = "show-selector";
+	label.textContent = "Select show: ";
+
+	const select = document.createElement("select");
+	select.id = "show-selector";
+
+	for (const show of shows) {
+		const option = document.createElement("option");
+		option.value = String(show.id);
+		option.textContent = show.name;
+		select.append(option);
+	}
+
+	select.addEventListener("change", (event) => {
+		onSelect(event.target.value);
+	});
+
+	return {label, select};
+}
