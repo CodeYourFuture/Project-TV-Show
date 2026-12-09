@@ -20,19 +20,25 @@ const episodeHeading = document.getElementById("episodes-heading");
 let allShows = [];
 let allEpisodes = [];
 
+// The cache stores the PROMISE for each URL, not just the finished data.
+// That way, if the same URL is asked for twice while the first request is still in progress, both callers
+// share one request instead of making two.
 const fetchCache = new Map();
 
 function fetchJSON(url) {
   if (!fetchCache.has(url)) {
-    const request = fetch(url).then((response) => {
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return response.json();
-    });
-
-    request.catch(() => fetchCache.delete(url));
-    fetchCache.set(url, request);
+    const request = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        fetchCache.delete(url);
+        throw error;
+      });
   }
-  return fetchCache.get(url);
+  fetchCache.set(url, request);
+  return request;
 }
 
 function showStatus(message) {
@@ -129,7 +135,6 @@ function createShowCard(show) {
 
   return card;
 }
-
 
 // A show matches if the search text appears in it's name, genres or summary.
 // An empty search matched everything, so clearing the box shows all shows.
