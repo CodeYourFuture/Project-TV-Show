@@ -130,6 +130,9 @@ function createShowCard(show) {
   return card;
 }
 
+
+// A show matches if the search text appears in it's name, genres or summary.
+// An empty search matched everything, so clearing the box shows all shows.
 function getVisibleShows() {
   const term = showSearch.value.trim().toLowerCase();
   return allShows.filter((show) => {
