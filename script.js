@@ -45,6 +45,7 @@ function showStatus(message) {
   statusElement.textContent = message;
 }
 
+// Builds a code like "S02E10", both numbers are padded to two digits
 function formatEpisodeCode(season, number) {
   const pad = (n) => String(n).padStart(2, "0");
   return `S${pad(season)}E${pad(number)}`;
