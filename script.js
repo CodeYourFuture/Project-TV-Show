@@ -91,10 +91,10 @@ function createShowCard(show) {
 
   const runtime = show.runtime ?? show.averageRuntime;
   const facts = [
-    ["Genres", show.genres?.length ? show.genres.join(", ") : "N/A"],
+    ["Genres", formatGenres(show)],
     ["Status", show.status || "N/A"],
-    ["Rating", show.rating?.average ?? "N/A"],
-    ["Runtime", runtime ? `${runtime} min` : "N/A"],
+    ["Rating", formatRating(show)],
+    ["Runtime", formatRuntime(show)],
   ];
   const list = document.createElement("ul");
   facts.forEach(([label, value]) => {
