@@ -55,6 +55,14 @@ function formatRating(show) {
   return "N/A";
 }
 
+function formatRuntime(show) {
+  let minutes = show.runtime;
+  if (!minutes) {
+    minutes = show.averageRuntime;
+  }
+  return minutes ? `${minutes} min` : "N/A";
+}
+
 function toHttps(url) {
   return url.replace(/^http:/, "https:");
 }
