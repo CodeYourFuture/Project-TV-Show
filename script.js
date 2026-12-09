@@ -111,7 +111,6 @@ function createShowCard(show) {
   summary.innerHTML = show.summary || "<p>No summary available.</p>";
   card.append(summary);
 
-  const runtime = show.runtime ?? show.averageRuntime;
   const facts = [
     ["Genres", formatGenres(show)],
     ["Status", show.status || "N/A"],
