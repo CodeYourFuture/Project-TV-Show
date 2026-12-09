@@ -63,6 +63,13 @@ function formatRuntime(show) {
   return minutes ? `${minutes} min` : "N/A";
 }
 
+function formatGenres(show) {
+  if (show.genres && show.genres.length > 0) {
+    return show.genres.join(", ");
+  }
+  return "N/A";
+}
+
 function toHttps(url) {
   return url.replace(/^http:/, "https:");
 }
