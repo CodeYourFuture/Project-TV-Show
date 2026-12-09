@@ -10,6 +10,7 @@
 
   <body>
     <div class="controls">
+      <select id="show-select"></select>
       <select id="episode-select"></select>
       <input type="text" id="search" placeholder="Your search term..." />
       <p id="search-count"></p>
@@ -34,11 +35,7 @@
         <p class="episode-summary">Episode Summary</p>
       </section>
     </template>
-
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
-
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script type="module" src="main.js"></script>
   </body>
 </html>
