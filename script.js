@@ -48,6 +48,13 @@ function stripHTML(html) {
   return (html || "").replace(/<[^>]*>/g, "");
 }
 
+function formatRating(show) {
+  if (show.rating && show.rating.average !== null) {
+    return show.rating.average;
+  }
+  return "N/A";
+}
+
 function toHttps(url) {
   return url.replace(/^http:/, "https:");
 }
