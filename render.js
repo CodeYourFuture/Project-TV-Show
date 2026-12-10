@@ -21,14 +21,6 @@ export function render() {
     return name.includes(term) || summary.includes(term);
   });
 
-  /*
-  if (state.searchTerm.trim() === "") {
-    searchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
-  } else {
-    searchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
-  }
-    */
-
   searchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
 
   makePageForEpisodes(filteredEpisodes);
