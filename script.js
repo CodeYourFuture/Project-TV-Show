@@ -36,9 +36,9 @@ function fetchJSON(url) {
         fetchCache.delete(url);
         throw error;
       });
+    fetchCache.set(url, request);
   }
-  fetchCache.set(url, request);
-  return request;
+  return fetchCache.get(url);
 }
 
 function showStatus(message) {
