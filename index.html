@@ -1,21 +1,64 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Precious Moses (moses77-boop)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header>
+      <h1>TV Shows</h1>
+      <nav aria-label="Main">
+        <a href="#shows" id="shows-link" hidden>&larr; Back to all shows</a>
+      </nav>
+    </header>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+    <p id="status" role="status"></p>
 
-    <!-- Loads YOUR javascript code -->
+    <main id="root">
+      <section id="shows-view" aria-labelledby="shows-heading">
+        <h2 id="shows-heading" tabindex="-1">All shows</h2>
+        <div class="controls">
+          <label for="show-search">Search shows</label>
+          <input
+            id="show-search"
+            type="search"
+            placeholder="Name, genre or summary"
+          />
+          <p id="show-count" aria-live="polite"></p>
+        </div>
+        <div id="shows-list"></div>
+      </section>
+
+      <section id="episodes-view" aria-labelledby="episodes-heading" hidden>
+        <h2 id="episodes-heading" tabindex="-1">Episodes</h2>
+        <div class="controls" aria-label="Episode controls">
+          <label for="show-select">Choose a show</label>
+          <select id="show-select"></select>
+          <label for="episode-select">Jump to episode</label>
+          <select id="episode-select"></select>
+          <label for="search-input">Search episodes</label>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Name or summary"
+          />
+          <p id="match-count" aria-live="polite"></p>
+        </div>
+        <div id="episodes-list"></div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Data originally from
+        <a href="https://www.tvmaze.com/">TVMaze.com</a>
+      </p>
+    </footer>
+
     <script src="script.js"></script>
   </body>
 </html>
