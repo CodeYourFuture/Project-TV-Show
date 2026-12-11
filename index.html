@@ -11,9 +11,11 @@
   <body>
     <div class="controls">
       <select id="show-select"></select>
+      <input type="text" id="show-search" placeholder="Your search term..." />
+      <p id="show-search-count"></p>
       <select id="episode-select"></select>
-      <input type="text" id="search" placeholder="Your search term..." />
-      <p id="search-count"></p>
+      <input type="text" id="episode-search" placeholder="Your search term..." />
+      <p id="episode-search-count"></p>
     </div>
 
     <p id="loading-msg">Loading...</p>
@@ -23,7 +25,7 @@
       <a href="https://tvmaze.com/"
         >The data has originally been found on TVMaze.com</a
       >
-      <section id="episodes"></section>
+      <section id="cards"></section>
     </div>
 
     <template id="episode-card">
@@ -33,6 +35,18 @@
         <p class="season-number">Season Number</p>
         <p class="episode-number">Episode Number</p>
         <p class="episode-summary">Episode Summary</p>
+      </section>
+    </template>
+
+    <template id="show-card">
+      <section>
+        <h3>Show Name</h3>
+        <img class="show-image" src="placeholder" />
+        <p class="show-summary">Show Summary</p>
+        <p class="show-genres">Show genres</p>
+        <p class="show-status">Show status</p>
+        <p class="show-rating">Show rating</p>
+        <p class="show-runtime">Show runtime</p>
       </section>
     </template>
     <!-- Loads YOUR javascript code -->

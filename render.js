@@ -1,13 +1,13 @@
 import { state } from "./state.js";
-import { searchBox, searchCount } from "./dom.js";
+import { episodeSearch, episodeSearchCount } from "./dom.js";
 import { makePageForEpisodes } from "./episodes.js";
 import { populateSelect } from "./selects.js";
 
 export function showEpisodes(episodes) {
   state.episodes = episodes;
   state.searchTerm = "";
-  searchBox.value = "";
-  searchCount.textContent = `Showing ${episodes.length}/${episodes.length}`;
+  episodeSearch.value = "";
+  episodeSearchCount.textContent = `Showing ${episodes.length}/${episodes.length}`;
   populateSelect(state.episodes);
   makePageForEpisodes(state.episodes);
 }
@@ -21,7 +21,7 @@ export function render() {
     return name.includes(term) || summary.includes(term);
   });
 
-  searchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
+  episodeSearchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
 
   makePageForEpisodes(filteredEpisodes);
   populateSelect(filteredEpisodes);

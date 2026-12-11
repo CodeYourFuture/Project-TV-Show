@@ -1,4 +1,4 @@
-import { searchBox, episodeSelect, showSelect, loadingMsg } from "./dom.js";
+import { episodeSearch, episodeSelect, showSelect, loadingMsg } from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
 import { populateShowsSelect } from "./selects.js";
@@ -35,8 +35,8 @@ function setup() {
     loadEpisodes(showSelect.value);
   });
 
-  searchBox.addEventListener("input", function () {
-    state.searchTerm = searchBox.value;
+  episodeSearch.addEventListener("input", function () {
+    state.searchTerm = episodeSearch.value;
     render();
   });
 
@@ -44,7 +44,7 @@ function setup() {
     const selectedId = episodeSelect.value;
 
     state.searchTerm = "";
-    searchBox.value = "";
+    episodeSearch.value = "";
     render();
     episodeSelect.value = selectedId;
 

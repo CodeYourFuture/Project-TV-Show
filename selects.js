@@ -2,6 +2,8 @@ import { showSelect, episodeSelect } from "./dom.js";
 import { getEpisodeCode } from "./episodes.js";
 
 export function populateShowsSelect(shows) {
+  showSelect.innerHTML = "<option value='all'>All shows</option>";
+
   shows.forEach(function (show) {
     const option = document.createElement("option");
     option.value = show.id;
