@@ -55,7 +55,10 @@ function setup() {
   });
 
   showSelect.addEventListener("change", function () {
-    loadEpisodes(showSelect.value);
+    const target = document.getElementById(showSelect.value);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   });
 
   episodeSearch.addEventListener("input", function () {
