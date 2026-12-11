@@ -8,34 +8,62 @@
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
-  <body>
-    <div class="controls">
-      <select id="show-select"></select>
-      <select id="episode-select"></select>
-      <input type="text" id="search" placeholder="Your search term..." />
-      <p id="search-count"></p>
-    </div>
+  <main>
+    <body>
+      <div class="controls">
+        <label for="show-select" id="show-select-label">Select a show:</label>
+        <select id="show-select"></select>
+        <input type="text" id="show-search" placeholder="Your search term..." />
+        <p id="show-search-count"></p>
+        <button id="back-to-shows" hidden="true">Back to shows</button>
+        <br />
+        <label for="episode-select" id="episode-select-label" hidden="true"
+          >Select an episode:</label
+        >
+        <select id="episode-select" hidden="true"></select>
+        <input
+          hidden="true"
+          type="text"
+          id="episode-search"
+          placeholder="Your search term..."
+        />
+        <p id="episode-search-count"></p>
+      </div>
 
-    <p id="loading-msg">Loading...</p>
-    <p id="failure-msg"></p>
+      <p id="loading-msg">Loading...</p>
+      <p id="failure-msg"></p>
 
-    <div id="root">
-      <a href="https://tvmaze.com/"
-        >The data has originally been found on TVMaze.com</a
-      >
-      <section id="episodes"></section>
-    </div>
+      <div id="root">
+        <h2 id="title" hidden="true"></h2>
+        <a href="https://tvmaze.com/"
+          >The data has originally been found on TVMaze.com</a
+        >
+        <section id="cards"></section>
+      </div>
 
-    <template id="episode-card">
-      <section>
-        <h3>Episode Name</h3>
-        <img class="episode-image" src="placeholder" />
-        <p class="season-number">Season Number</p>
-        <p class="episode-number">Episode Number</p>
-        <p class="episode-summary">Episode Summary</p>
-      </section>
-    </template>
-    <!-- Loads YOUR javascript code -->
-    <script type="module" src="main.js"></script>
-  </body>
+      <template id="episode-card">
+        <section>
+          <h3>Episode Name</h3>
+          <img class="episode-image" src="placeholder" />
+          <p class="season-number">Season Number</p>
+          <p class="episode-number">Episode Number</p>
+          <p class="episode-summary">Episode Summary</p>
+        </section>
+      </template>
+
+      <template id="show-card">
+        <section>
+          <h3>Show Name</h3>
+          <img class="show-image" src="placeholder" />
+          <p class="show-summary">Show Summary</p>
+          <p class="show-genres">Show genres</p>
+          <p class="show-status">Show status</p>
+          <p class="show-rating">Show rating</p>
+          <p class="show-runtime">Show runtime</p>
+        </section>
+      </template>
+      <!-- Loads YOUR javascript code -->
+      <script type="module" src="main.js"></script>
+    </body>
+  </main>
 </html>

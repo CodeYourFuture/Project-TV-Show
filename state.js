@@ -1,2 +1,2 @@
-export const state = { episodes: [], searchTerm: "" };
+export const state = { shows: [], episodes: [], searchTerm: "" };
 export const episodeCache = {};

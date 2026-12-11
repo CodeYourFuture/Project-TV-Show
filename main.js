@@ -1,10 +1,43 @@
-import { searchBox, episodeSelect, showSelect, loadingMsg } from "./dom.js";
+import {
+  showSearch,
+  showSearchCount,
+  showSelect,
+  episodeSearch,
+  episodeSearchCount,
+  episodeSelect,
+  backToShowsBtn,
+  loadingMsg,
+  container,
+  title,
+  showSelectLabel,
+  episodeSelectLabel,
+} from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
-import { populateShowsSelect } from "./selects.js";
-import { showEpisodes, render } from "./render.js";
+import {
+  showEpisodes,
+  showShows,
+  renderEpisodes,
+  renderShows,
+} from "./render.js";
+
+const render = 8;
 
 function loadEpisodes(showId) {
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  title.innerText =
+    state.shows[state.shows.findIndex((show) => show.id === showId)].name;
+  title.hidden = false;
+  showSearch.hidden = true;
+  showSearchCount.hidden = true;
+  showSelect.hidden = true;
+  showSelectLabel.hidden = true;
+  backToShowsBtn.hidden = false;
+  episodeSearch.hidden = false;
+  episodeSearchCount.hidden = false;
+  episodeSelect.hidden = false;
+  episodeSelectLabel.hidden = false;
+
   if (episodeCache[showId]) {
     showEpisodes(episodeCache[showId]);
     return;
@@ -25,27 +58,35 @@ function setup() {
     shows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
     );
-    populateShowsSelect(shows);
-    showSelect.value = "82";
+    state.shows = shows;
+    showShows(state.shows);
+    container.addEventListener("click", function (e) {
+      const showId = Number(e.target.parentElement.id);
+      if (typeof showId === "number" && showId > 0) {
+        loadEpisodes(showId);
+      }
+    });
   });
 
-  loadEpisodes("82");
+  showSearch.addEventListener("input", function () {
+    state.searchTerm = showSearch.value;
+    renderShows();
+  });
 
   showSelect.addEventListener("change", function () {
-    loadEpisodes(showSelect.value);
+    const target = document.getElementById(showSelect.value);
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
   });
 
-  searchBox.addEventListener("input", function () {
-    state.searchTerm = searchBox.value;
-    render();
+  episodeSearch.addEventListener("input", function () {
+    state.searchTerm = episodeSearch.value;
+    renderEpisodes();
   });
 
   episodeSelect.addEventListener("change", function () {
     const selectedId = episodeSelect.value;
-
-    state.searchTerm = "";
-    searchBox.value = "";
-    render();
     episodeSelect.value = selectedId;
 
     if (selectedId === "all") {
@@ -57,6 +98,21 @@ function setup() {
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
     }
+  });
+
+  backToShowsBtn.addEventListener("click", function () {
+    state.searchTerm = showSearch.value;
+    title.hidden = true;
+    showSearch.hidden = false;
+    showSearchCount.hidden = false;
+    showSelect.hidden = false;
+    showSelectLabel.hidden = false;
+    backToShowsBtn.hidden = true;
+    episodeSearch.hidden = true;
+    episodeSearchCount.hidden = true;
+    episodeSelect.hidden = true;
+    episodeSelectLabel.hidden = true;
+    renderShows();
   });
 }
 

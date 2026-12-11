@@ -1,4 +1,4 @@
-import { template, container } from "./dom.js";
+import { episodeTemplate, container } from "./dom.js";
 
 export function getEpisodeCode(episode) {
   return (
@@ -12,7 +12,7 @@ export function getEpisodeCode(episode) {
 }
 
 function createEpisodeCard(episode) {
-  const card = template.content.cloneNode(true);
+  const card = episodeTemplate.content.cloneNode(true);
   const episodeCode = getEpisodeCode(episode);
 
   card.querySelector("section").id = `episode-${episode.id}`;

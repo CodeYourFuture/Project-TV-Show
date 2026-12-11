@@ -1,13 +1,15 @@
-/*
 #search-count {
   margin-left: 10px;
 }
 
+[hidden="true"] {
+  display: none;
+}
+
 .controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 1rem;
-  margin: 1rem;
+  padding: 10px;
 }
 
 #show-select,
@@ -17,34 +19,25 @@
   min-width: 150px;
 }
 
-#episodes {
+#cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 1rem;
 }
 
-#episodes > section {
+#cards > section {
   min-width: 0;
   box-sizing: border-box;
 }
 
-#episodes img {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-  display: block;
-}
-
-#episodes h3 {
+#cards h3 {
   overflow-wrap: anywhere;
 }
 
-#episodes .episode-summary {
+#cards .episode-summary {
   display: -webkit-box;
   -webkit-line-clamp: 4;
   line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-*/
