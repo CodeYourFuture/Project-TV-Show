@@ -7,7 +7,7 @@ export function showEpisodes(episodes) {
   state.episodes = episodes;
   state.searchTerm = "";
   searchBox.value = "";
-  searchCount.textContent = "";
+  searchCount.textContent = `Showing ${episodes.length}/${episodes.length}`;
   populateSelect(state.episodes);
   makePageForEpisodes(state.episodes);
 }
@@ -21,11 +21,7 @@ export function render() {
     return name.includes(term) || summary.includes(term);
   });
 
-  if (state.searchTerm.trim() === "") {
-    searchCount.textContent = "";
-  } else {
-    searchCount.textContent = `Episodes found: ${filteredEpisodes.length}`;
-  }
+  searchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
 
   makePageForEpisodes(filteredEpisodes);
   populateSelect(filteredEpisodes);
