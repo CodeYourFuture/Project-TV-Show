@@ -1,5 +1,10 @@
 import { state } from "./state.js";
-import { showSearch, showSearchCount, episodeSearch, episodeSearchCount } from "./dom.js";
+import {
+  showSearch,
+  showSearchCount,
+  episodeSearch,
+  episodeSearchCount,
+} from "./dom.js";
 import { makePageForEpisodes } from "./episodes.js";
 import { makePageForShows } from "./shows.js";
 import { populateEpisodeSelect, populateShowSelect } from "./selects.js";
@@ -33,7 +38,7 @@ export function renderEpisodes() {
 
   makePageForEpisodes(filteredEpisodes);
   populateEpisodeSelect(filteredEpisodes);
-};
+}
 
 export function renderShows() {
   const term = state.searchTerm.toLowerCase();
@@ -48,4 +53,4 @@ export function renderShows() {
 
   makePageForShows(filteredShows);
   populateShowSelect(filteredShows);
-};
+}
