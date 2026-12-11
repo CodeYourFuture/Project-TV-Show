@@ -20,7 +20,6 @@ function createEpisodeCard(episode) {
 
   const image = card.querySelector(".episode-image");
   if (episode.image) {
-    console.log(image.src);
     image.src = episode.image.medium;
     image.alt = `${episode.name} - ${episodeCode}`;
   } else {
