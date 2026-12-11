@@ -3,8 +3,10 @@ import { showTemplate, container } from "./dom.js";
 function createShowCard(show) {
   const card = showTemplate.content.cloneNode(true);
 
-  card.querySelector("section").id = `show-${show.id}`;
+  card.querySelector("section").id = show.id;
   card.querySelector("h3").textContent = show.name;
+
+  card.class = "card";
 
   const image = card.querySelector(".show-image");
   if (show.image) {
@@ -24,6 +26,8 @@ function createShowCard(show) {
       `Rating: ${show.rating.average ?? "No rating available."}`;
     card.querySelector(".show-runtime").innerText =
       `Runtime: ${show.runtime + " min" ?? "No runtime available."}`;
+
+  card.addEventListener("click", () => {console.log("hi")});
   return card;
 }
 
