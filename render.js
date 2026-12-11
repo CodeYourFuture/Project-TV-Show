@@ -8,7 +8,7 @@ export function showEpisodes(episodes) {
   state.episodes = episodes;
   state.searchTerm = "";
   episodeSearch.value = "";
-  episodeSearchCount.textContent = `Showing ${episodes.length}/${episodes.length}`;
+  episodeSearchCount.textContent = `Showing ${episodes.length}/${episodes.length} episodes`;
   populateEpisodeSelect(state.episodes);
   makePageForEpisodes(state.episodes);
 }
@@ -21,7 +21,7 @@ export function showShows(shows) {
   makePageForShows(shows);
 }
 
-export function render() {
+export function renderEpisodes() {
   const term = state.searchTerm.toLowerCase();
 
   const filteredEpisodes = state.episodes.filter(function (episode) {
@@ -30,8 +30,23 @@ export function render() {
     return name.includes(term) || summary.includes(term);
   });
 
-  episodeSearchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length}`;
+  episodeSearchCount.textContent = `Showing ${filteredEpisodes.length}/${state.episodes.length} episodes`;
 
   makePageForEpisodes(filteredEpisodes);
   populateEpisodeSelect(filteredEpisodes);
-}
+};
+
+export function renderShows() {
+  const term = state.searchTerm.toLowerCase();
+
+  const filteredShows = state.shows.filter(function (show) {
+    const name = (show.name ?? "").toLowerCase();
+    const summary = (show.summary ?? "").toLowerCase();
+    return name.includes(term) || summary.includes(term);
+  });
+
+  showSearchCount.textContent = `Showing ${filteredShows.length} shows`;
+
+  makePageForShows(filteredShows);
+  populateShowSelect(filteredShows);
+};

@@ -1,8 +1,9 @@
-import { episodeSearch, episodeSelect, showSelect, loadingMsg } from "./dom.js";
+import { showSearch, showSelect, episodeSearch, episodeSelect, loadingMsg } from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
-//import { populateShowSelect } from "./selects.js";
-import { showEpisodes, showShows, render } from "./render.js";
+import { showEpisodes, showShows, renderEpisodes, renderShows } from "./render.js";
+
+const render = 8;
 
 function loadEpisodes(showId) {
   if (episodeCache[showId]) {
@@ -25,15 +26,15 @@ function setup() {
     shows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
     );
-    //populateShowSelect(shows);
-    //console.log(shows);
     state.shows = shows;
     showShows(state.shows);
-    //console.log(state.shows);
-    //showSelect.value = "82";
   });
 
-  //loadEpisodes("82");
+  showSearch.addEventListener("input", function () {
+    state.searchTerm = showSearch.value;
+    episodeSearch.value = "";
+    renderShows();
+  });
 
   showSelect.addEventListener("change", function () {
     loadEpisodes(showSelect.value);
@@ -41,7 +42,7 @@ function setup() {
 
   episodeSearch.addEventListener("input", function () {
     state.searchTerm = episodeSearch.value;
-    render();
+    renderEpisodes();
   });
 
   episodeSelect.addEventListener("change", function () {
@@ -49,7 +50,7 @@ function setup() {
 
     state.searchTerm = "";
     episodeSearch.value = "";
-    render();
+    //render();
     episodeSelect.value = selectedId;
 
     if (selectedId === "all") {
