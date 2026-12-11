@@ -9,6 +9,8 @@ import {
   loadingMsg,
   container,
   title,
+  showSelectLabel,
+  episodeSelectLabel,
 } from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
@@ -29,10 +31,12 @@ function loadEpisodes(showId) {
   showSearch.hidden = true;
   showSearchCount.hidden = true;
   showSelect.hidden = true;
+  showSelectLabel.hidden = true;
   backToShowsBtn.hidden = false;
   episodeSearch.hidden = false;
   episodeSearchCount.hidden = false;
   episodeSelect.hidden = false;
+  episodeSelectLabel.hidden = false;
 
   if (episodeCache[showId]) {
     showEpisodes(episodeCache[showId]);
@@ -102,10 +106,12 @@ function setup() {
     showSearch.hidden = false;
     showSearchCount.hidden = false;
     showSelect.hidden = false;
+    showSelectLabel.hidden = false;
     backToShowsBtn.hidden = true;
     episodeSearch.hidden = true;
     episodeSearchCount.hidden = true;
     episodeSelect.hidden = true;
+    episodeSelectLabel.hidden = true;
     renderShows();
   });
 }

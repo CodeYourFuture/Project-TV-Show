@@ -13,3 +13,5 @@ export const backToShowsBtn = document.getElementById("back-to-shows");
 export const loadingMsg = document.getElementById("loading-msg");
 export const failureMsg = document.getElementById("failure-msg");
 export const title = document.getElementById("title");
+export const showSelectLabel = document.getElementById("show-select-label");
+export const episodeSelectLabel = document.getElementById("episode-select-label");
