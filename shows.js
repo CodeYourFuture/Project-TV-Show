@@ -3,8 +3,6 @@ import { showTemplate, container } from "./dom.js";
 function createShowCard(show) {
   const card = showTemplate.content.cloneNode(true);
 
-  console.log(show);
-
   card.querySelector("section").id = `show-${show.id}`;
   card.querySelector("h3").textContent = show.name;
 

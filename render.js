@@ -6,7 +6,6 @@ import { populateEpisodeSelect, populateShowSelect } from "./selects.js";
 
 export function showEpisodes(episodes) {
   state.episodes = episodes;
-  state.searchTerm = "";
   episodeSearch.value = "";
   episodeSearchCount.textContent = `Showing ${episodes.length}/${episodes.length} episodes`;
   populateEpisodeSelect(state.episodes);

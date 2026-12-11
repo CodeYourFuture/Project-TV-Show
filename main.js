@@ -1,4 +1,4 @@
-import { showSearch, showSelect, episodeSearch, episodeSelect, loadingMsg } from "./dom.js";
+import { showSearch, showSearchCount, showSelect, episodeSearch, episodeSearchCount, episodeSelect, backToShowsBtn, loadingMsg } from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
 import { showEpisodes, showShows, renderEpisodes, renderShows } from "./render.js";
@@ -32,11 +32,17 @@ function setup() {
 
   showSearch.addEventListener("input", function () {
     state.searchTerm = showSearch.value;
-    episodeSearch.value = "";
     renderShows();
   });
 
   showSelect.addEventListener("change", function () {
+    showSearch.hidden = true;
+    showSearchCount.hidden = true;
+    showSelect.hidden = true;
+    backToShowsBtn.hidden = false;
+    episodeSearch.hidden = false;
+    episodeSearchCount.hidden = false;
+    episodeSelect.hidden = false;
     loadEpisodes(showSelect.value);
   });
 
@@ -47,10 +53,6 @@ function setup() {
 
   episodeSelect.addEventListener("change", function () {
     const selectedId = episodeSelect.value;
-
-    state.searchTerm = "";
-    episodeSearch.value = "";
-    //render();
     episodeSelect.value = selectedId;
 
     if (selectedId === "all") {
@@ -63,6 +65,18 @@ function setup() {
       target.scrollIntoView({ behavior: "smooth" });
     }
   });
+
+  backToShowsBtn.addEventListener("click", function () {
+    state.searchTerm = showSearch.value;
+    showSearch.hidden = false;
+    showSearchCount.hidden = false;
+    showSelect.hidden = false;
+    backToShowsBtn.hidden = true;
+    episodeSearch.hidden = true;
+    episodeSearchCount.hidden = true;
+    episodeSelect.hidden = true;
+    renderShows();
+  })
 }
 
 window.onload = setup;

@@ -9,5 +9,6 @@ export const showSearchCount = document.getElementById(
   "show-search-count",
 );
 export const showSelect = document.getElementById("show-select");
+export const backToShowsBtn = document.getElementById("back-to-shows");
 export const loadingMsg = document.getElementById("loading-msg");
 export const failureMsg = document.getElementById("failure-msg");
