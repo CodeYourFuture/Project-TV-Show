@@ -1,13 +1,16 @@
-/*
+
 #search-count {
   margin-left: 10px;
 }
 
+[hidden="true"] {
+  display: none;
+}
+
 .controls {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   gap: 1rem;
-  margin: 1rem;
+  padding: 10px;
 }
 
 #show-select,
@@ -47,4 +50,4 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-  */
+  
