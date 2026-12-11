@@ -1,5 +1,5 @@
 export const episodeTemplate = document.getElementById("episode-card");
-export const showTemplate = document.getElementById("episode-card");
+export const showTemplate = document.getElementById("show-card");
 export const container = document.getElementById("cards");
 export const episodeSearch = document.getElementById("episode-search");
 export const episodeSearchCount = document.getElementById("episode-search-count");

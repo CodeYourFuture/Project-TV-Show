@@ -1,8 +1,8 @@
 import { episodeSearch, episodeSelect, showSelect, loadingMsg } from "./dom.js";
 import { state, episodeCache } from "./state.js";
 import { fetchData, SHOWS_URL, episodesUrl } from "./api.js";
-import { populateShowsSelect } from "./selects.js";
-import { showEpisodes, render } from "./render.js";
+//import { populateShowSelect } from "./selects.js";
+import { showEpisodes, showShows, render } from "./render.js";
 
 function loadEpisodes(showId) {
   if (episodeCache[showId]) {
@@ -18,18 +18,22 @@ function loadEpisodes(showId) {
     }
     showEpisodes(episodes);
   });
-}
+};
 
 function setup() {
   fetchData(SHOWS_URL).then((shows) => {
     shows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
     );
-    populateShowsSelect(shows);
-    showSelect.value = "82";
+    //populateShowSelect(shows);
+    //console.log(shows);
+    state.shows = shows;
+    showShows(state.shows);
+    //console.log(state.shows);
+    //showSelect.value = "82";
   });
 
-  loadEpisodes("82");
+  //loadEpisodes("82");
 
   showSelect.addEventListener("change", function () {
     loadEpisodes(showSelect.value);
