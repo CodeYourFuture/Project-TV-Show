@@ -1,3 +1,43 @@
-#root {
-  color: red;
+#search-count {
+  margin-left: 10px;
+}
+
+[hidden="true"] {
+  display: none;
+}
+
+.controls {
+  display: grid;
+  gap: 1rem;
+  padding: 10px;
+}
+
+#show-select,
+#search,
+#episode-select {
+  flex: 1;
+  min-width: 150px;
+}
+
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+#cards > section {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+#cards h3 {
+  overflow-wrap: anywhere;
+}
+
+#cards .episode-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
