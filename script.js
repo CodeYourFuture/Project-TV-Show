@@ -67,12 +67,18 @@ async function loadShowOptions() {
       throw new Error("The shows API returned invalid data");
     }
 
-    const options = shows.map((show) => {
-      const option = document.createElement("option");
-      option.value = show.id;
-      option.textContent = show.name;
-      return option;
-    });
+    const options = [...shows]
+      .sort((firstShow, secondShow) =>
+        firstShow.name.localeCompare(secondShow.name, undefined, {
+          sensitivity: "base",
+        }),
+      )
+      .map((show) => {
+        const option = document.createElement("option");
+        option.value = show.id;
+        option.textContent = show.name;
+        return option;
+      });
 
     showSelector.append(...options);
   } catch (error) {
