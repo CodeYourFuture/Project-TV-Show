@@ -1,10 +1,13 @@
 const episodeEndpoint = "https://api.tvmaze.com/shows/82/episodes";
+const showEndpoint = "https://api.tvmaze.com/shows";
 
 async function setup() {
   const episodeListElement = document.getElementById("episodes-list");
   if (episodeListElement) {
     episodeListElement.textContent = "Loading episodes, please wait...";
   }
+
+  void loadShowOptions();
 
   let allEpisodes;
 
@@ -48,6 +51,38 @@ async function setup() {
       targetEpisode.scrollIntoView({ behavior: "auto", block: "start" });
     }
   });
+}
+
+async function loadShowOptions() {
+  const showSelector = document.getElementById("show-selector");
+
+  try {
+    const response = await fetch(showEndpoint);
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const shows = await response.json();
+    if (!Array.isArray(shows)) {
+      throw new Error("The shows API returned invalid data");
+    }
+
+    const options = shows.map((show) => {
+      const option = document.createElement("option");
+      option.value = show.id;
+      option.textContent = show.name;
+      return option;
+    });
+
+    showSelector.append(...options);
+  } catch (error) {
+    console.error("Failed to load TVMaze shows:", error);
+    const errorOption = document.createElement("option");
+    errorOption.value = "";
+    errorOption.textContent = "Unable to load shows";
+    errorOption.disabled = true;
+    showSelector.replaceChildren(errorOption);
+  }
 }
 
 function filterEpisodes(episodeList, searchTerm) {
