@@ -1,3 +1,168 @@
+body {
+  margin: 0;
+  padding: 1rem;
+  background-color: #f4f4f4;
+  color: #222;
+  font-family: Arial, sans-serif;
+  line-height: 1.5;
+}
+
+header,
 #root {
-  color: red;
+  max-width: 70rem;
+  margin: 0 auto;
+}
+
+header {
+  margin-bottom: 1.5rem;
+}
+
+.show-search-control {
+  display: grid;
+  grid-template-columns: max-content minmax(12rem, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.show-search-control input {
+  max-width: 100%;
+  padding: 0.5rem;
+}
+
+#shows-status,
+#show-count {
+  margin: 0 0 1rem;
+}
+
+.show-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.show-card,
+.episode-controls {
+  margin-bottom: 1.5rem;
+}
+
+.show-card,
+.episode-card {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 0.5rem;
+  background-color: white;
+}
+
+.show-card h2 {
+  margin-top: 0;
+}
+
+.show-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0645ad;
+  cursor: pointer;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.show-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.show-image-unavailable {
+  padding: 2rem 0;
+  text-align: center;
+  background: #eee;
+}
+
+.show-summary {
+  flex-grow: 1;
+}
+
+.show-genres {
+  font-weight: bold;
+}
+
+.episode-controls {
+  display: grid;
+  grid-template-columns: max-content minmax(12rem, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.episode-controls input,
+.episode-controls select {
+  max-width: 100%;
+  padding: 0.5rem;
+}
+
+#episode-status,
+#episode-count {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.episode-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.episode-card {
+  scroll-margin-top: 1rem;
+}
+
+.episode-name {
+  margin-top: 0;
+}
+
+.episode-code {
+  font-weight: bold;
+}
+
+.episode-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.episode-summary {
+  flex-grow: 1;
+}
+
+.episode-link {
+  margin-top: 0.5rem;
+}
+
+@media (max-width: 800px) {
+  .show-list,
+  .episode-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 550px) {
+  .show-search-control {
+    grid-template-columns: 1fr;
+  }
+
+  .show-list,
+  .episode-list {
+    grid-template-columns: 1fr;
+  }
 }

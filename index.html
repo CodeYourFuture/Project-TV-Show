@@ -1,21 +1,90 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Carol (Mugs3)</title>
+
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+
+    <script src="script.js" defer></script>
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header>
+      <h1>TV Shows</h1>
+      <p>
+        Episode data originally sourced from
+        <a href="https://www.tvmaze.com/">TVMaze.com</a>.
+      </p>
+    </header>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+    <main id="root">
+      <section id="shows-view" aria-label="TV show listing">
+        <div class="show-search-control">
+          <label for="show-search">Search shows</label>
+          <input
+            id="show-search"
+            type="search"
+            placeholder="Search by name, genre, or summary"
+            disabled
+          />
+        </div>
+        <p id="shows-status" role="status" aria-live="polite">
+          Loading available shows...
+        </p>
+        <p id="show-count" aria-live="polite"></p>
+        <div class="show-list"></div>
+      </section>
 
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+      <section id="episodes-view" aria-label="Show episodes" hidden>
+        <nav aria-label="Show navigation">
+          <a id="back-to-shows" href="#shows-view">Back to shows listing</a>
+        </nav>
+        <h2 id="selected-show-title"></h2>
+        <section class="episode-controls" aria-label="Episode controls">
+          <label for="episode-search">Search episodes</label>
+          <input
+            id="episode-search"
+            type="search"
+            placeholder="Search by name or summary"
+            disabled
+          />
+
+          <label for="episode-selector">Jump to episode</label>
+          <select id="episode-selector" disabled>
+            <option value="">Choose an episode</option>
+          </select>
+
+          <p id="episode-status" role="status" aria-live="polite"></p>
+          <p id="episode-count" aria-live="polite"></p>
+        </section>
+
+        <section class="episode-list" aria-label="Episodes"></section>
+      </section>
+    </main>
+
+    <template id="show-template">
+      <article class="show-card">
+        <h2><button class="show-name" type="button"></button></h2>
+        <img class="show-image" alt="" />
+        <p class="show-image-unavailable">No image available.</p>
+        <div class="show-summary"></div>
+        <p class="show-genres"></p>
+        <p class="show-status"></p>
+        <p class="show-rating"></p>
+        <p class="show-runtime"></p>
+      </article>
+    </template>
+
+    <template id="episode-template">
+      <article class="episode-card">
+        <h2 class="episode-name"></h2>
+        <p class="episode-code"></p>
+        <img class="episode-image" />
+        <div class="episode-summary"></div>
+      </article>
+    </template>
   </body>
 </html>
