@@ -1,9 +1,98 @@
-#root {
-  color: red;
+[hidden] {
+  display: none !important;
 }
 
-footer {
-  text-align: centre;
+.toolbar {
+    display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
+  padding: 0.5rem 0;
+}
+
+.toolbar h2,
+.toolbar input {
+  max-width: 100;
+}
+
+.toolbar label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%
+}
+
+#back-to-shows {
+  display: inline-block;
+  padding: 0 1rem;
+  /*background: #63de78;*/
+  border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+#back-to-shows:hover {
+  background: #2e7369;
+}
+
+.show-card {
+  display: grid;
+  grid-template-columns: 210px 1fr 250px;
+  gap: 1rem;
   padding: 1rem;
-  font-size: 0.9rem;
+  border: 1px solid #ccc;
+  margin-bottom: 1rem;
+}
+
+.show-card h3 {
+  grid-column: 1 / -1;
+}
+
+.show-summary p {
+  margin-top: 0;
+}
+
+.show-details {
+  background: #faf7f7;
+  padding: 1rem;
+  list-style: none;
+  margin: 0;
+}
+
+.show-link {
+  grid-column: 1 / -1;
+}
+
+.episode-card {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  margin-bottom: 1rem;
+}
+
+.episode-card h3,
+.episode-card a {
+  grid-column: 1 / -1;
+}
+
+.episode-card h3 {
+  margin: 0;
+}
+
+.episode-card p {
+  margin-top: 0;
+}
+
+.show-image,
+.episode-card img {
+  width: 100%;
+  height: auto;
 }
