@@ -1,4 +1,5 @@
 const state = {
+  allMovies: [],
   allEpisodes: [],
   searchTerm: "",
 };
@@ -34,8 +35,8 @@ function fetchWithCache(url) {
 }
 
 // Get all episodes
-async function getAllEpisodes() {
-  const url = "https://api.tvmaze.com/shows/82/episodes";
+async function getAllMovies() {
+  const url = "https://api.tvmaze.com/shows";
   return await fetchWithCache(url);
 }
 
@@ -43,22 +44,22 @@ async function getAllEpisodes() {
 async function setup() {
   const status = document.getElementById("status");
   try {
-    state.allEpisodes = await getAllEpisodes();
+    state.allMovies = await getAllMovies();
     status.style.display = "none"; //hide the message
-    pouplateSelect();
+    poplateSelect();
     render();
   } catch (error) {
     status.textContent = "Oops! Something went wrong. Please try again later.";
     console.error("Failed to load episodes:", error);
   }
 }
-
-function pouplateSelect() {
-  state.allEpisodes.forEach((episode) => {
+const selectMovie = document.getElementById("select-movie");
+function poplateSelect() {
+  state.allMovies.forEach((movie) => {
     const option = document.createElement("option");
-    option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-    selectFilm.appendChild(option);
+    option.value = movie.id;
+    option.textContent = `${movie.name}`;
+    selectMovie.appendChild(option);
   });
 }
 
