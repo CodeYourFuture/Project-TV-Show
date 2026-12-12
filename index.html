@@ -13,7 +13,7 @@
 
     <main>
       <section id="shows-view">
-        <div class="show-toolbar">
+        <div class="toolbar">
         <!--<h2>All shows</h2>-->
         <label>
           Search shows
@@ -25,12 +25,17 @@
       </section>
 
       <section id="episodes-view" hidden>
-        <a href="#" id="back-to-shows">← Back to all shows</a>
+        <a href="#" id="back-to-shows"><< Back to all shows</a>
         <h2 id="show-title"></h2>
 
+        <div class="toolbar">
         <label>
           Select show
           <select id="select-show"></select>
+        </label>
+          <label>
+          Select Episode
+          <select id="select-episode"></select>
         </label>
         <br />
         <label>
@@ -38,10 +43,6 @@
           <input type="search" id="search" name="q" placeholder="Search term" />
         </label>
         <br />
-        <label>
-          Select Episode
-          <select id="select-episode"></select>
-        </label>
         <div id="ep-number-container">
           <p>
             Displaying: <span id="displayed-episode-count"></span>/<span
@@ -49,6 +50,7 @@
             ></span>
           </p>
         </div>
+           </div>
         <div id="episodes"></div>
       </section>
     </main>
@@ -75,7 +77,7 @@
     </template>
 
     <template id="episode-card">
-      <section>
+      <section class="episode-card">
         <h3>Episode title</h3>
         <img alt="" />
         <p>Summary</p>
