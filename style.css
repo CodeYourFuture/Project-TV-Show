@@ -97,3 +97,43 @@ input {
   text-align: center;
   font-weight: bold;
 }
+
+.shows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem 0;
+}
+
+.show-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #fff;
+}
+
+.show-image {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.show-title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.show-summary {
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.show-meta {
+  font-size: 0.85rem;
+  color: #555;
+  margin: 0;
+}
