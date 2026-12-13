@@ -5,7 +5,7 @@ const state = {
 };
 
 const cache = {};
-
+const episodeCache = {};
 const selectEpisode = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
@@ -72,7 +72,14 @@ function fetchEpisodes() {
   emptySearch();
   const movieId = selectMovie.value;
   const url = `https://api.tvmaze.com/shows/${movieId}/episodes`;
-  console.log(url);
+  if (episodeCache[url]) {
+    console.log("data saved in catch:", url);
+    state.allEpisodes = episodeCache[url];
+    console.log(episodeCache[url]);
+    populateEpisodeSelect();
+    render();
+    return;
+  }
   try {
     fetch(url)
       .then((response) => {
@@ -83,6 +90,7 @@ function fetchEpisodes() {
         return response.json();
       })
       .then((episode) => {
+        episodeCache[url] = episode;
         state.allEpisodes = episode;
         console.log("this is the epsode coming after Fetch", state.allEpisodes);
         populateEpisodeSelect();
