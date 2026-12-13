@@ -4,18 +4,18 @@ const state = {
   selectedEpisodeId: "all",
 };
 
-function executeFunctions() {
+function setup() {
   const searchElement = document.getElementById("search-input");
-  const selectElement = document.getElementById("episode-select");
+  const selectEpisodeElement = document.getElementById("episode-select");
 
   if (searchElement) {
     searchElement.addEventListener("input", handleSearchInput);
     searchElement.disabled = true;
   }
 
-  if (selectElement) {
-    selectElement.addEventListener("change", episodeSelect);
-    selectElement.disabled = true;
+  if (selectEpisodeElement) {
+    selectEpisodeElement.addEventListener("change", episodeSelect);
+    selectEpisodeElement.disabled = true;
   }
 
   fetchEpisodes();
@@ -25,7 +25,7 @@ async function fetchEpisodes() {
   showStatus("Loading episodes...");
 
   try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
+    const response = await fetch("https://api.tvmaze.com/shows");
 
     if (!response.ok) {
       throw new Error(`Unable to load episodes (HTTP ${response.status})`);
@@ -39,20 +39,20 @@ async function fetchEpisodes() {
 
     state.allEpisodes = episodes;
     state.searchTerm = "";
-    state.selectedEpisodeId = "all";
+    state.selectEpisodeElement = "all";
 
     const searchElement = document.getElementById("search-input");
-    const selectElement = document.getElementById("episode-select");
+    const selectEpisodeElement = document.getElementById("episode-select");
 
     if (searchElement) {
       searchElement.value = "";
       searchElement.disabled = false;
     }
 
-    if (selectElement) {
-      selectElement.value = "all";
+    if (selectEpisodeElement) {
+      selectEpisodeElement.value = "all";
       populateEpisodeSelect(selectElement, state.allEpisodes);
-      selectElement.disabled = false;
+      selectEpisodeElement.disabled = false;
     }
 
     showStatus("");
@@ -181,4 +181,4 @@ function episodeSelect(event) {
   updateSearchCount(episodesToShow.length, state.allEpisodes.length);
 }
 
-window.onload = executeFunctions;
+window.onload = setup;
