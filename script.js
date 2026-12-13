@@ -1,4 +1,4 @@
-const { createEpisodeCard } = require("./createEpisodeCard");
+import { createEpisodeCard } from "./createEpisodeCard.js";
 
 function setup() {
   const allEpisodes = getAllEpisodes();
