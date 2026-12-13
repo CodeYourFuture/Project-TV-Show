@@ -1,31 +1,34 @@
 // You can edit ALL of the code here
+//Add a `select` element to your page so the user can choose a show.
 
 const state = {
+  allShows: [],
   allEpisodes: [],
   searchTerm: "",
+  episodeCache: {},
 };
 
-function setup() {
-  const url = "https://api.tvmaze.com/shows/82/episodes";
-  const fetchFilms = async () => {
+async function setup() {
+  const url = "https://api.tvmaze.com/shows";
+  const fetchShows = async () => {
     try {
       showMessage("Please wait while we load...", "loading");
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error("failed to fetch data");
       }
-      const films = await response.json();
-      state.allEpisodes = films;
-      populateSelector();
+      const shows = await response.json();
+      state.allShows = shows;
+      populateShowSelector();
       render();
-      showMessage("Film successfuly loaded", "success");
+      showMessage("Show successfully loaded", "success");
     } catch (error) {
-      showMessage("An error occured while loading.Please try again", "error");
+      showMessage("An error occurred while loading.Please try again", "error");
       console.error(error);
     } finally {
     }
   };
-  fetchFilms();
+  fetchShows();
 }
 
 const rootElem = document.getElementById("root");
@@ -33,6 +36,7 @@ const episodeCard = document.getElementById("episodes-template");
 const searchInput = document.getElementById("search-item");
 const episodesCount = document.getElementById("episode-count");
 const episodeSelector = document.getElementById("episode-selector");
+const showSelector = document.getElementById("show-selector");
 
 function makePageForEpisodes(episodeList) {
   const filmCard = episodeCard.content.cloneNode(true);
@@ -74,6 +78,15 @@ searchInput.addEventListener("input", function () {
   render();
 });
 
+showSelector.addEventListener("change", async function () {
+  searchInput.value = "";
+  state.searchTerm = "";
+  episodeSelector.replaceChildren();
+  await loadEpisode(showSelector.value);
+
+  render();
+});
+
 episodeSelector.addEventListener("change", function () {
   searchInput.value = "";
   state.searchTerm = "";
@@ -90,7 +103,52 @@ episodeSelector.addEventListener("change", function () {
   }
 });
 
-function populateSelector() {
+async function loadEpisode(showId) {
+  try {
+    if (!state.episodeCache[showId]) {
+      const response = await fetch(
+        `https://api.tvmaze.com/shows/${showId}/episodes`,
+      );
+
+      if (!response.ok) {
+        throw new Error("failed to fetch episodes");
+      }
+
+      const episodes = await response.json();
+      state.episodeCache[showId] = episodes;
+    }
+
+    // Get episodes from the cache
+    state.allEpisodes = state.episodeCache[showId];
+
+    // Update the episode dropdown
+    populateEpisodeSelector();
+  } catch (error) {
+    showMessage(
+      "An error occurred while loading episodes. Please refresh the page.",
+      "error",
+    );
+    console.error(error);
+  }
+}
+
+function populateShowSelector() {
+  state.allShows.sort(function (a, b) {
+    return a.name.localeCompare(b.name, undefined, { sensitivity: "base" });
+  });
+  const options = state.allShows.map(function (show) {
+    const option = document.createElement("option");
+    console.log(option.value);
+    option.value = show.id;
+    option.textContent = `${show.name}`;
+    return option;
+  });
+
+  showSelector.append(...options);
+}
+
+function populateEpisodeSelector() {
+  episodeSelector.replaceChildren(); //Clear old episode options
   const options = state.allEpisodes.map(function (episode) {
     const option = document.createElement("option");
     console.log(option.value);
