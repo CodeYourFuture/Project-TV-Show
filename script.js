@@ -56,15 +56,18 @@ async function setup() {
 }
 
 const selectMovie = document.getElementById("select-movie");
+// populate Movie in first select
 function poplateMovieSelect() {
-  state.allMovies.forEach((movie) => {
-    const option = document.createElement("option");
-    option.value = movie.id;
-    option.textContent = `${movie.name}`;
-    selectMovie.appendChild(option);
-    populateEpisodeSelect();
-    render();
-  });
+  state.allMovies
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .forEach((movie) => {
+      const option = document.createElement("option");
+      option.value = movie.id;
+      option.textContent = `${movie.name}`;
+      selectMovie.appendChild(option);
+      populateEpisodeSelect();
+      render();
+    });
 }
 selectMovie.addEventListener("change", fetchEpisodes);
 
@@ -123,6 +126,7 @@ function makePageForEpisodes(episodeList) {
     `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
 
   cloneTemplate.querySelector("img").src = episodeList.image.medium;
+  console.log(episodeList.image.medium);
 
   cloneTemplate.querySelector("p").innerHTML = episodeList.summary;
 
