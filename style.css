@@ -11,6 +11,32 @@ body {
   margin: 0 auto;
 }
 
+.top-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.top-nav h1 {
+  margin: 0;
+}
+
+#back-to-shows {
+  padding: 8px 12px;
+  border: 1px solid #555555;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #222222;
+  font: inherit;
+  cursor: pointer;
+}
+
+#back-to-shows:hover,
+#back-to-shows:focus-visible {
+  background-color: #e9e9e9;
+}
+
 .episode-controls {
   display: flex;
   flex-wrap: wrap;
@@ -30,12 +56,14 @@ body {
   padding: 8px;
 }
 
+.show-grid,
 .episode-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
 }
 
+.show-card,
 .episode-card {
   background-color: white;
   border: 1px solid gray;
@@ -43,13 +71,42 @@ body {
   scroll-margin-top: 16px;
 }
 
+.show-title {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+}
+
+.show-title-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #0b4f8a;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.show-title-button:hover,
+.show-title-button:focus-visible {
+  color: #062f54;
+}
+
+.show-card img,
 .episode-card img {
   max-width: 100%;
   height: auto;
 }
 
+.show-card .summary p:first-child,
 .episode-card .summary p:first-child {
   margin-top: 0;
+}
+
+.show-card p {
+  margin: 6px 0;
+  font-size: 0.92rem;
 }
 
 footer {
