@@ -1,32 +1,123 @@
-const episodeEndpoint = "https://api.tvmaze.com/shows/82/episodes";
+const episodeEndpoint = (showId) =>
+  `https://api.tvmaze.com/shows/${showId}/episodes`;
+const showEndpoint = "https://api.tvmaze.com/shows";
+const responseCache = new Map();
+const responseCachePrefix = "tvmaze-response:";
+
+function fetchJsonOnce(url) {
+  if (responseCache.has(url)) {
+    return responseCache.get(url);
+  }
+
+  const cacheKey = `${responseCachePrefix}${url}`;
+  let request = readCachedResponse(cacheKey, url);
+
+  if (!request) {
+    request = Promise.resolve()
+      .then(() => fetch(url))
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        return response.json();
+      })
+      .then(
+        (data) => {
+          storeCachedResponse(cacheKey, { data }, url);
+          return data;
+        },
+        (error) => {
+          const message = error instanceof Error ? error.message : String(error);
+          storeCachedResponse(cacheKey, { error: message }, url);
+          throw error;
+        },
+      );
+  }
+
+  responseCache.set(url, request);
+  return request;
+}
+
+function readCachedResponse(cacheKey, url) {
+  try {
+    const storedResponse = sessionStorage.getItem(cacheKey);
+    if (storedResponse === null) {
+      return null;
+    }
+
+    const cached = JSON.parse(storedResponse);
+    if (typeof cached.error === "string") {
+      return Promise.reject(new Error(cached.error));
+    }
+
+    return Promise.resolve(cached.data);
+  } catch (error) {
+    console.warn(`Unable to read the cached response for ${url}:`, error);
+    return null;
+  }
+}
+
+function storeCachedResponse(cacheKey, response, url) {
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(response));
+  } catch (error) {
+    console.warn(`Unable to cache the response for ${url}:`, error);
+  }
+}
 
 async function setup() {
   const episodeListElement = document.getElementById("episodes-list");
-  if (episodeListElement) {
+  const episodeCountElement = document.getElementById("episode-count");
+  const showSelector = document.getElementById("show-selector");
+  const searchInput = document.getElementById("episode-search");
+  const episodeSelector = document.getElementById("episode-selector");
+  const pageHeading = document.querySelector("h1");
+  let allEpisodes = [];
+  let episodeRequestId = 0;
+
+  async function loadEpisodes(showId) {
+    const requestId = ++episodeRequestId;
+    allEpisodes = [];
     episodeListElement.textContent = "Loading episodes, please wait...";
-  }
+    episodeCountElement.textContent = "";
+    populateEpisodeSelector([]);
 
-  let allEpisodes;
+    try {
+      const episodes = await fetchJsonOnce(episodeEndpoint(showId));
+      if (!Array.isArray(episodes)) {
+        throw new Error("The episodes API returned invalid data");
+      }
 
-  try {
-    const response = await fetch(episodeEndpoint);
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-    allEpisodes = await response.json();
-  } catch (error) {
-    if (episodeListElement) {
+      if (requestId !== episodeRequestId) {
+        return;
+      }
+
+      allEpisodes = episodes;
+      populateEpisodeSelector(allEpisodes);
+      renderEpisodes(allEpisodes, allEpisodes);
+    } catch (error) {
+      if (requestId !== episodeRequestId) {
+        return;
+      }
+
+      console.error(`Failed to load episodes for show ${showId}:`, error);
       episodeListElement.textContent =
         "Sorry, we couldn't load the episodes right now. Please try again later.";
     }
-    return;
   }
 
-  populateEpisodeSelector(allEpisodes);
-  renderEpisodes(allEpisodes, allEpisodes);
+  showSelector.addEventListener("change", () => {
+    if (!showSelector.value) {
+      return;
+    }
 
-  const searchInput = document.getElementById("episode-search");
-  const episodeSelector = document.getElementById("episode-selector");
+    const selectedShow = showSelector.selectedOptions[0];
+    pageHeading.textContent = `${selectedShow.textContent} episodes`;
+    searchInput.value = "";
+    episodeSelector.value = "";
+    void loadEpisodes(showSelector.value);
+  });
 
   searchInput.addEventListener("input", () => {
     episodeSelector.value = "";
@@ -36,37 +127,54 @@ async function setup() {
 
   episodeSelector.addEventListener("change", () => {
     if (!episodeSelector.value) {
+      searchInput.value = "";
+      renderEpisodes(allEpisodes, allEpisodes);
       return;
     }
 
     searchInput.value = "";
-    renderEpisodes(allEpisodes, allEpisodes);
-    const targetEpisode = document.getElementById(
-      `episode-${episodeSelector.value}`,
+    const selectedEpisode = allEpisodes.filter(
+      (episode) => String(episode.id) === episodeSelector.value,
     );
-    if (targetEpisode) {
-      targetEpisode.scrollIntoView({ behavior: "auto", block: "start" });
-    }
+    renderEpisodes(selectedEpisode, allEpisodes);
   });
+
+  void loadShowOptions();
+  void loadEpisodes("82");
 }
 
-function filterEpisodes(episodeList, searchTerm) {
-  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
+async function loadShowOptions() {
+  const showSelector = document.getElementById("show-selector");
 
-  if (!normalizedSearchTerm) {
-    return episodeList;
+  try {
+    const shows = await fetchJsonOnce(showEndpoint);
+    if (!Array.isArray(shows)) {
+      throw new Error("The shows API returned invalid data");
+    }
+
+    const options = [...shows]
+      .sort((firstShow, secondShow) =>
+        firstShow.name.localeCompare(secondShow.name, undefined, {
+          sensitivity: "base",
+        }),
+      )
+      .map((show) => {
+        const option = document.createElement("option");
+        option.value = show.id;
+        option.textContent = show.name;
+        return option;
+      });
+
+    showSelector.append(...options);
+    showSelector.value = "82";
+  } catch (error) {
+    console.error("Failed to load TVMaze shows:", error);
+    const errorOption = document.createElement("option");
+    errorOption.value = "";
+    errorOption.textContent = "Unable to load shows";
+    errorOption.disabled = true;
+    showSelector.replaceChildren(errorOption);
   }
-
-  return episodeList.filter((episode) => {
-    const nameMatches = episode.name.toLowerCase().includes(normalizedSearchTerm);
-    const summaryText = document.createElement("div");
-    summaryText.innerHTML = episode.summary || "";
-    const summaryMatches = summaryText.textContent
-      .toLowerCase()
-      .includes(normalizedSearchTerm);
-
-    return nameMatches || summaryMatches;
-  });
 }
 
 function filterEpisodes(episodeList, searchTerm) {
@@ -97,7 +205,10 @@ function populateEpisodeSelector(episodeList) {
     return option;
   });
 
-  episodeSelector.append(...options);
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "All episodes";
+  episodeSelector.replaceChildren(placeholder, ...options);
 }
 
 function renderEpisodes(episodeList, allEpisodes) {
