@@ -1,36 +1,17 @@
-#root,
-.shows-view,
-.episodes-view,
-.shows-list,
-.episodes-list,
-.episodes-grid,
-.show-card,
-.episode-card,
-.show-card > *,
-.episode-card > * {
-	max-width: 100%;
-	min-width: 0;
-}
-
-.shows-list,
-.episodes-list,
-.episodes-grid {
-	grid-template-columns: minmax(0, 1fr);
-}
-
-.show-card img,
-.episode-card img {
-	display: block;
-	width: 100%;
-	max-width: 100%;
-	height: auto;
-	object-fit: cover;
-}
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
 
 *,
 *::before,
 *::after {
 	box-sizing: border-box;
+}
+
+/* Stop iOS Safari resizing text when rotating to landscape */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
 }
 
 body {
@@ -42,43 +23,77 @@ body {
 		"Segoe UI",
 		Roboto,
 		sans-serif;
+	font-size: 1rem;
 	line-height: 1.5;
-	color: #1a1a1a;
-	background-color: #f4f6f8;
-	overflow-x: hidden;
+	color: #1e293b;
+	background-color: #f1f5f9;
+	overflow-x: clip;
+}
+
+/* Fallback for browsers that don't support overflow-x: clip */
+@supports not (overflow-x: clip) {
+	body {
+		overflow-x: hidden;
+	}
 }
 
 [hidden] {
 	display: none !important;
 }
 
-#root {
-	width: 100%;
-	max-width: 1200px;
-	margin: 0 auto;
-	padding: 0.85rem;
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
 }
 
+:focus-visible {
+	outline: 3px solid #2563eb;
+	outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Layout Container & Header
+   ========================================================================== */
+
+#root {
+	width: 100%;
+	max-width: 1280px;
+	min-width: 0;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+.shows-view,
+.episodes-view {
+	min-width: 0;
+}
+
+.site-header,
 header {
 	margin-bottom: 1.25rem;
-	border-bottom: 2px solid #d9e1e8;
 	padding-bottom: 1rem;
+	border-bottom: 1px solid #cbd5e1;
 }
 
 header h1 {
-	margin: 0 0 0.5rem;
-	font-size: clamp(1.3rem, 3vw, 1.85rem);
-	line-height: 1.25;
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.35rem, 3vw, 1.9rem);
+	line-height: 1.2;
 	color: #0f172a;
 	overflow-wrap: anywhere;
 }
 
 header p {
 	margin: 0;
-	color: #475569;
+	font-size: clamp(0.9rem, 1.6vw, 1rem);
 	font-weight: 500;
-	font-size: clamp(0.9rem, 1.8vw, 1rem);
+	color: #475569;
 }
+
+/* ==========================================================================
+   Navigation & Filter Controls
+   ========================================================================== */
 
 .back-to-shows-link {
 	display: inline-flex;
@@ -87,45 +102,43 @@ header p {
 	min-height: 44px;
 	width: 100%;
 	margin-bottom: 0.75rem;
-	padding: 0.5rem 0.85rem;
+	padding: 0.55rem 0.9rem;
 	font: inherit;
 	font-size: 0.95rem;
 	font-weight: 600;
 	color: #1d4ed8;
 	background-color: #ffffff;
 	border: 1px solid #cbd5e1;
-	border-radius: 6px;
+	border-radius: 8px;
 	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
 }
 
 .back-to-shows-link:hover {
 	background-color: #eff6ff;
-}
-
-.back-to-shows-link:focus-visible,
-.show-title-button:focus-visible {
-	outline: 3px solid #1d4ed8;
-	outline-offset: 2px;
-}
-
-.episode-controls {
-	display: flex;
-	flex-direction: column;
-	gap: 0.85rem;
-	margin-bottom: 1rem;
+	border-color: #93c5fd;
 }
 
 header label,
 .episode-controls label {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
+	gap: 0.35rem;
 	width: 100%;
 	min-width: 0;
 	margin-bottom: 0.75rem;
-	font-weight: 500;
-	font-size: 0.95rem;
+	font-size: 0.925rem;
+	font-weight: 600;
 	color: #334155;
+}
+
+.episode-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	margin-bottom: 1.15rem;
 }
 
 .episode-controls label {
@@ -139,14 +152,26 @@ header input[type="search"],
 	max-width: 100%;
 	min-width: 0;
 	min-height: 44px;
-	padding: 0.5rem 0.65rem;
+	padding: 0.55rem 0.7rem;
 	font: inherit;
 	font-size: 1rem;
 	color: #0f172a;
 	background-color: #ffffff;
 	border: 1px solid #cbd5e1;
-	border-radius: 6px;
+	border-radius: 8px;
 }
+
+header input[type="search"]:focus,
+.episode-controls input:focus,
+.episode-controls select:focus {
+	outline: none;
+	border-color: #2563eb;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* ==========================================================================
+   Cards & Grids (Mobile-First: 1 Column)
+   ========================================================================== */
 
 .shows-list,
 .episodes-list,
@@ -154,6 +179,7 @@ header input[type="search"],
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
 	gap: 1rem;
+	min-width: 0;
 }
 
 .show-card,
@@ -161,24 +187,24 @@ header input[type="search"],
 	display: flex;
 	flex-direction: column;
 	min-width: 0;
+	padding: 1rem;
 	background-color: #ffffff;
-	border: 1px solid #d9e1e8;
-	border-radius: 8px;
-	padding: 0.9rem;
-	box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
 }
 
 .show-card h2,
 .episode-card h2 {
 	margin: 0 0 0.5rem;
-	font-size: clamp(1.05rem, 2vw, 1.15rem);
+	font-size: clamp(1.05rem, 1.8vw, 1.2rem);
 	line-height: 1.3;
 	color: #0f172a;
 	overflow-wrap: anywhere;
 }
 
 .show-title-button {
-	padding: 0.2rem 0;
+	padding: 0.15rem 0;
 	font: inherit;
 	font-weight: 700;
 	color: #1d4ed8;
@@ -187,7 +213,7 @@ header input[type="search"],
 	text-align: left;
 	cursor: pointer;
 	text-decoration: underline;
-	text-underline-offset: 2px;
+	text-underline-offset: 3px;
 	overflow-wrap: anywhere;
 }
 
@@ -195,28 +221,37 @@ header input[type="search"],
 	color: #1e40af;
 }
 
+/* Bigger tap target for show titles on touch devices */
+@media (pointer: coarse) {
+	.show-title-button {
+		display: inline-block;
+		min-height: 44px;
+		padding: 0.6rem 0;
+	}
+}
+
 .episode-meta {
 	margin: 0 0 0.75rem;
 	font-size: 0.875rem;
 	font-weight: 600;
-	color: #334155;
+	color: #475569;
 }
 
 .show-card img,
 .episode-card img {
-	display: block;
 	width: 100%;
-	max-width: 100%;
-	height: auto;
-	border-radius: 4px;
-	margin-bottom: 0.75rem;
+	aspect-ratio: 16 / 10;
+	margin-bottom: 0.85rem;
+	border-radius: 6px;
 	object-fit: cover;
+	background-color: #e2e8f0;
 }
 
 .show-summary,
 .episode-summary {
-	margin: 0 0 0.75rem;
-	font-size: 0.95rem;
+	margin: 0 0 0.85rem;
+	font-size: 0.9375rem;
+	line-height: 1.55;
 	color: #334155;
 	overflow-wrap: anywhere;
 }
@@ -224,46 +259,51 @@ header input[type="search"],
 .show-meta {
 	display: grid;
 	grid-template-columns: auto minmax(0, 1fr);
-	gap: 0.25rem 0.75rem;
+	gap: 0.3rem 0.75rem;
 	margin: auto 0 0;
 	padding-top: 0.75rem;
-	border-top: 1px solid #e2e8f0;
+	border-top: 1px solid #f1f5f9;
 	font-size: 0.875rem;
 }
 
 .show-meta dt {
 	font-weight: 600;
-	color: #475569;
+	color: #64748b;
 }
 
 .show-meta dd {
 	margin: 0;
+	font-weight: 500;
 	color: #0f172a;
 	overflow-wrap: anywhere;
 }
 
+/* ==========================================================================
+   Status Messages & Footer
+   ========================================================================== */
+
 .status-message {
-	padding: 1rem;
-	border-radius: 8px;
+	padding: 1rem 1.15rem;
 	background-color: #ffffff;
-	border: 1px solid #d9e1e8;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
 	color: #334155;
 	overflow-wrap: anywhere;
 }
 
 .error-message {
-	border-color: #fca5a5;
-	background-color: #fef2f2;
 	color: #991b1b;
+	background-color: #fef2f2;
+	border-color: #fca5a5;
 }
 
 .attribution-footer,
 .site-footer {
-	margin-top: 2rem;
-	padding-top: 1rem;
-	border-top: 1px solid #d9e1e8;
+	margin-top: 2.25rem;
+	padding: 1.25rem 0 0.5rem;
+	border-top: 1px solid #cbd5e1;
 	text-align: center;
-	font-size: 0.9rem;
+	font-size: 0.875rem;
 	color: #475569;
 	overflow-wrap: anywhere;
 }
@@ -271,25 +311,42 @@ header input[type="search"],
 .attribution-footer a,
 .site-footer a {
 	display: inline-block;
-	padding: 0.25rem 0;
+	padding: 0.25rem;
+	font-weight: 600;
 	color: #1d4ed8;
 	text-decoration: underline;
 }
 
-.attribution-footer a:focus-visible,
-.site-footer a:focus-visible {
-	outline: 3px solid #1d4ed8;
-	outline-offset: 2px;
+/* ==========================================================================
+   Breakpoints
+   ========================================================================== */
+
+/* Small mobile */
+@media (max-width: 380px) {
+	.show-meta {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.15rem;
+	}
+
+	.show-meta dd {
+		margin-bottom: 0.45rem;
+	}
 }
 
-/* Tablet and up */
+/* Large phones / small tablets: avoid one huge full-width card */
+@media (min-width: 480px) and (max-width: 639px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+}
+
+/* Tablet and up (2 columns) */
 @media (min-width: 640px) {
 	#root {
 		padding: 1.5rem;
-	}
-
-	header {
-		margin-bottom: 1.5rem;
 	}
 
 	.back-to-shows-link {
@@ -297,19 +354,19 @@ header input[type="search"],
 	}
 
 	header label {
-		max-width: 360px;
+		max-width: 380px;
 	}
 
 	.episode-controls {
 		flex-direction: row;
 		align-items: flex-end;
 		flex-wrap: wrap;
-		gap: 1rem;
+		gap: 1rem 1.25rem;
 	}
 
 	.episode-controls label {
 		flex: 1 1 240px;
-		max-width: 320px;
+		max-width: 340px;
 	}
 
 	.shows-list,
@@ -321,27 +378,39 @@ header input[type="search"],
 
 	.show-card,
 	.episode-card {
-		padding: 1rem;
+		padding: 1.15rem;
 	}
 }
 
-/* Desktop and up */
+/* Laptop / small desktop (3 columns) */
 @media (min-width: 1024px) {
 	.shows-list,
 	.episodes-list,
 	.episodes-grid {
-		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.35rem;
 	}
 }
 
-/* Narrow / small mobile screens */
-@media (max-width: 380px) {
-	.show-meta {
-		grid-template-columns: minmax(0, 1fr);
-		gap: 0.15rem;
+/* Wide desktop (4 columns) */
+@media (min-width: 1200px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
+}
+
+/* Very wide screens: keep the layout from stretching too far */
+@media (min-width: 1600px) {
+	#root {
+		max-width: 1500px;
 	}
 
-	.show-meta dd {
-		margin-bottom: 0.4rem;
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 }
