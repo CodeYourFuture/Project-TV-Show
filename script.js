@@ -3,7 +3,7 @@ const showsEndpoint = "https://api.tvmaze.com/shows";
 const state = {
   allShows: [],
   episodesByShowId: new Map(),
-  selectedShowId: "",
+  selectedShowId: "all",
   allEpisodes: [],
   searchTerm: "",
   selectedEpisodeId: "all",
@@ -55,27 +55,118 @@ async function initShows() {
     }
 
     const selectShowElement = document.getElementById("show-select");
-    if (selectShowElement && state.allShows.length > 0) {
+    if (selectShowElement) {
       populateShowSelect(selectShowElement, state.allShows);
+      selectShowElement.value = "all";
       selectShowElement.disabled = false;
-
-      const defaultShowId = String(state.allShows[0].id);
-      selectShowElement.value = defaultShowId;
-      await fetchEpisodesForShow(defaultShowId);
-    } else {
-      showStatus("");
     }
+
+    state.selectedShowId = "all";
+    showStatus("");
+    makePageForShows(state.allShows);
+    updateSearchCount(0, 0);
   } catch (error) {
     showStatus("Unable to load shows. Please try again later.");
     updateSearchCount(0, 0);
   }
 }
 
+function populateShowSelect(selectElement, shows) {
+  selectElement.replaceChildren(new Option("Show all shows", "all"));
+
+  for (const show of shows) {
+    const option = document.createElement("option");
+    option.value = String(show.id);
+    option.textContent = show.name;
+    selectElement.append(option);
+  }
+}
+
 async function handleShowSelect(event) {
   const showId = event.target.value;
-  if (!showId) return;
+  const searchElement = document.getElementById("search-input");
+  const selectEpisodeElement = document.getElementById("episode-select");
+
+  if (!showId || showId === "all") {
+    state.selectedShowId = "all";
+    state.allEpisodes = [];
+    state.searchTerm = "";
+    state.selectedEpisodeId = "all";
+
+    if (searchElement) {
+      searchElement.value = "";
+      searchElement.disabled = true;
+    }
+
+    if (selectEpisodeElement) {
+      selectEpisodeElement.replaceChildren(new Option("Show all episodes", "all"));
+      selectEpisodeElement.value = "all";
+      selectEpisodeElement.disabled = true;
+    }
+
+    showStatus("");
+    makePageForShows(state.allShows);
+    updateSearchCount(0, 0);
+    return;
+  }
 
   await fetchEpisodesForShow(showId);
+}
+
+function makePageForShows(showList) {
+  const rootElem = document.getElementById("root");
+  rootElem.replaceChildren();
+
+  const showContainer = document.createElement("main");
+  showContainer.className = "shows";
+  const fragment = document.createDocumentFragment();
+
+  for (const show of showList) {
+    const card = document.createElement("article");
+    card.className = "show-card";
+
+    const title = document.createElement("h2");
+    title.className = "show-title";
+    title.textContent = show.name;
+
+    const summary = document.createElement("div");
+    summary.className = "show-summary";
+    summary.innerHTML = show.summary || "";
+
+    const meta = document.createElement("p");
+    meta.className = "show-meta";
+    const genres = show.genres?.length ? show.genres.join(", ") : "N/A";
+    const rating = show.rating?.average ?? "N/A";
+    meta.textContent = `Genres: ${genres} | Rating: ${rating} | Status: ${show.status || "N/A"}`;
+
+    const showLink = document.createElement("a");
+    showLink.className = "show-link";
+    showLink.href = show.url;
+    showLink.textContent = "View show on TVMaze";
+    showLink.target = "_blank";
+    showLink.rel = "noopener noreferrer";
+
+    if (show.image?.medium) {
+      const image = document.createElement("img");
+      image.className = "show-image";
+      image.src = show.image.medium;
+      image.alt = `${show.name} show image`;
+      card.append(title, image, summary, meta, showLink);
+    } else {
+      card.append(title, summary, meta, showLink);
+    }
+
+    fragment.append(card);
+  }
+
+  showContainer.append(fragment);
+
+  const attribution = document.createElement("footer");
+  attribution.className = "attribution";
+  attribution.innerHTML =
+    'Data originally from <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVMaze.com</a>';
+
+  rootElem.append(showContainer, attribution);
 }
 
 async function fetchEpisodesForShow(showId) {
@@ -92,6 +183,7 @@ async function fetchEpisodesForShow(showId) {
   }
 
   if (selectEpisodeElement) {
+    selectEpisodeElement.replaceChildren(new Option("Show all episodes", "all"));
     selectEpisodeElement.value = "all";
     selectEpisodeElement.disabled = true;
   }
@@ -140,17 +232,6 @@ async function fetchEpisodesForShow(showId) {
   }
 }
 
-function populateShowSelect(selectElement, shows) {
-  selectElement.replaceChildren();
-
-  for (const show of shows) {
-    const option = document.createElement("option");
-    option.value = String(show.id);
-    option.textContent = show.name;
-    selectElement.append(option);
-  }
-}
-
 function showStatus(message) {
   const statusElement = document.getElementById("status-message");
   if (!statusElement) return;
@@ -181,6 +262,13 @@ function populateEpisodeSelect(selectElement, episodes) {
 
 function handleSearchInput(event) {
   state.searchTerm = event.target.value;
+  state.selectedEpisodeId = "all";
+
+  const selectEpisodeElement = document.getElementById("episode-select");
+  if (selectEpisodeElement) {
+    selectEpisodeElement.value = "all";
+  }
+
   const filteredEpisodes = getFilteredEpisodes();
   makePageForEpisodes(filteredEpisodes);
   updateSearchCount(filteredEpisodes.length, state.allEpisodes.length);
@@ -199,6 +287,7 @@ function makePageForEpisodes(episodeList) {
 
   const episodeContainer = document.createElement("main");
   episodeContainer.className = "episodes";
+  const fragment = document.createDocumentFragment();
 
   for (const episode of episodeList) {
     const episodeCode = formatEpisodeCode(episode.season, episode.number);
@@ -209,11 +298,6 @@ function makePageForEpisodes(episodeList) {
     const title = document.createElement("h2");
     title.className = "episode-title";
     title.textContent = `${episode.name} - ${episodeCode}`;
-
-    const image = document.createElement("img");
-    image.className = "episode-image";
-    image.src = episode.image?.medium || "";
-    image.alt = `${episode.name} episode image`;
 
     const summary = document.createElement("div");
     summary.className = "episode-summary";
@@ -226,9 +310,20 @@ function makePageForEpisodes(episodeList) {
     episodeLink.target = "_blank";
     episodeLink.rel = "noopener noreferrer";
 
-    card.append(title, image, summary, episodeLink);
-    episodeContainer.append(card);
+    if (episode.image?.medium) {
+      const image = document.createElement("img");
+      image.className = "episode-image";
+      image.src = episode.image.medium;
+      image.alt = `${episode.name} episode image`;
+      card.append(title, image, summary, episodeLink);
+    } else {
+      card.append(title, summary, episodeLink);
+    }
+
+    fragment.append(card);
   }
+
+  episodeContainer.append(fragment);
 
   const attribution = document.createElement("footer");
   attribution.className = "attribution";
@@ -255,6 +350,12 @@ function getFilteredEpisodes() {
 
 function episodeSelect(event) {
   state.selectedEpisodeId = event.target.value;
+  state.searchTerm = "";
+
+  const searchElement = document.getElementById("search-input");
+  if (searchElement) {
+    searchElement.value = "";
+  }
 
   const episodesToShow =
     state.selectedEpisodeId === "all"
