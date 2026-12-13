@@ -6,7 +6,7 @@ const state = {
 
 const cache = {};
 
-const selectFilm = document.getElementById("select-item");
+const selectEpisode = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
@@ -46,7 +46,7 @@ async function setup() {
   try {
     state.allMovies = await getAllMovies();
     status.style.display = "none"; //hide the message
-    poplateSelect();
+    poplateMovieSelect();
     render();
   } catch (error) {
     status.textContent = "Oops! Something went wrong. Please try again later.";
@@ -54,12 +54,52 @@ async function setup() {
   }
 }
 const selectMovie = document.getElementById("select-movie");
-function poplateSelect() {
+function poplateMovieSelect() {
   state.allMovies.forEach((movie) => {
     const option = document.createElement("option");
     option.value = movie.id;
     option.textContent = `${movie.name}`;
     selectMovie.appendChild(option);
+    populateEpisodeSelect();
+    render();
+  });
+}
+selectMovie.addEventListener("change", function () {
+  const movieId = selectMovie.value;
+  const url = `https://api.tvmaze.com/shows/${movieId}/episodes`;
+  console.log(url);
+
+  try {
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("there has been error fetching");
+        }
+
+        return response.json();
+      })
+      .then((episode) => {
+        state.allEpisodes = episode;
+        console.log("this is the epsode coming after Fetch", state.allEpisodes);
+        populateEpisodeSelect();
+        render();
+      });
+  } catch (error) {
+    console.error(error);
+  }
+});
+
+function populateEpisodeSelect() {
+  selectEpisode.replaceChildren();
+  console.log("this is what is comin here to the function", state.allEpisodes);
+  state.allEpisodes.forEach((episode) => {
+    const option = document.createElement("option");
+    console.log("episode id", episode.id);
+    option.value = episode.id;
+
+    option.textContent = `${formatEpisodeCode(episode)}${episode.name}`;
+
+    selectEpisode.appendChild(option);
   });
 }
 
@@ -79,10 +119,10 @@ function makePageForEpisodes(episodeList) {
 
   return cloneTemplate;
 }
-selectFilm.addEventListener("change", selectedFilm);
+selectEpisode.addEventListener("change", selectedFilm);
 // Select an episode from dropdown
 function selectedFilm() {
-  const selectedId = selectFilm.value;
+  const selectedId = selectEpisode.value;
   const filmCard = document.getElementById(selectedId);
 
   filmCard?.scrollIntoView({
