@@ -68,17 +68,16 @@ async function setup() {
 
   episodeSelector.addEventListener("change", () => {
     if (!episodeSelector.value) {
+      searchInput.value = "";
+      renderEpisodes(allEpisodes, allEpisodes);
       return;
     }
 
     searchInput.value = "";
-    renderEpisodes(allEpisodes, allEpisodes);
-    const targetEpisode = document.getElementById(
-      `episode-${episodeSelector.value}`,
+    const selectedEpisode = allEpisodes.filter(
+      (episode) => String(episode.id) === episodeSelector.value,
     );
-    if (targetEpisode) {
-      targetEpisode.scrollIntoView({ behavior: "auto", block: "start" });
-    }
+    renderEpisodes(selectedEpisode, allEpisodes);
   });
 
   void loadShowOptions();
@@ -154,7 +153,7 @@ function populateEpisodeSelector(episodeList) {
 
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Choose an episode";
+  placeholder.textContent = "All episodes";
   episodeSelector.replaceChildren(placeholder, ...options);
 }
 
