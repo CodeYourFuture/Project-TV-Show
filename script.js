@@ -30,8 +30,8 @@ function renderStatusMessage(rootElem, message, isError = false) {
 }
 
 function formatEpisodeCode(season, episodeNumber) {
-	const paddedSeason = String(season).padStart(2, "0");
-	const paddedEpisode = String(episodeNumber).padStart(2, "0");
+	const paddedSeason = String(season ?? 0).padStart(2, "0");
+	const paddedEpisode = String(episodeNumber ?? 0).padStart(2, "0");
 	return `S${paddedSeason}E${paddedEpisode}`;
 }
 
