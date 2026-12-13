@@ -47,12 +47,14 @@ async function setup() {
     state.allMovies = await getAllMovies();
     status.style.display = "none"; //hide the message
     poplateMovieSelect();
+    fetchEpisodes();
     render();
   } catch (error) {
     status.textContent = "Oops! Something went wrong. Please try again later.";
     console.error("Failed to load episodes:", error);
   }
 }
+
 const selectMovie = document.getElementById("select-movie");
 function poplateMovieSelect() {
   state.allMovies.forEach((movie) => {
@@ -64,11 +66,13 @@ function poplateMovieSelect() {
     render();
   });
 }
-selectMovie.addEventListener("change", function () {
+selectMovie.addEventListener("change", fetchEpisodes);
+
+function fetchEpisodes() {
+  emptySearch();
   const movieId = selectMovie.value;
   const url = `https://api.tvmaze.com/shows/${movieId}/episodes`;
   console.log(url);
-
   try {
     fetch(url)
       .then((response) => {
@@ -87,7 +91,7 @@ selectMovie.addEventListener("change", function () {
   } catch (error) {
     console.error(error);
   }
-});
+}
 
 function populateEpisodeSelect() {
   selectEpisode.replaceChildren();
@@ -119,9 +123,13 @@ function makePageForEpisodes(episodeList) {
 
   return cloneTemplate;
 }
+
 selectEpisode.addEventListener("change", selectedFilm);
+
 // Select an episode from dropdown
 function selectedFilm() {
+  emptySearch();
+  render();
   const selectedId = selectEpisode.value;
   const filmCard = document.getElementById(selectedId);
 
@@ -153,6 +161,11 @@ function render() {
   });
 
   rootElem.append(...filmCards);
+}
+// empty search
+function emptySearch() {
+  searchInput.value = "";
+  state.searchTerm = "";
 }
 
 // Format episode code
