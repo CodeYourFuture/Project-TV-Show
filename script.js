@@ -55,6 +55,8 @@ async function setup() {
 
     const selectedShow = showSelector.selectedOptions[0];
     pageHeading.textContent = `${selectedShow.textContent} episodes`;
+    searchInput.value = "";
+    episodeSelector.value = "";
     void loadEpisodes(showSelector.value);
   });
 
@@ -120,25 +122,6 @@ async function loadShowOptions() {
     errorOption.disabled = true;
     showSelector.replaceChildren(errorOption);
   }
-}
-
-function filterEpisodes(episodeList, searchTerm) {
-  const normalizedSearchTerm = searchTerm.trim().toLowerCase();
-
-  if (!normalizedSearchTerm) {
-    return episodeList;
-  }
-
-  return episodeList.filter((episode) => {
-    const nameMatches = episode.name.toLowerCase().includes(normalizedSearchTerm);
-    const summaryText = document.createElement("div");
-    summaryText.innerHTML = episode.summary || "";
-    const summaryMatches = summaryText.textContent
-      .toLowerCase()
-      .includes(normalizedSearchTerm);
-
-    return nameMatches || summaryMatches;
-  });
 }
 
 function filterEpisodes(episodeList, searchTerm) {
