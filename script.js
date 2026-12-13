@@ -16,7 +16,7 @@ function setup() {
 
   if (searchElement) {
     searchElement.addEventListener("input", handleSearchInput);
-    searchElement.placeholder = "Search shows...";
+    searchElement.placeholder = "Search shows or episodes...";
     searchElement.disabled = true;
   }
 
@@ -49,15 +49,19 @@ async function fetchJsonArray(url, errorLabel) {
   return data;
 }
 
-function setShowSearchEnabled(enabled, clearValue = false) {
+function setShowSearchEnabled(enabled) {
   const searchElement = document.getElementById("search-input");
   if (!searchElement) return;
 
-  if (clearValue) {
-    searchElement.value = "";
-    state.searchTerm = "";
-  }
   searchElement.disabled = !enabled;
+}
+
+function clearSearchInput() {
+  const searchElement = document.getElementById("search-input");
+  state.searchTerm = "";
+  if (searchElement) {
+    searchElement.value = "";
+  }
 }
 
 function resetEpisodeControls({ disabled }) {
@@ -91,7 +95,7 @@ async function initShows() {
 
     state.selectedShowId = "all";
     state.searchTerm = "";
-    setShowSearchEnabled(true, true);
+    setShowSearchEnabled(true);
     resetEpisodeControls({ disabled: true });
 
     showStatus("");
@@ -120,20 +124,19 @@ async function handleShowSelect(event) {
     state.selectedShowId = "all";
     state.allEpisodes = [];
     resetEpisodeControls({ disabled: true });
-    setShowSearchEnabled(true, false);
 
     showStatus("");
     renderShowView(getFilteredShows());
     return;
   }
 
+  clearSearchInput();
   await fetchEpisodesForShow(showId);
 }
 
 async function fetchEpisodesForShow(showId) {
   state.selectedShowId = String(showId);
   state.allEpisodes = [];
-  setShowSearchEnabled(false, true);
   resetEpisodeControls({ disabled: true });
 
   try {
@@ -338,9 +341,18 @@ function getFilteredShows() {
 function handleSearchInput(event) {
   state.searchTerm = event.target.value;
 
-  if (state.selectedShowId === "all") {
-    renderShowView(getFilteredShows());
+  const selectShowElement = document.getElementById("show-select");
+  if (state.selectedShowId !== "all") {
+    state.selectedShowId = "all";
+    state.allEpisodes = [];
+    resetEpisodeControls({ disabled: true });
+    if (selectShowElement) {
+      selectShowElement.value = "all";
+    }
   }
+
+  showStatus("");
+  renderShowView(getFilteredShows());
 }
 
 function updateCountLabel(unit, shownCount, totalCount) {
