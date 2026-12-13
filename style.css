@@ -1,3 +1,32 @@
+#root,
+.shows-view,
+.episodes-view,
+.shows-list,
+.episodes-list,
+.episodes-grid,
+.show-card,
+.episode-card,
+.show-card > *,
+.episode-card > * {
+	max-width: 100%;
+	min-width: 0;
+}
+
+.shows-list,
+.episodes-list,
+.episodes-grid {
+	grid-template-columns: minmax(0, 1fr);
+}
+
+.show-card img,
+.episode-card img {
+	display: block;
+	width: 100%;
+	max-width: 100%;
+	height: auto;
+	object-fit: cover;
+}
+
 *,
 *::before,
 *::after {
