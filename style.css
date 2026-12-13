@@ -333,7 +333,7 @@ header input[type="search"]:focus,
 	}
 }
 
-/* Large phones / small tablets: avoid one huge full-width card */
+/* Large phones / small tablets */
 @media (min-width: 480px) and (max-width: 639px) {
 	.shows-list,
 	.episodes-list,
@@ -399,18 +399,5 @@ header input[type="search"]:focus,
 	.episodes-grid {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		gap: 1.5rem;
-	}
-}
-
-/* Very wide screens: keep the layout from stretching too far */
-@media (min-width: 1600px) {
-	#root {
-		max-width: 1500px;
-	}
-
-	.shows-list,
-	.episodes-list,
-	.episodes-grid {
-		grid-template-columns: repeat(5, minmax(0, 1fr));
 	}
 }
