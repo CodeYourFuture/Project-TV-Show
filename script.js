@@ -1,6 +1,70 @@
 const episodeEndpoint = (showId) =>
   `https://api.tvmaze.com/shows/${showId}/episodes`;
 const showEndpoint = "https://api.tvmaze.com/shows";
+const responseCache = new Map();
+const responseCachePrefix = "tvmaze-response:";
+
+function fetchJsonOnce(url) {
+  if (responseCache.has(url)) {
+    return responseCache.get(url);
+  }
+
+  const cacheKey = `${responseCachePrefix}${url}`;
+  let request = readCachedResponse(cacheKey, url);
+
+  if (!request) {
+    request = Promise.resolve()
+      .then(() => fetch(url))
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP error: ${response.status}`);
+        }
+
+        return response.json();
+      })
+      .then(
+        (data) => {
+          storeCachedResponse(cacheKey, { data }, url);
+          return data;
+        },
+        (error) => {
+          const message = error instanceof Error ? error.message : String(error);
+          storeCachedResponse(cacheKey, { error: message }, url);
+          throw error;
+        },
+      );
+  }
+
+  responseCache.set(url, request);
+  return request;
+}
+
+function readCachedResponse(cacheKey, url) {
+  try {
+    const storedResponse = sessionStorage.getItem(cacheKey);
+    if (storedResponse === null) {
+      return null;
+    }
+
+    const cached = JSON.parse(storedResponse);
+    if (typeof cached.error === "string") {
+      return Promise.reject(new Error(cached.error));
+    }
+
+    return Promise.resolve(cached.data);
+  } catch (error) {
+    console.warn(`Unable to read the cached response for ${url}:`, error);
+    return null;
+  }
+}
+
+function storeCachedResponse(cacheKey, response, url) {
+  try {
+    sessionStorage.setItem(cacheKey, JSON.stringify(response));
+  } catch (error) {
+    console.warn(`Unable to cache the response for ${url}:`, error);
+  }
+}
 
 async function setup() {
   const episodeListElement = document.getElementById("episodes-list");
@@ -20,12 +84,7 @@ async function setup() {
     populateEpisodeSelector([]);
 
     try {
-      const response = await fetch(episodeEndpoint(showId));
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
-      }
-
-      const episodes = await response.json();
+      const episodes = await fetchJsonOnce(episodeEndpoint(showId));
       if (!Array.isArray(episodes)) {
         throw new Error("The episodes API returned invalid data");
       }
@@ -88,12 +147,7 @@ async function loadShowOptions() {
   const showSelector = document.getElementById("show-selector");
 
   try {
-    const response = await fetch(showEndpoint);
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-
-    const shows = await response.json();
+    const shows = await fetchJsonOnce(showEndpoint);
     if (!Array.isArray(shows)) {
       throw new Error("The shows API returned invalid data");
     }
