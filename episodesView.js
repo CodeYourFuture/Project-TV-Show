@@ -25,6 +25,16 @@ function createEpisodeCard(episode) {
     img.remove();
   }
 
+  card.querySelector(".episode-aired").textContent =
+    `Aired: ${episode.airdate || "unknown"}`;
+
+  card.querySelector(".episode-runtime").textContent = episode.runtime
+    ? `Runtime: ${episode.runtime} min`
+    : "Runtime: unknown";
+
+  card.querySelector(".episode-rating").textContent =
+    `Rating: ${episode.rating.average ?? "not rated"}`;
+
   const link = card.querySelector("a");
   link.href = episode.url;
   link.textContent = "View on TVmaze";
