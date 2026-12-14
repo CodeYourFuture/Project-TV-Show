@@ -1,5 +1,6 @@
 body {
   font-family: sans-serif;
+  padding-bottom: 4rem;
 }
 
 [hidden] {
@@ -19,7 +20,6 @@ body {
   padding: 0.5rem 0;
 }
 
-
 .toolbar label {
   display: flex;
   flex-wrap: wrap;
@@ -37,6 +37,7 @@ body {
   background: white;
   font: inherit;
 }
+
 .toolbar select {
   max-width: 200px;
 }
@@ -48,7 +49,8 @@ body {
   cursor: pointer;
 }
 
-.show-card {
+.show-card,
+.episode-card {
   display: grid;
   grid-template-columns: 1fr 250px;
   gap: 1rem;
@@ -60,6 +62,7 @@ body {
 #show-title {
   font-size: 2rem;
   color: #1e7a46;
+  margin: 0;
 }
 
 .show-name {
@@ -85,12 +88,12 @@ body {
   margin-top: 0;
 }
 
-.show-details::before {
-  content: "Show Info";
+.card-info::before {
+  content: "Show Info:";
   font-weight: bold;
 }
 
-.show-details {
+.card-info {
   background: #faf7f7;
   padding: 1rem;
   list-style: none;
@@ -101,20 +104,17 @@ body {
   align-self: start;
 }
 
-.show-link {
+.card-info a {
   font-weight: bold;
   color: #1e7a46;
 }
-.episode-card {
-  display: grid;
-  grid-template-columns: 1fr 250px;
-  gap: 1rem;
-  padding: 1rem;
-  border: 1px solid #ccc;
-  margin-bottom: 1rem;
+
+.episode-card .card-info::before {
+  content: "Episode Info:";
 }
 
 .episode-card h3 {
+  color: #1e7a46;
   grid-column: 1 / -1;
   margin: 0;
 }
@@ -126,9 +126,6 @@ body {
 .episode-card img {
   float: left;
   margin-right: 1rem;
-}
-.episode-card .show-details::before {
-  content: "Episode Info";
 }
 
 footer {
