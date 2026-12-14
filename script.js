@@ -1,29 +1,27 @@
 import { selectShow } from "./selectShowFeature.js";
-import { selectEpisode } from "./selectEpisodeFeature.js";
-import { searchEpisode } from "./searchEpisodeFeature.js";
-import { makePageForEpisodes } from "./createFilmCard.js";
-import { createFilmCard } from "./createFilmCard.js";
+import { makePageForShows } from "./createShowCards.js";
+import { searchShow } from "./searchShowFeature.js";
 
 export async function setup() {
   const rootElm = document.getElementById("root");
-  rootElm.textContent = "Loading Episodes...";
+  rootElm.textContent = "Loading TV shows...";
 
   try {
-    const response = await fetch("https://api.tvmaze.com/shows");
-    if (!response.ok) {
-      throw new Error(`HTTP error: ${response.status}`);
-    }
-    const allShows = await response.json();
+    const showResponse = await fetch("https://api.tvmaze.com/shows");
 
-    allShows.sort((a, b) =>
-      a.name.localeCompare(b.name, "en", { sensitivity: "base" }),
-    );
+    if (!showResponse.ok) {
+      throw new Error(`HTTP error ${showResponse.status}`);
+    }
+
+    const allShows = await showResponse.json();
+
     selectShow(allShows);
+    makePageForShows(allShows);
+    searchShow(allShows);
   } catch (error) {
-    rootElm.textContent = `Unable to load episodes. Please refresh the page.`;
+    rootElm.textContent = "Unable to load TV shows.";
     console.error(error);
   }
 }
-//You can edit ALL of the code here
 
 window.onload = setup;

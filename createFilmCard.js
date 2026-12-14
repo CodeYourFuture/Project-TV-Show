@@ -6,18 +6,31 @@ export function createFilmCard(film) {
   card.querySelector("h3").textContent = `${film.name} - S${season}E${episode}`;
   card.querySelector("p").textContent = `Runtime: ${film.runtime} min`;
 
-  card.querySelector("img").src = film.image.medium;
-  card.querySelector("img").alt = film.name;
+  const image = card.querySelector("img");
+  image.loading = "lazy";
+
+  if (film.image) {
+    image.src = film.image.medium;
+    image.alt = film.name;
+  } else {
+    image.hidden = true;
+  }
 
   card.querySelector(".summary").innerHTML = film.summary;
   return card;
 }
 
-export function makePageForEpisodes(episodeList) {
+export function makePageForEpisodes(
+  episodeList,
+  totalEpisodes = episodeList.length,
+) {
   const rootElem = document.getElementById("root");
   const episodeCount = document.getElementById("episode-count");
-  episodeCount.textContent = `Displaying ${episodeList.length}/73 episodes.`;
+
+  episodeCount.textContent = `Displaying ${episodeList.length}/${totalEpisodes} episodes.`;
+
   rootElem.innerHTML = "";
+
   episodeList.forEach((film) => {
     const card = createFilmCard(film);
     rootElem.appendChild(card);

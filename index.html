@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Knowledge about all the best TV Shows in one place"
+    />
     <title>TV Show Project | Bartosz Kawiak (bartoszkawiak)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
@@ -10,21 +14,44 @@
 
   <body>
     <header>
-      <label for="show-selector">
-        <select id="show-selector"></select>
+      <nav>
+        <a href="#" id="back-to-shows" hidden>All TV shows</a>
+      </nav>
+      <label for="show-selector" aria-label="show-selector">
+        <select id="show-selector">
+          <option value="">All TV shows</option>
+        </select>
       </label>
-      <label for="episode-selector" aria-label="select-episode">
-        <select id="episode-selector">
+      <label for="episode-selector" id="episode-controls" hidden>
+        <select id="episode-selector" aria-label="Select episode">
           <option value="all">All episodes</option>
         </select>
       </label>
       <label>
-        <input type="search" id="q" name="q" placeholder="Search" />
+        <input
+          type="search"
+          id="q"
+          name="q"
+          placeholder="Search"
+          aria-label="Search"
+        />
       </label>
       <p id="episode-count"></p>
     </header>
     <main>
       <div id="root"></div>
+
+      <template id="show-template">
+        <article class="film-card">
+          <h3><button class="show-name" type="button"></button></h3>
+          <img />
+          <p class="genres"></p>
+          <p class="rating"></p>
+          <p class="status"></p>
+          <p class="runtime"></p>
+          <div class="summary"></div>
+        </article>
+      </template>
 
       <template id="film-template">
         <article class="film-card">
