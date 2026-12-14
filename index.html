@@ -3,19 +3,69 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Fung Nin Lee (leerogerfn)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <main id="root">
+      <div class="top-nav">
+        <button type="button" id="back-to-shows" hidden>
+          Back to shows
+        </button>
+        <h1>TV Shows</h1>
+      </div>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+      <div class="episode-controls">
+        <div>
+          <label for="show-selector">Choose a show</label>
+          <select id="show-selector">
+            <option value="all">All shows</option>
+          </select>
+        </div>
+        <div id="show-search-group">
+          <label for="episode-search">Search shows</label>
+          <input
+            id="episode-search"
+            type="search"
+            placeholder="Name, genre, or summary..."
+            autocomplete="off"
+            aria-describedby="episode-count"
+          />
+        </div>
+        <div id="episode-filter-group" hidden>
+          <label for="episode-selector">Filter by episode</label>
+          <select id="episode-selector">
+            <option value="">All episodes</option>
+          </select>
+        </div>
+      </div>
+
+      <p id="episode-count" aria-live="polite"></p>
+      <div id="shows-list" class="show-grid"></div>
+      <div id="episodes-list" class="episode-grid" hidden></div>
+    </main>
+
+    <footer>
+      <p>
+        Data originally from
+        <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVMaze.com</a>.
+      </p>
+    </footer>
+
+    <template id="film-card">
+      <section class="episode-card">
+        <h2 class="episode-title"></h2>
+        <img class="preview" alt="" />
+        <div class="summary"></div>
+        <p class="season-number"></p>
+        <p class="episode-number"></p>
+      </section>
+    </template>
 
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
+
