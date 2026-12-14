@@ -7,10 +7,18 @@ export function searchShow(showList) {
   inputSearchBar.placeholder = "Search TV shows";
 
   inputSearchBar.oninput = () => {
-    const inputValue = inputSearchBar.value.toLowerCase();
+    const inputValue = inputSearchBar.value.toLowerCase().trim();
 
     const filteredShows = showList.filter((show) => {
-      return show.name.toLowerCase().includes(inputValue);
+      const name = show.name.toLowerCase();
+      const genres = show.genres.join(", ").toLowerCase();
+      const summary = (show.summary ?? "").toLowerCase();
+
+      return (
+        name.includes(inputValue) ||
+        genres.includes(inputValue) ||
+        summary.includes(inputValue)
+      );
     });
 
     makePageForShows(filteredShows);

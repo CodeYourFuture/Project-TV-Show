@@ -7,6 +7,7 @@ export function createFilmCard(film) {
   card.querySelector("p").textContent = `Runtime: ${film.runtime} min`;
 
   const image = card.querySelector("img");
+  image.loading = "lazy";
 
   if (film.image) {
     image.src = film.image.medium;

@@ -2,6 +2,7 @@ import { makePageForEpisodes } from "./createFilmCard.js";
 
 export function selectEpisode(episodeList) {
   const select = document.getElementById("episode-selector");
+  document.getElementById("episode-controls").hidden = false;
 
   select.innerHTML = '<option value="all">All episodes</option>';
 

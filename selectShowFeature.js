@@ -4,6 +4,7 @@ import { searchShow } from "./searchShowFeature.js";
 
 export function selectShow(showList) {
   const selectShow = document.getElementById("show-selector");
+  const backToShows = document.getElementById("back-to-shows");
 
   showList.sort((a, b) => {
     return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
@@ -33,6 +34,15 @@ export function selectShow(showList) {
       episodeSelect.onchange = null;
 
       document.getElementById("episode-count").textContent = "";
+
+      backToShows.hidden = true;
+      document.getElementById("episode-controls").hidden = true;
     }
+  });
+  backToShows.addEventListener("click", (event) => {
+    event.preventDefault();
+
+    selectShow.value = "";
+    selectShow.dispatchEvent(new Event("change"));
   });
 }

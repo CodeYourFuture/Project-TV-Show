@@ -10,7 +10,10 @@ export function searchEpisode(episodeList) {
     const inputValue = inputSearchBar.value.toLowerCase();
 
     const filteredEpisodes = episodeList.filter((film) => {
-      return film.name.toLowerCase().includes(inputValue);
+      const name = film.name.toLowerCase();
+      const summary = (film.summary ?? "").toLowerCase();
+
+      return name.includes(inputValue) || summary.includes(inputValue);
     });
 
     makePageForEpisodes(filteredEpisodes, episodeList.length);
