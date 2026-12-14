@@ -78,6 +78,9 @@ async function setup() {
   let currentView = ViewType.SHOWS;
   let activeShowId = null;
   let allEpisodes = [];
+  // Monotonic sequence ID to prevent race conditions: incremented when
+  // opening a show's episodes or returning to shows listing; responses check
+  // requestId === episodeRequestId and currentView before updating the DOM.
   let episodeRequestId = 0;
 
   function showShowsListing() {
