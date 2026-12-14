@@ -2,6 +2,9 @@ const episodesContainer = document.getElementById("episodes-container");
 
 function renderEpisodes(episodes) {
   episodesContainer.textContent = `Got ${episodes.length} episode(s)`;
+  for (const episode of episodes) {
+    episodesContainer.appendChild(createEpisodeCard(episode));
+  }
 }
 
 function formatEpisodeCode(seasonNumber, episodeNumber) {
@@ -27,13 +30,12 @@ function createEpisodeCard(episode) {
   const summaryElement = episodeCard.querySelector(".summary");
   summaryElement.innerHTML = episode.summary;
 
-  episodesContainer.appendChild(episodeCard);
+  return episodeCard;
 }
 
 function setup() {
   const episodes = getAllEpisodes();
   renderEpisodes(episodes);
-  episodes.forEach(createEpisodeCard);
 }
 
 window.onload = setup;
