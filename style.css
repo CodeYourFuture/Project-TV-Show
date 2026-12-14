@@ -17,15 +17,21 @@ header {
   margin-bottom: 1.5rem;
 }
 
-.show-search-control {
+.show-search-control,
+.episode-controls {
   display: grid;
   grid-template-columns: max-content minmax(12rem, 1fr);
   align-items: center;
   gap: 0.75rem;
+}
+
+.show-search-control {
   margin-bottom: 1rem;
 }
 
-.show-search-control input {
+.show-search-control input,
+.episode-controls input,
+.episode-controls select {
   max-width: 100%;
   padding: 0.5rem;
 }
@@ -41,7 +47,6 @@ header {
   gap: 1rem;
 }
 
-.show-card,
 .episode-controls {
   margin-bottom: 1.5rem;
 }
@@ -61,6 +66,7 @@ header {
 }
 
 .show-name {
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -70,9 +76,12 @@ header {
   font-weight: bold;
   text-align: left;
   text-decoration: underline;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
-.show-image {
+.show-image,
+.episode-image {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -85,25 +94,14 @@ header {
   background: #eee;
 }
 
-.show-summary {
+.show-summary,
+.episode-summary {
   flex-grow: 1;
+  overflow-wrap: anywhere;
 }
 
 .show-genres {
   font-weight: bold;
-}
-
-.episode-controls {
-  display: grid;
-  grid-template-columns: max-content minmax(12rem, 1fr);
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.episode-controls input,
-.episode-controls select {
-  max-width: 100%;
-  padding: 0.5rem;
 }
 
 #episode-status,
@@ -134,29 +132,18 @@ header {
   font-weight: bold;
 }
 
-.episode-image {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
-}
-
-.episode-summary {
-  flex-grow: 1;
-}
-
 .episode-link {
   margin-top: 0.5rem;
 }
 
-@media (max-width: 800px) {
+@media (max-width: 50em) {
   .show-list,
   .episode-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (max-width: 550px) {
+@media (max-width: 34.5em) {
   .show-search-control {
     grid-template-columns: 1fr;
   }
