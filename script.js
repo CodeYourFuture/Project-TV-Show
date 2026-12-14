@@ -1,76 +1,14 @@
-const episodeEndpoint = (showId) =>
-  `https://api.tvmaze.com/shows/${showId}/episodes`;
-const showEndpoint = "https://api.tvmaze.com/shows";
-const responseCache = new Map();
-const responseCachePrefix = "tvmaze-response:";
+import { showEndpoint, episodeEndpoint, fetchJsonOnce } from "./cache.js";
 
-function fetchJsonOnce(url) {
-  if (responseCache.has(url)) {
-    return responseCache.get(url);
-  }
-
-  const cacheKey = `${responseCachePrefix}${url}`;
-  let request = readCachedResponse(cacheKey, url);
-
-  if (!request) {
-    request = Promise.resolve()
-      .then(() => fetch(url))
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`HTTP error: ${response.status}`);
-        }
-
-        return response.json();
-      })
-      .then(
-        (data) => {
-          storeCachedResponse(cacheKey, { data }, url);
-          return data;
-        },
-        (error) => {
-          const message =
-            error instanceof Error ? error.message : String(error);
-          storeCachedResponse(cacheKey, { error: message }, url);
-          throw error;
-        },
-      );
-  }
-
-  responseCache.set(url, request);
-  return request;
-}
-
-function readCachedResponse(cacheKey, url) {
-  try {
-    const storedResponse = sessionStorage.getItem(cacheKey);
-    if (storedResponse === null) {
-      return null;
-    }
-
-    const cached = JSON.parse(storedResponse);
-    if (typeof cached.error === "string") {
-      return Promise.reject(new Error(cached.error));
-    }
-
-    return Promise.resolve(cached.data);
-  } catch (error) {
-    console.warn(`Unable to read the cached response for ${url}:`, error);
-    return null;
-  }
-}
-
-function storeCachedResponse(cacheKey, response, url) {
-  try {
-    sessionStorage.setItem(cacheKey, JSON.stringify(response));
-  } catch (error) {
-    console.warn(`Unable to cache the response for ${url}:`, error);
-  }
-}
+const ViewType = Object.freeze({
+  SHOWS: "shows",
+  EPISODES: "episodes",
+});
 
 function stripHtml(html) {
   const container = document.createElement("div");
-  container.innerHTML = html || "";
-  return container.textContent || "";
+  container.innerHTML = html ?? "";
+  return container.textContent ?? "";
 }
 
 function textIncludes(rawValue, normalizedTerm) {
@@ -103,7 +41,7 @@ function syncSearchUi(view, { searchInput, searchLabel }) {
     return;
   }
 
-  if (view === "shows") {
+  if (view === ViewType.SHOWS) {
     if (searchLabel) {
       searchLabel.textContent = "Search shows";
     }
@@ -137,13 +75,13 @@ async function setup() {
   const pageHeading = document.querySelector("h1");
 
   let allShows = [];
-  let currentView = "shows"; // "shows" | "episodes"
+  let currentView = ViewType.SHOWS;
   let activeShowId = null;
   let allEpisodes = [];
   let episodeRequestId = 0;
 
   function showShowsListing() {
-    currentView = "shows";
+    currentView = ViewType.SHOWS;
     activeShowId = null;
     allEpisodes = [];
     episodeRequestId++;
@@ -165,7 +103,7 @@ async function setup() {
       episodeListElement.replaceChildren();
     }
 
-    syncSearchUi("shows", { searchInput, searchLabel });
+    syncSearchUi(ViewType.SHOWS, { searchInput, searchLabel });
     const term = searchInput ? searchInput.value : "";
     renderShows(filterShows(allShows, term), allShows);
   }
@@ -174,7 +112,7 @@ async function setup() {
     const resolvedId = String(showId);
     const requestId = ++episodeRequestId;
 
-    currentView = "episodes";
+    currentView = ViewType.EPISODES;
     activeShowId = resolvedId;
     allEpisodes = [];
 
@@ -203,7 +141,7 @@ async function setup() {
       searchInput.value = "";
     }
     resetEpisodeSelector(episodeSelector);
-    syncSearchUi("episodes", { searchInput, searchLabel });
+    syncSearchUi(ViewType.EPISODES, { searchInput, searchLabel });
 
     try {
       const episodes = await fetchJsonOnce(episodeEndpoint(resolvedId));
@@ -211,7 +149,10 @@ async function setup() {
         throw new Error("The episodes API returned invalid data");
       }
 
-      if (requestId !== episodeRequestId || currentView !== "episodes") {
+      if (
+        requestId !== episodeRequestId ||
+        currentView !== ViewType.EPISODES
+      ) {
         return;
       }
 
@@ -219,7 +160,10 @@ async function setup() {
       populateEpisodeSelector(allEpisodes);
       renderEpisodes(allEpisodes, allEpisodes);
     } catch (error) {
-      if (requestId !== episodeRequestId || currentView !== "episodes") {
+      if (
+        requestId !== episodeRequestId ||
+        currentView !== ViewType.EPISODES
+      ) {
         return;
       }
 
@@ -232,7 +176,7 @@ async function setup() {
   }
 
   async function initShowsListing() {
-    currentView = "shows";
+    currentView = ViewType.SHOWS;
     setElementVisibility(backToShowsButton, false);
     setElementVisibility(episodeFilterGroup, false);
     setElementVisibility(showsListElement, true);
@@ -243,7 +187,7 @@ async function setup() {
     if (episodeCountElement) {
       episodeCountElement.textContent = "";
     }
-    syncSearchUi("shows", { searchInput, searchLabel });
+    syncSearchUi(ViewType.SHOWS, { searchInput, searchLabel });
 
     try {
       const shows = await fetchJsonOnce(showEndpoint);
@@ -313,7 +257,7 @@ async function setup() {
 
   if (searchInput) {
     searchInput.addEventListener("input", () => {
-      if (currentView === "shows") {
+      if (currentView === ViewType.SHOWS) {
         renderShows(filterShows(allShows, searchInput.value), allShows);
         return;
       }
@@ -421,7 +365,7 @@ function createShowCard(show) {
 
   const summary = document.createElement("div");
   summary.className = "summary";
-  summary.innerHTML = show.summary || "";
+  summary.innerHTML = show.summary ?? "";
 
   const genresEl = document.createElement("p");
   genresEl.className = "show-genres";
@@ -505,11 +449,9 @@ function createEpisodeCard(episode, cardTemplate) {
   episodeCard.id = `episode-${episode.id}`;
   card.querySelector(".episode-title").textContent =
     `${formatEpisodeCode(episode)} - ${episode.name}`;
-  card.querySelector(".season-number").textContent =
-    `Season: ${episode.season}`;
-  card.querySelector(".episode-number").textContent =
-    `Episode: ${episode.number}`;
-  summary.innerHTML = episode.summary || "";
+  card.querySelector(".season-number").textContent = `Season: ${episode.season}`;
+  card.querySelector(".episode-number").textContent = `Episode: ${episode.number}`;
+  summary.innerHTML = episode.summary ?? "";
 
   if (episode.image && episode.image.medium) {
     image.src = episode.image.medium;
@@ -527,4 +469,4 @@ function formatEpisodeCode(episode) {
   return `S${season}E${number}`;
 }
 
-window.onload = setup;
+window.addEventListener("DOMContentLoaded", setup);
