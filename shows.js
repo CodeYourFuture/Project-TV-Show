@@ -26,10 +26,7 @@ function createShowCard(show) {
     `Rating: ${show.rating.average ?? "No rating available."}`;
   card.querySelector(".show-runtime").innerText =
     `Runtime: ${show.runtime + " min" ?? "No runtime available."}`;
-
-  card.addEventListener("click", () => {
-    console.log("hi");
-  });
+    
   return card;
 }
 

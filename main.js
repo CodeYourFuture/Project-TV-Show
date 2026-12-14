@@ -21,12 +21,10 @@ import {
   renderShows,
 } from "./render.js";
 
-const render = 8;
-
 function loadEpisodes(showId) {
   window.scrollTo({ top: 0, behavior: "smooth" });
   title.innerText =
-    state.shows[state.shows.findIndex((show) => show.id === showId)].name;
+    state.shows[state.shows.findIndex((show) => show.id === Number(showId))].name;
   title.hidden = false;
   showSearch.hidden = true;
   showSearchCount.hidden = true;
@@ -74,10 +72,7 @@ function setup() {
   });
 
   showSelect.addEventListener("change", function () {
-    const target = document.getElementById(showSelect.value);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    loadEpisodes(showSelect.value);
   });
 
   episodeSearch.addEventListener("input", function () {
