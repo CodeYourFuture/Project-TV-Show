@@ -80,7 +80,9 @@ function resetEpisodeControls({ disabled }) {
 
   const selectEpisodeElement = document.getElementById("episode-select");
   if (selectEpisodeElement) {
-    selectEpisodeElement.replaceChildren(new Option("Show all episodes", "all"));
+    selectEpisodeElement.replaceChildren(
+      new Option("Show all episodes", "all"),
+    );
     selectEpisodeElement.value = "all";
     selectEpisodeElement.disabled = disabled;
   }
@@ -399,7 +401,10 @@ function getFilteredShows() {
   return state.allShows.filter((show) => {
     const nameMatch = show.name.toLowerCase().includes(term);
     const summaryMatch = (show.summary ?? "").toLowerCase().includes(term);
-    const genresMatch = (show.genres ?? []).join(" ").toLowerCase().includes(term);
+    const genresMatch = (show.genres ?? [])
+      .join(" ")
+      .toLowerCase()
+      .includes(term);
 
     return nameMatch || summaryMatch || genresMatch;
   });
