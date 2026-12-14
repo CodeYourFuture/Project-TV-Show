@@ -10,32 +10,41 @@
 
   <body>
     <main id="root">
-      <h1>Game of Thrones episodes</h1>
+      <div class="top-nav">
+        <button type="button" id="back-to-shows" hidden>
+          Back to shows
+        </button>
+        <h1>TV Shows</h1>
+      </div>
+
       <div class="episode-controls">
         <div>
           <label for="show-selector">Choose a show</label>
           <select id="show-selector">
-            <option value="">Select a show</option>
+            <option value="all">All shows</option>
           </select>
         </div>
-        <div>
-          <label for="episode-search">Search episodes</label>
+        <div id="show-search-group">
+          <label for="episode-search">Search shows</label>
           <input
             id="episode-search"
             type="search"
+            placeholder="Name, genre, or summary..."
             autocomplete="off"
             aria-describedby="episode-count"
           />
         </div>
-        <div>
+        <div id="episode-filter-group" hidden>
           <label for="episode-selector">Filter by episode</label>
           <select id="episode-selector">
             <option value="">All episodes</option>
           </select>
         </div>
       </div>
+
       <p id="episode-count" aria-live="polite"></p>
-      <div id="episodes-list" class="episode-grid"></div>
+      <div id="shows-list" class="show-grid"></div>
+      <div id="episodes-list" class="episode-grid" hidden></div>
     </main>
 
     <footer>
@@ -55,8 +64,6 @@
       </section>
     </template>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
     <!-- Loads YOUR javascript code -->
     <script src="script.js"></script>
   </body>
