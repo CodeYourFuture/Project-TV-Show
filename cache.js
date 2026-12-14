@@ -64,4 +64,12 @@ async function fetchJsonOnce(url) {
   return request;
 }
 
-export { showEndpoint, episodeEndpoint, fetchJsonOnce };
+function fetchShows() {
+  return fetchJsonOnce(showEndpoint);
+}
+
+function fetchEpisodes(showId) {
+  return fetchJsonOnce(episodeEndpoint(showId));
+}
+
+export { fetchShows, fetchEpisodes };

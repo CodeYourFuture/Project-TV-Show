@@ -1,4 +1,4 @@
-import { showEndpoint, episodeEndpoint, fetchJsonOnce } from "./cache.js";
+import { fetchShows, fetchEpisodes } from "./cache.js";
 
 const ViewType = Object.freeze({
   SHOWS: "shows",
@@ -144,7 +144,7 @@ async function setup() {
     syncSearchUi(ViewType.EPISODES, { searchInput, searchLabel });
 
     try {
-      const episodes = await fetchJsonOnce(episodeEndpoint(resolvedId));
+      const episodes = await fetchEpisodes(resolvedId);
       if (!Array.isArray(episodes)) {
         throw new Error("The episodes API returned invalid data");
       }
@@ -190,7 +190,7 @@ async function setup() {
     syncSearchUi(ViewType.SHOWS, { searchInput, searchLabel });
 
     try {
-      const shows = await fetchJsonOnce(showEndpoint);
+      const shows = await fetchShows();
       if (!Array.isArray(shows)) {
         throw new Error("The shows API returned invalid data");
       }
@@ -470,4 +470,3 @@ function formatEpisodeCode(episode) {
 }
 
 window.addEventListener("DOMContentLoaded", setup);
-
