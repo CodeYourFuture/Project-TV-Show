@@ -4,11 +4,24 @@ const url = "https://api.tvmaze.com/shows/82/episodes";
 
 const fetched = async function () {
   const fetchedFilms = await fetch(url);
+  if (!fetchedFilms.ok) {
+    throw new Error("Failed to load episodes");
+  }
   return fetchedFilms.json();
 };
 
 async function setup() {
-  allEpisodes = await fetched();
+  const root = document.getElementById("root");
+  root.textContent = "Loading episodes, please wait...";
+
+  try {
+    allEpisodes = await fetched();
+  } catch (error) {
+    root.textContent =
+      "Sorry, we couldn't load the episodes. Please try again later.";
+    console.error(error);
+    return;
+  }
 
   const searchInput = document.getElementById("search-input");
   const episodeSelect = document.getElementById("episode-select");
