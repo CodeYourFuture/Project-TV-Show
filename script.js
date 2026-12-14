@@ -1,35 +1,35 @@
 const episodesContainer = document.getElementById("episodes-container");
 
-function makePageForEpisodes(episodes) {
+function renderEpisodes(episodes) {
   episodesContainer.textContent = `Got ${episodes.length} episode(s)`;
 }
 
-function EpisodeCard(episode) {
+function createEpisodeCard(episode) {
   const template = document.querySelector("#episode-card");
-  const card = template.content.cloneNode(true);
+  const episodeCard = template.content.cloneNode(true);
 
-  const nameElement = card.querySelector(".name");
+  const nameElement = episodeCard.querySelector(".name");
   nameElement.textContent = episode.name;
 
-  const episodeCodeElement = card.querySelector(".episode-code");
-  const season = String(episode.season).padStart(2, "0");
-  const number = String(episode.number).padStart(2, "0");
-  const episodeCode = `S${season}E${number}`;
+  const episodeCodeElement = episodeCard.querySelector(".episode-code");
+  const seasonNumber = String(episode.season).padStart(2, "0");
+  const episodeNumber = String(episode.number).padStart(2, "0");
+  const episodeCode = `S${seasonNumber}E${episodeNumber}`;
   episodeCodeElement.textContent = episodeCode;
 
-  const episodeImage = card.querySelector(".image");
+  const episodeImage = episodeCard.querySelector(".image");
   episodeImage.src = episode.image.medium;
 
-  const summaryElement = card.querySelector(".summary");
+  const summaryElement = episodeCard.querySelector(".summary");
   summaryElement.innerHTML = episode.summary;
 
-  episodesContainer.appendChild(card);
+  episodesContainer.appendChild(episodeCard);
 }
 
 function setup() {
   const episodes = getAllEpisodes();
-  makePageForEpisodes(episodes);
-  episodes.forEach(EpisodeCard);
+  renderEpisodes(episodes);
+  episodes.forEach(createEpisodeCard);
 }
 
 window.onload = setup;
