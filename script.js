@@ -72,12 +72,55 @@ function stripHtml(html) {
   return container.textContent || "";
 }
 
+function textIncludes(rawValue, normalizedTerm) {
+  return stripHtml(rawValue).toLowerCase().includes(normalizedTerm);
+}
+
+function formatOrNA(value, transform = (item) => String(item)) {
+  if (value === null || value === undefined || value === "") {
+    return "N/A";
+  }
+
+  if (Array.isArray(value) && value.length === 0) {
+    return "N/A";
+  }
+
+  return transform(value);
+}
+
 function setElementVisibility(element, visible) {
   if (!element) {
     return;
   }
+
   element.hidden = !visible;
   element.style.display = visible ? "" : "none";
+}
+
+function syncSearchUi(view, { searchInput, searchLabel }) {
+  if (!searchInput) {
+    return;
+  }
+
+  if (view === "shows") {
+    if (searchLabel) {
+      searchLabel.textContent = "Search shows";
+    }
+    searchInput.placeholder = "Name, genre, or summary...";
+    return;
+  }
+
+  if (searchLabel) {
+    searchLabel.textContent = "Search episodes";
+  }
+  searchInput.placeholder = "Episode title or summary...";
+}
+
+function resetEpisodeSelector(episodeSelector) {
+  if (episodeSelector) {
+    episodeSelector.value = "";
+  }
+  populateEpisodeSelector([]);
 }
 
 async function setup() {
@@ -98,24 +141,6 @@ async function setup() {
   let allEpisodes = [];
   let episodeRequestId = 0;
 
-  function syncSearchUi(view) {
-    if (!searchInput) {
-      return;
-    }
-
-    if (view === "shows") {
-      if (searchLabel) {
-        searchLabel.textContent = "Search shows";
-      }
-      searchInput.placeholder = "Name, genre, or summary...";
-    } else {
-      if (searchLabel) {
-        searchLabel.textContent = "Search episodes";
-      }
-      searchInput.placeholder = "Episode title or summary...";
-    }
-  }
-
   function showShowsListing() {
     currentView = "shows";
     activeShowId = null;
@@ -128,13 +153,10 @@ async function setup() {
     if (showSelector) {
       showSelector.value = "all";
     }
+
     setElementVisibility(backToShowsButton, false);
     setElementVisibility(episodeFilterGroup, false);
-
-    if (episodeSelector) {
-      episodeSelector.value = "";
-    }
-    populateEpisodeSelector([]);
+    resetEpisodeSelector(episodeSelector);
 
     setElementVisibility(showsListElement, true);
     setElementVisibility(episodeListElement, false);
@@ -142,7 +164,7 @@ async function setup() {
       episodeListElement.replaceChildren();
     }
 
-    syncSearchUi("shows");
+    syncSearchUi("shows", { searchInput, searchLabel });
     const term = searchInput ? searchInput.value : "";
     renderShows(filterShows(allShows, term), allShows);
   }
@@ -164,6 +186,7 @@ async function setup() {
     if (showSelector) {
       showSelector.value = resolvedId;
     }
+
     setElementVisibility(backToShowsButton, true);
     setElementVisibility(episodeFilterGroup, true);
 
@@ -178,11 +201,8 @@ async function setup() {
     if (searchInput) {
       searchInput.value = "";
     }
-    if (episodeSelector) {
-      episodeSelector.value = "";
-    }
-    populateEpisodeSelector([]);
-    syncSearchUi("episodes");
+    resetEpisodeSelector(episodeSelector);
+    syncSearchUi("episodes", { searchInput, searchLabel });
 
     try {
       const episodes = await fetchJsonOnce(episodeEndpoint(resolvedId));
@@ -222,7 +242,7 @@ async function setup() {
     if (episodeCountElement) {
       episodeCountElement.textContent = "";
     }
-    syncSearchUi("shows");
+    syncSearchUi("shows", { searchInput, searchLabel });
 
     try {
       const shows = await fetchJsonOnce(showEndpoint);
@@ -328,7 +348,9 @@ async function setup() {
       episodeCountElement.textContent = `Showing ${showList.length} of ${totalShows.length} shows`;
     }
     if (showsListElement) {
-      showsListElement.replaceChildren(...showList.map((show) => createShowCard(show)));
+      showsListElement.replaceChildren(
+        ...showList.map((show) => createShowCard(show)),
+      );
     }
   }
 
@@ -362,18 +384,12 @@ function filterShows(showList, searchTerm) {
     return showList;
   }
 
-  return showList.filter((show) => {
-    const nameMatches = show.name.toLowerCase().includes(normalizedSearchTerm);
-    const genresMatches = (show.genres || [])
-      .join(" ")
-      .toLowerCase()
-      .includes(normalizedSearchTerm);
-    const summaryMatches = stripHtml(show.summary)
-      .toLowerCase()
-      .includes(normalizedSearchTerm);
-
-    return nameMatches || genresMatches || summaryMatches;
-  });
+  return showList.filter(
+    (show) =>
+      textIncludes(show.name, normalizedSearchTerm) ||
+      textIncludes((show.genres || []).join(" "), normalizedSearchTerm) ||
+      textIncludes(show.summary, normalizedSearchTerm),
+  );
 }
 
 function createShowCard(show) {
@@ -406,35 +422,26 @@ function createShowCard(show) {
   summary.className = "summary";
   summary.innerHTML = show.summary || "";
 
-  const genresText =
-    Array.isArray(show.genres) && show.genres.length > 0
-      ? show.genres.join(", ")
-      : "N/A";
-  const ratingText =
-    show.rating?.average !== null && show.rating?.average !== undefined
-      ? show.rating.average
-      : "N/A";
-  const runtimeText =
-    show.runtime !== null && show.runtime !== undefined
-      ? `${show.runtime} mins`
-      : "N/A";
-  const statusText = show.status || "N/A";
-
   const genresEl = document.createElement("p");
   genresEl.className = "show-genres";
-  genresEl.textContent = `Genres: ${genresText}`;
+  genresEl.textContent = `Genres: ${formatOrNA(show.genres, (genres) =>
+    genres.join(", "),
+  )}`;
 
   const statusEl = document.createElement("p");
   statusEl.className = "show-status";
-  statusEl.textContent = `Status: ${statusText}`;
+  statusEl.textContent = `Status: ${formatOrNA(show.status)}`;
 
   const ratingEl = document.createElement("p");
   ratingEl.className = "show-rating";
-  ratingEl.textContent = `Rating: ${ratingText}`;
+  ratingEl.textContent = `Rating: ${formatOrNA(show.rating?.average)}`;
 
   const runtimeEl = document.createElement("p");
   runtimeEl.className = "show-runtime";
-  runtimeEl.textContent = `Runtime: ${runtimeText}`;
+  runtimeEl.textContent = `Runtime: ${formatOrNA(
+    show.runtime,
+    (runtime) => `${runtime} mins`,
+  )}`;
 
   card.append(summary, genresEl, statusEl, ratingEl, runtimeEl);
   return card;
@@ -447,14 +454,11 @@ function filterEpisodes(episodeList, searchTerm) {
     return episodeList;
   }
 
-  return episodeList.filter((episode) => {
-    const nameMatches = episode.name.toLowerCase().includes(normalizedSearchTerm);
-    const summaryMatches = stripHtml(episode.summary)
-      .toLowerCase()
-      .includes(normalizedSearchTerm);
-
-    return nameMatches || summaryMatches;
-  });
+  return episodeList.filter(
+    (episode) =>
+      textIncludes(episode.name, normalizedSearchTerm) ||
+      textIncludes(episode.summary, normalizedSearchTerm),
+  );
 }
 
 function populateEpisodeSelector(episodeList) {
