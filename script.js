@@ -1,4 +1,6 @@
-import { createEpisodeCard } from "./episodeCard.js"
+import { createEpisodeCard } from "./episodeCard.js";
+import { filterEpisodes } from "./search.js";
+
 const episodesContainer = document.getElementById("episodes-container");
 
 function renderEpisodes(episodes) {
@@ -11,6 +13,14 @@ function renderEpisodes(episodes) {
 function setup() {
   const episodes = getAllEpisodes();
   renderEpisodes(episodes);
+  const searchInput = document.querySelector("#episode-search");
+
+  searchInput.addEventListener("input", () => {
+    const searchTerm = searchInput.value;
+
+    const filteredEpisodes = filterEpisodes(episodes, searchTerm);
+    renderEpisodes(filteredEpisodes);
+  });
 }
 
 window.onload = setup;
