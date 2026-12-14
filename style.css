@@ -67,6 +67,20 @@ section {
   gap: 0.5rem;
 }
 
+#shows-home-button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #fff;
+  border-radius: 4px;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+#shows-home-button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
 #search-input {
   width: 50%;
   height: 2em;
@@ -76,7 +90,7 @@ section {
 }
 
 input {
-  padding: 0.5em 0.75em
+  padding: 0.5em 0.75em;
 }
 
 #search-count {
@@ -125,6 +139,21 @@ input {
 .show-title {
   margin: 0;
   font-size: 1.2rem;
+}
+
+.show-title button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.show-title button:focus-visible {
+  outline: 2px solid #0757a3;
+  outline-offset: 3px;
 }
 
 .show-summary {
