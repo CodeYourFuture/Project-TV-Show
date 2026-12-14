@@ -14,42 +14,40 @@
     <main>
       <section id="shows-view">
         <div class="toolbar">
-        <!--<h2>All shows</h2>-->
-        <label>
-          Search shows
-          <input type="search" id="show-search" placeholder="Search shows" />
-        </label>
-        <p id="show-count"></p>
+          <h2>All shows</h2>
+          <label>
+            Search shows
+            <input type="search" id="show-search" placeholder="Search shows" />
+          </label>
+          <p id="show-count"></p>
         </div>
         <div id="shows"></div>
       </section>
 
       <section id="episodes-view" hidden>
+        <h2 id="show-title"></h2>
         <div class="toolbar">
-        <a href="#" id="back-to-shows">← Back to all shows</a>
-        <label>
-          Select show
-          <select id="select-show"></select>
-        </label>
+          <button type="button" id="back-to-shows">← Back to all shows</button>
           <label>
-          Select Episode
-          <select id="select-episode"></select>
-        </label>
-        <br />
-        <label>
-          Search episodes
-          <input type="search" id="search" name="q" placeholder="Search term" />
-        </label>
-        <br />
-        <div id="ep-number-container">
-          <p>
-            Displaying: <span id="displayed-episode-count"></span>/<span
-              id="total-episode-count"
-            ></span>
-          </p>
+            Select Show
+            <select id="select-show"></select>
+          </label>
+          <label>
+            Select Episode
+            <select id="select-episode"></select>
+          </label>
+          <label>
+            Search Episodes
+            <input type="search" id="search" placeholder="Search episodes" />
+          </label>
+          <div id="ep-number-container">
+            <p>
+              Displaying: <span id="displayed-episode-count"></span>/<span
+                id="total-episode-count"
+              ></span>
+            </p>
+          </div>
         </div>
-           </div>
-            <h2 id="show-title"></h2>
         <div id="episodes"></div>
       </section>
     </main>
@@ -62,24 +60,30 @@
     <template id="show-card">
       <article class="show-card">
         <h3><button type="button" class="show-name"></button></h3>
-        <img class="show-image" alt="" />
-        <div class="show-summary"></div>
+        <div class="show-main">
+          <img class="show-image" alt="" />
+          <div class="show-summary"></div>
+        </div>
         <ul class="show-details">
           <li class="show-genres"></li>
           <li class="show-status"></li>
           <li class="show-rating"></li>
           <li class="show-runtime"></li>
+          <li><a class="show-link"></a></li>
         </ul>
-        <a class="show-link"></a>
-      </article>        
+      </article>
     </template>
 
     <template id="episode-card">
       <section class="episode-card">
         <h3>Episode title</h3>
-        <img alt="" />
-        <p>Summary</p>
-        <a>Link text</a>
+        <div class="episode-main">
+          <img alt="" />
+          <p>Summary</p>
+        </div>
+        <ul class="show-details">
+          <li><a>Link text</a></li>
+        </ul>
       </section>
     </template>
 
