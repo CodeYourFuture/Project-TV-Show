@@ -20,6 +20,12 @@ async function setup() {
       const shows = await response.json();
       state.allShows = shows;
       populateShowSelector();
+      if (state.allShows.length > 0) {
+        showSelector.value = state.allShows[0].id;
+
+        // Load episodes of the selected show
+        await loadEpisode(showSelector.value);
+      }
       render();
       showMessage("Show successfully loaded", "success");
     } catch (error) {
