@@ -28,7 +28,8 @@ function fetchJsonOnce(url) {
           return data;
         },
         (error) => {
-          const message = error instanceof Error ? error.message : String(error);
+          const message =
+            error instanceof Error ? error.message : String(error);
           storeCachedResponse(cacheKey, { error: message }, url);
           throw error;
         },
@@ -504,8 +505,10 @@ function createEpisodeCard(episode, cardTemplate) {
   episodeCard.id = `episode-${episode.id}`;
   card.querySelector(".episode-title").textContent =
     `${formatEpisodeCode(episode)} - ${episode.name}`;
-  card.querySelector(".season-number").textContent = `Season: ${episode.season}`;
-  card.querySelector(".episode-number").textContent = `Episode: ${episode.number}`;
+  card.querySelector(".season-number").textContent =
+    `Season: ${episode.season}`;
+  card.querySelector(".episode-number").textContent =
+    `Episode: ${episode.number}`;
   summary.innerHTML = episode.summary || "";
 
   if (episode.image && episode.image.medium) {
