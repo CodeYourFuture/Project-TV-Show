@@ -1,5 +1,4 @@
 import { loadEpisodes } from "./loadEpisodes.js";
-import { makePageForEpisodes } from "./script.js";
 import { makePageForShows } from "./createShowCard.js";
 import { searchShow } from "./searchShow.js";
 

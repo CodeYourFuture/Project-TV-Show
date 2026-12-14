@@ -25,6 +25,9 @@ header {
   align-items: center;
   justify-content: center;
   gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
 
 select,
@@ -72,11 +75,40 @@ input {
   box-shadow: 0 8px 18px rgba(10, 37, 64, 0.6);
 }
 
+#back-to-shows {
+  background-color: #0a2540;
+  color: #e0eaf3;
+  border: 1px solid #829fba;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#back-to-shows:hover {
+  background-color: #1a4b76;
+  transform: scale(1.05);
+}
+
+.show-card h3:hover {
+  background-color: #0a2540;
+  color: #e0eaf3;
+  transform: scale(1.2);
+}
+
 .show-card h3,
 .film-card h3 {
   font-size: 1.3rem;
   margin: 10px 0 15px;
   color: #0a2540;
+  cursor: pointer;
+  border: 2px solid #0a2540;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
 }
 
 #root img {
@@ -145,10 +177,13 @@ footer {
   flex-wrap: wrap;
   background-color: #0a2540;
   color: #e0eaf3;
-  border-top: 2px solid #829fba;
-  padding: 15px;
-  margin-top: 5px;
+  border-top: 1px solid #829fba;
+  padding: 1.5px;
+  margin-top: 1.5px;
   font-size: 0.95rem;
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
 }
 
 footer a {

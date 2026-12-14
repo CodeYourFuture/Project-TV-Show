@@ -13,6 +13,8 @@ export function loadEpisodes(showId) {
         return;
       }
       makePageForEpisodes(episodes);
+      document.getElementById("back-to-shows").hidden = false;
+      document.getElementById("episode-selector-container").hidden = false;
       searchEpisode(episodes);
       selectEpisode(episodes);
     })

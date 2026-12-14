@@ -4,6 +4,11 @@ import { makePageForShows } from "./createShowCard.js";
 import { searchShow } from "./searchShow.js";
 function setup() {
   const root = document.getElementById("root");
+  const backToShows = document.getElementById("back-to-shows");
+
+  backToShows.hidden = true;
+  document.getElementById("episode-selector-container").hidden = true;
+
   root.textContent =
     "We are getting the shows ready. Hope the popcorn is ready! 🍿";
   fetchData("https://api.tvmaze.com/shows")
@@ -12,6 +17,18 @@ function setup() {
       selectShow(shows);
       makePageForShows(shows);
       searchShow(shows);
+
+      backToShows.addEventListener("click", () => {
+        makePageForShows(shows);
+        searchShow(shows);
+        const showDropdown = document.getElementById("select-show");
+        showDropdown.value = "";
+        const episodeDropdown = document.getElementById("select-episode");
+        episodeDropdown.value = "all";
+
+        backToShows.hidden = true;
+        document.getElementById("episode-selector-container").hidden = true;
+      });
     })
     .catch((error) => {
       console.error(error);
