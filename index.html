@@ -10,7 +10,14 @@
 
   <body>
     <section>
-      <input type="search" id="search-input" placeholder="Search show or episodes..." />
+      <nav id="view-navigation" aria-label="Show navigation">
+        <button id="shows-home-button" type="button" hidden>Back to all shows</button>
+      </nav>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search shows by name, genre, or summary..."
+      />
       <p id="search-count"></p>
       <select id="show-select">
         <option value="all">Show all shows</option>
