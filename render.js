@@ -46,7 +46,8 @@ export function renderShows() {
   const filteredShows = state.shows.filter(function (show) {
     const name = (show.name ?? "").toLowerCase();
     const summary = (show.summary ?? "").toLowerCase();
-    return name.includes(term) || summary.includes(term);
+    const genres = (show.genres.join(" ").toLowerCase());
+    return name.includes(term) || summary.includes(term) || genres.includes(term);
   });
 
   showSearchCount.textContent = `Showing ${filteredShows.length} shows`;
