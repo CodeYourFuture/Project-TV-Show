@@ -1,11 +1,13 @@
 const state = {
+  allMovies: [],
   allEpisodes: [],
   searchTerm: "",
 };
 
 const cache = {};
+const episodeCache = {};
 
-const selectFilm = document.getElementById("select-item");
+const episodeSelect = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
@@ -34,8 +36,8 @@ function fetchWithCache(url) {
 }
 
 // Get all episodes
-async function getAllEpisodes() {
-  const url = "https://api.tvmaze.com/shows/82/episodes";
+async function getAllMovies() {
+  const url = "https://api.tvmaze.com/shows";
   return await fetchWithCache(url);
 }
 
@@ -43,9 +45,10 @@ async function getAllEpisodes() {
 async function setup() {
   const status = document.getElementById("status");
   try {
-    state.allEpisodes = await getAllEpisodes();
+    state.allMovies = await getAllMovies();
     status.style.display = "none"; //hide the message
-    pouplateSelect();
+    poplateMovieSelect();
+    fetchEpisodes();
     render();
   } catch (error) {
     status.textContent = "Oops! Something went wrong. Please try again later.";
@@ -53,12 +56,60 @@ async function setup() {
   }
 }
 
-function pouplateSelect() {
+const movieSelect = document.getElementById("select-movie");
+// populate Movie in first select
+function poplateMovieSelect() {
+  state.allMovies
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .forEach((movie) => {
+      const option = document.createElement("option");
+      option.value = movie.id;
+      option.textContent = `${movie.name}`;
+      movieSelect.appendChild(option);
+      populateEpisodeSelect();
+      render();
+    });
+}
+
+movieSelect.addEventListener("change", fetchEpisodes);
+//
+function fetchEpisodes() {
+  emptySearch();
+  const movieId = movieSelect.value;
+  const url = `https://api.tvmaze.com/shows/${movieId}/episodes`;
+
+  if (episodeCache[url]) {
+    state.allEpisodes = episodeCache[url];
+    populateEpisodeSelect();
+    render();
+    return;
+  }
+  try {
+    fetch(url)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("there has been error fetching");
+        }
+        return response.json();
+      })
+      .then((episode) => {
+        episodeCache[url] = episode;
+        state.allEpisodes = episode;
+        populateEpisodeSelect();
+        render();
+      });
+  } catch (error) {
+    console.error("Error", error);
+  }
+}
+
+function populateEpisodeSelect() {
+  episodeSelect.replaceChildren();
   state.allEpisodes.forEach((episode) => {
     const option = document.createElement("option");
     option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-    selectFilm.appendChild(option);
+    option.textContent = `${formatEpisodeCode(episode)}${episode.name}`;
+    episodeSelect.appendChild(option);
   });
 }
 
@@ -70,6 +121,7 @@ function makePageForEpisodes(episodeList) {
     `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
 
   cloneTemplate.querySelector("img").src = episodeList.image.medium;
+  console.log(episodeList.image.medium);
 
   cloneTemplate.querySelector("p").innerHTML = episodeList.summary;
 
@@ -78,10 +130,14 @@ function makePageForEpisodes(episodeList) {
 
   return cloneTemplate;
 }
-selectFilm.addEventListener("change", selectedFilm);
+
+episodeSelect.addEventListener("change", selectedFilm);
+
 // Select an episode from dropdown
 function selectedFilm() {
-  const selectedId = selectFilm.value;
+  emptySearch();
+  render();
+  const selectedId = episodeSelect.value;
   const filmCard = document.getElementById(selectedId);
 
   filmCard?.scrollIntoView({
@@ -89,6 +145,7 @@ function selectedFilm() {
     block: "center",
   });
 }
+
 searchInput.addEventListener("keyup", function () {
   state.searchTerm = searchInput.value.toLowerCase().trim();
   render();
@@ -112,6 +169,11 @@ function render() {
   });
 
   rootElem.append(...filmCards);
+}
+// empty search
+function emptySearch() {
+  searchInput.value = "";
+  state.searchTerm = "";
 }
 
 // Format episode code
