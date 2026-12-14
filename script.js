@@ -1,4 +1,5 @@
 const showsEndpoint = "https://api.tvmaze.com/shows";
+const requestsByUrl = new Map();
 
 const state = {
   allShows: [],
@@ -40,7 +41,18 @@ function setup() {
   initShows();
 }
 
-async function fetchJsonArray(url, errorLabel) {
+function fetchJsonArray(url, errorLabel) {
+  if (!requestsByUrl.has(url)) {
+    const request = Promise.resolve().then(() =>
+      loadJsonArray(url, errorLabel),
+    );
+    requestsByUrl.set(url, request);
+  }
+
+  return requestsByUrl.get(url);
+}
+
+async function loadJsonArray(url, errorLabel) {
   const response = await fetch(url);
 
   if (!response.ok) {
