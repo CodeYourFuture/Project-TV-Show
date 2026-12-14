@@ -1,55 +1,63 @@
-// You can edit ALL of the code here
+// Store all episodes for the currently selected show
 let allEpisodes = [];
-const url = "https://api.tvmaze.com/shows/82/episodes";
 
-const fetched = async function () {
-  const fetchedFilms = await fetch(url);
-  if (!fetchedFilms.ok) {
-    throw new Error("Failed to load episodes");
+// Cache every API request so the same URL is never fetched twice
+const requestCache = new Map();
+
+const showsUrl = "https://api.tvmaze.com/shows";
+
+// Fetch JSON only once per URL during this page visit
+async function fetchJsonOnce(url) {
+  if (!requestCache.has(url)) {
+    const request = fetch(url).then((response) => {
+      if (!response.ok) {
+        throw new Error(`Failed to load data: ${response.status}`);
+      }
+
+      return response.json();
+    });
+
+    requestCache.set(url, request);
   }
-  return fetchedFilms.json();
-};
+
+  return requestCache.get(url);
+}
 
 async function setup() {
   const root = document.getElementById("root");
-  root.textContent = "Loading episodes, please wait...";
-
-  try {
-    allEpisodes = await fetched();
-  } catch (error) {
-    root.textContent =
-      "Sorry, we couldn't load the episodes. Please try again later.";
-    console.error(error);
-    return;
-  }
-
+  const showSelect = document.getElementById("show-select");
   const searchInput = document.getElementById("search-input");
   const episodeSelect = document.getElementById("episode-select");
   const countDisplay = document.getElementById("search-count");
 
-  // Fill the episode dropdown
-  setupEpisodeSelector(episodeSelect);
+  root.textContent = "Loading TV shows, please wait...";
 
-  // Show all episodes at start
-  makePageForEpisodes(allEpisodes);
-  updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
+  // Listen for show selection
+  showSelect.addEventListener("change", () => {
+    loadEpisodesForShow(showSelect.value);
+  });
 
   // Live search
   searchInput.addEventListener("input", () => {
-    episodeSelect.value = "all"; // reset selector when typing
-    const term = searchInput.value.trim().toLowerCase(); //holds the input trims it and changes to lowercase
+    episodeSelect.value = "all";
+
+    const term = searchInput.value.trim().toLowerCase();
+
     const filtered = allEpisodes.filter((episode) => {
-      const name = (episode.name || "").toLowerCase(); //filter the name from the array elements(objects) then modifies it
-      const summary = (episode.summary || "").toLowerCase(); //filter the summary from the array elements(objects) then modifies it
+      const name = (episode.name || "").toLowerCase();
+      const summary = (episode.summary || "").toLowerCase();
+
       return name.includes(term) || summary.includes(term);
     });
+
     makePageForEpisodes(filtered);
     updateCount(filtered.length, allEpisodes.length, countDisplay);
   });
 
   // Episode selector
   episodeSelect.addEventListener("change", () => {
-    searchInput.value = ""; // clear search when picking one episode
+    searchInput.value = "";
+
     const value = episodeSelect.value;
 
     if (value === "all") {
@@ -59,52 +67,121 @@ async function setup() {
     }
 
     const selected = allEpisodes.filter(
-      (ep) => `${ep.season}-${ep.number}` === value,
+      (episode) => `${episode.season}-${episode.number}` === value,
     );
+
     makePageForEpisodes(selected);
     updateCount(selected.length, allEpisodes.length, countDisplay);
   });
+
+  try {
+    // Fetch all available shows
+    const shows = await fetchJsonOnce(showsUrl);
+
+    // Sort shows alphabetically, ignoring uppercase/lowercase
+    shows.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
+
+    // Populate the show dropdown
+    showSelect.innerHTML = "";
+
+    shows.forEach((show) => {
+      const option = document.createElement("option");
+      option.value = show.id;
+      option.textContent = show.name;
+      showSelect.appendChild(option);
+    });
+
+    if (shows.length === 0) {
+      throw new Error("No TV shows were found.");
+    }
+
+    // Select and load the first show
+    showSelect.value = String(shows[0].id);
+    await loadEpisodesForShow(showSelect.value);
+  } catch (error) {
+    root.textContent =
+      "Sorry, we couldn't load the TV shows. Please try again later.";
+    console.error(error);
+  }
+}
+
+// Load episodes for the selected show
+async function loadEpisodesForShow(showId) {
+  const root = document.getElementById("root");
+  const searchInput = document.getElementById("search-input");
+  const episodeSelect = document.getElementById("episode-select");
+  const countDisplay = document.getElementById("search-count");
+
+  root.textContent = "Loading episodes, please wait...";
+  searchInput.value = "";
+  episodeSelect.innerHTML = "";
+  countDisplay.textContent = "";
+
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
+  try {
+    allEpisodes = await fetchJsonOnce(url);
+
+    setupEpisodeSelector(episodeSelect);
+
+    makePageForEpisodes(allEpisodes);
+
+    updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
+  } catch (error) {
+    root.textContent =
+      "Sorry, we couldn't load the episodes. Please try again later.";
+    console.error(error);
+  }
 }
 
 function setupEpisodeSelector(selectEl) {
   selectEl.innerHTML = "";
 
-  const allOption = document.createElement("option"); // the dropdown option inside the selector
+  const allOption = document.createElement("option");
   allOption.value = "all";
   allOption.textContent = "Show all episodes";
-  selectEl.appendChild(allOption); // putting it inside the selector
+  selectEl.appendChild(allOption);
 
   allEpisodes.forEach((episode) => {
-    const option = document.createElement("option"); // making dropdown for each episode
+    const option = document.createElement("option");
+
     const code = `S${String(episode.season).padStart(2, "0")}E${String(
-      // giving some specific name format for each episode
       episode.number,
     ).padStart(2, "0")}`;
-    option.value = `${episode.season}-${episode.number}`; // the value that will b read by the js
-    option.textContent = `${code} - ${episode.name}`; // giving the formatted name for each episode
+
+    option.value = `${episode.season}-${episode.number}`;
+    option.textContent = `${code} - ${episode.name}`;
+
     selectEl.appendChild(option);
   });
 }
 
 function makePageForEpisodes(episodeList) {
-  // makes the necessary things to appear on the page
-  const root = document.getElementById("root"); // a div that will contain all the cards
-  root.innerHTML = ""; // clear old cards
+  const root = document.getElementById("root");
+  root.innerHTML = "";
 
   episodeList.forEach((episode) => {
     const card = document.createElement("section");
-    card.classList.add("episode-card"); // giving each card a class name
+    card.classList.add("episode-card");
 
     const title = document.createElement("h2");
-    title.classList.add("episode-title"); //giving each title inside each card a class name
+    title.classList.add("episode-title");
     title.textContent = `${episode.name} S${String(episode.season).padStart(
       2,
       "0",
-    )}E${String(episode.number).padStart(2, "0")}`; // giving the title a regular format
+    )}E${String(episode.number).padStart(2, "0")}`;
 
     const photo = document.createElement("img");
     photo.classList.add("episode-image");
-    photo.src = episode.image ? episode.image.medium : "";
+
+    if (episode.image && episode.image.medium) {
+      photo.src = episode.image.medium;
+    } else {
+      photo.remove();
+    }
+
     photo.alt = episode.name;
 
     const description = document.createElement("p");
@@ -117,15 +194,19 @@ function makePageForEpisodes(episodeList) {
     link.rel = "noopener noreferrer";
 
     card.appendChild(title);
-    card.appendChild(photo);
+
+    if (episode.image && episode.image.medium) {
+      card.appendChild(photo);
+    }
+
     card.appendChild(description);
-    card.appendChild(link); // four of them will be contained inside the card
-    root.appendChild(card); // card will be contained inside the root
+    card.appendChild(link);
+
+    root.appendChild(card);
   });
 }
 
 function updateCount(showing, total, el) {
-  // this updates the count each time
   el.textContent = `Displaying ${showing}/${total} episodes`;
 }
 
