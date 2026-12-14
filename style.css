@@ -127,6 +127,21 @@ input {
   font-size: 1.2rem;
 }
 
+.show-title button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.show-title button:focus-visible {
+  outline: 2px solid #0757a3;
+  outline-offset: 3px;
+}
+
 .show-summary {
   font-size: 0.9rem;
   line-height: 1.4;
