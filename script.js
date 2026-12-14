@@ -130,7 +130,15 @@ async function handleShowSelect(event) {
     return;
   }
 
+  await openShow(showId);
+}
+
+async function openShow(showId) {
   clearSearchInput();
+  const selectShowElement = document.getElementById("show-select");
+  if (selectShowElement) {
+    selectShowElement.value = String(showId);
+  }
   await fetchEpisodesForShow(showId);
 }
 
@@ -180,6 +188,7 @@ function createMediaCard({
   linkClass,
   linkHref,
   linkText,
+  titleAction,
   extraElements = [],
 }) {
   const card = document.createElement("article");
@@ -187,7 +196,15 @@ function createMediaCard({
 
   const title = document.createElement("h2");
   title.className = titleClass;
-  title.textContent = titleText;
+  if (titleAction) {
+    const titleButton = document.createElement("button");
+    titleButton.type = "button";
+    titleButton.textContent = titleText;
+    titleButton.addEventListener("click", titleAction);
+    title.append(titleButton);
+  } else {
+    title.textContent = titleText;
+  }
   card.append(title);
 
   if (imageUrl) {
@@ -241,12 +258,14 @@ function makePageForShows(showList) {
     meta.className = "show-meta";
     const genres = show.genres?.length ? show.genres.join(", ") : "N/A";
     const rating = show.rating?.average ?? "N/A";
-    meta.textContent = `Genres: ${genres} | Rating: ${rating} | Status: ${show.status || "N/A"}`;
+    const runtime = show.runtime == null ? "N/A" : `${show.runtime} minutes`;
+    meta.textContent = `Genres: ${genres} | Rating: ${rating} | Status: ${show.status || "N/A"} | Runtime: ${runtime}`;
 
     return createMediaCard({
       cardClass: "show-card",
       titleClass: "show-title",
       titleText: show.name,
+      titleAction: () => openShow(show.id),
       imageClass: "show-image",
       imageUrl: show.image?.medium || "",
       imageAlt: `${show.name} show image`,
