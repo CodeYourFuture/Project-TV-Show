@@ -4,6 +4,12 @@ function renderEpisodes(episodes) {
   episodesContainer.textContent = `Got ${episodes.length} episode(s)`;
 }
 
+function formatEpisodeCode(seasonNumber, episodeNumber) {
+  const formattedSeasonNumber = String(seasonNumber).padStart(2, "0");
+  const formattedEpisodeNumber = String(episodeNumber).padStart(2, "0");
+  return `S${formattedSeasonNumber}E${formattedEpisodeNumber}`;
+}
+
 function createEpisodeCard(episode) {
   const template = document.querySelector("#episode-card");
   const episodeCard = template.content.cloneNode(true);
@@ -12,9 +18,7 @@ function createEpisodeCard(episode) {
   nameElement.textContent = episode.name;
 
   const episodeCodeElement = episodeCard.querySelector(".episode-code");
-  const seasonNumber = String(episode.season).padStart(2, "0");
-  const episodeNumber = String(episode.number).padStart(2, "0");
-  const episodeCode = `S${seasonNumber}E${episodeNumber}`;
+  const episodeCode = formatEpisodeCode(episode.season, episode.number);
   episodeCodeElement.textContent = episodeCode;
 
   const episodeImage = episodeCard.querySelector(".image");
