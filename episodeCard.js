@@ -1,4 +1,4 @@
-function formatEpisodeCode(seasonNumber, episodeNumber) {
+export function formatEpisodeCode(seasonNumber, episodeNumber) {
   const formattedSeasonNumber = String(seasonNumber).padStart(2, "0");
   const formattedEpisodeNumber = String(episodeNumber).padStart(2, "0");
   return `S${formattedSeasonNumber}E${formattedEpisodeNumber}`;
