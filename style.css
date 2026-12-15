@@ -2,6 +2,8 @@
   display: none;
   position: sticky;
   top: 0;
+  background-color: rgb(52, 51, 51);
+  color: white;
 }
 #root {
   display: grid;
@@ -9,36 +11,37 @@
   gap: 15px;
   padding: 40px;
   margin: 0 auto;
-  color: rgb(17, 17, 17);
-  background-color: rgb(225, 228, 230);
+  background-color: rgb(24, 24, 24);
 }
 * {
   box-sizing: border-box;
 }
 .episode-card {
   max-width: 100%;
-  border: 1px;
+  border: 1px solid rgb(57, 55, 55);
   border-style: ridge;
   border-radius: 5px;
   padding: 0 20px 20px 20px;
   text-align: center;
   margin: 20px;
-  background-color: white;
+  background-color: rgb(40, 53, 53);
 }
 p {
   font-size: 1.1em;
   text-align: left;
-  color: rgb(33, 8, 173);
+  color: rgb(245, 244, 248);
   line-height: 1.5;
   padding: 5px 5px 7px 5px;
 }
 h3 {
   border: 1px solid;
-  border-radius: 5px;
+  border-radius: 8px;
   padding: 20px 20px 20px 20px;
   margin: 0 0 5px 0;
   text-align: center;
   font-weight: 900;
+  color: white;
+  font-size: 25px;
 }
 img {
   width: 100%;
@@ -52,7 +55,7 @@ img {
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 20px;
-  color: rgb(240, 239, 239);
+  color: rgb(21, 240, 35);
   font-size: 35px;
   border-radius: 8px;
 }
@@ -73,26 +76,36 @@ img {
   height: 50px;
   font-size: 15px;
   border-radius: 8px;
+  background-color: rgb(83, 82, 82);
+  color: white;
 }
 #search-item {
   width: 250px;
   height: 50px;
   font-size: 15px;
   border-radius: 8px;
+  background-color: rgb(83, 82, 82);
+  color: white;
 }
 #show-selector {
   width: 300px;
   height: 50px;
   font-size: 15px;
   border-radius: 8px;
+  border-color: rgb(83, 82, 82);
+  background-color: rgb(83, 82, 82);
+  color: white;
 }
 #show-card {
   border: 1px solid #ccc;
   border-radius: 10px;
   padding: 15px;
   margin-bottom: 20px;
+  background-color: rgb(54, 53, 53);
+  color: white;
 }
 #home-page h2 {
+  color: white;
   font-size: 40px;
   font-weight: 900;
 }
@@ -110,10 +123,13 @@ img {
 }
 .show-details {
   padding: 10px;
-  background: #f2f2f2;
-  border: 1px solid #ddd;
+  background: rgb(45, 45, 45);
+  border: 1px solid rgb(54, 54, 54);
   border-radius: 8px;
   padding: 12px;
+  color: white;
+  font-size: 18px;
+  font-style: italic;
 }
 #back-to-shows {
   float: right;
@@ -124,7 +140,9 @@ img {
   max-width: 300px;
   margin-bottom: 20px;
   height: 40px;
+  color: white;
   border-radius: 8px;
+  background-color: rgb(83, 82, 82);
 }
 #home-show-selector {
   width: 250px;
@@ -132,7 +150,27 @@ img {
   font-size: 15px;
   margin-left: 40px;
   border-radius: 8px;
+  background-color: rgb(83, 82, 82);
+  color: show;
 }
 #home-page {
   margin-top: 20px;
+  background-color: rgb(31, 31, 32);
+  color: white;
+}
+#back-to-shows {
+  font-size: 1.25em;
+  color: white;
+}
+#search-item::placeholder {
+  color: #c1c6cf;
+  font-style: italic;
+}
+#search-item::placeholder {
+  color: white;
+  font-style: italic;
+}
+#search-show::placeholder {
+  color: white;
+  font-style: italic;
 }
