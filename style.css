@@ -1,5 +1,7 @@
 #header {
   display: none;
+  position: sticky;
+  top: 0;
 }
 #root {
   display: grid;
@@ -70,16 +72,19 @@ img {
   width: 300px;
   height: 50px;
   font-size: 15px;
+  border-radius: 8px;
 }
 #search-item {
   width: 250px;
   height: 50px;
   font-size: 15px;
+  border-radius: 8px;
 }
 #show-selector {
   width: 300px;
   height: 50px;
   font-size: 15px;
+  border-radius: 8px;
 }
 #show-card {
   border: 1px solid #ccc;
@@ -112,4 +117,15 @@ img {
 }
 #back-to-shows {
   float: right;
+}
+#search-show {
+  display: inline-block;
+  width: 100%;
+  max-width: 300px;
+  margin-bottom: 20px;
+  height: 40px;
+  border-radius: 8px;
+}
+#home-page {
+  margin-top: 20px;
 }
