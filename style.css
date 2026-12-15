@@ -1,3 +1,6 @@
+#header {
+  display: none;
+}
 #root {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
@@ -77,4 +80,33 @@ img {
   width: 300px;
   height: 50px;
   font-size: 15px;
+}
+#show-card {
+  border: 1px solid #ccc;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+#home-page h2 {
+  font-size: 40px;
+  font-weight: 900;
+}
+.show-info {
+  display: grid;
+  grid-template-columns: 300px 1fr 300px;
+  gap: 30px;
+  align-items: start;
+}
+.show-image {
+  width: 100%;
+}
+.show-summary {
+  margin: 0;
+}
+.show-details {
+  padding: 10px;
+  background: #f2f2f2;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 12px;
 }
