@@ -1,5 +1,5 @@
 const state = {
-  allMovies: [],
+  allShows: [],
   allEpisodes: [],
   searchTerm: "",
 };
@@ -13,8 +13,8 @@ const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
 const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
-const movieSelect = document.getElementById("select-movie");
-const status = document.getElementById("status");
+const showSelect = document.getElementById("select-show");
+const statusEl = document.getElementById("status");
 
 // Fetch data and save it in cache
 function fetchWithCache(url) {
@@ -38,8 +38,8 @@ function fetchWithCache(url) {
   return cache[url];
 }
 
-// Get all movies
-async function getAllMovies() {
+// Get all Shows
+async function getAllShows() {
   const url = "https://api.tvmaze.com/shows";
   return await fetchWithCache(url);
 }
@@ -47,62 +47,63 @@ async function getAllMovies() {
 // Setup the application
 async function setup() {
   try {
-    status.textContent = "Loading movies...";
+    statusEl.textContent = "Loading movies...";
 
-    state.allMovies = await getAllMovies();
+    state.allShows = await getAllShows();
 
     // Populate movie dropdown
-    populateMovieSelect();
+    populateShowSelect();
 
-    // Automatically select the first movie
-    if (state.allMovies.length > 0) {
-      movieSelect.value = state.allMovies[0].id;
+    // Automatically select the first Show
+    if (state.allShows.length > 0) {
+      showSelect.value = state.allShows[0].id;
 
       // Fetch episodes of the selected movie
       await fetchEpisodes();
     }
 
-    status.style.display = "none";
+    statusEl.style.display = "none";
   } catch (error) {
-    status.style.display = "block";
-    status.textContent = "Oops! Something went wrong. Please try again later.";
+    statusEl.style.display = "block";
+    statusEl.textContent =
+      "Oops! Something went wrong. Please try again later.";
 
     console.error("Setup error:", error);
   }
 }
 
 // Populate movie dropdown
-function populateMovieSelect() {
-  movieSelect.replaceChildren();
+function populateShowSelect() {
+  showSelect.replaceChildren();
 
-  state.allMovies.sort((a, b) => a.name.localeCompare(b.name));
+  state.allShows.sort((a, b) => a.name.localeCompare(b.name));
 
-  state.allMovies.forEach((movie) => {
+  state.allShows.forEach((show) => {
     const option = document.createElement("option");
 
-    option.value = movie.id;
-    option.textContent = movie.name;
+    option.value = show.id;
+    option.textContent = show.name;
 
-    movieSelect.appendChild(option);
+    showSelect.appendChild(option);
   });
 }
 
 // Listen for movie selection
-movieSelect.addEventListener("change", fetchEpisodes);
+showSelect.addEventListener("change", fetchEpisodes);
 
 // Fetch episodes
 async function fetchEpisodes() {
   emptySearch();
 
-  const movieId = movieSelect.value;
+  const showId = showSelect.value;
 
-  if (!movieId) return;
+  if (!showId) return;
 
-  const url = `https://api.tvmaze.com/shows/${movieId}/episodes`;
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
 
   try {
-    status.style.display = "block";
-    status.textContent = "Loading episodes...";
+    statusEl.style.display = "block";
+    statusEl.textContent = "Loading episodes...";
 
     if (episodeCache[url]) {
       state.allEpisodes = episodeCache[url];
@@ -122,9 +123,9 @@ async function fetchEpisodes() {
     populateEpisodeSelect();
     render();
 
-    status.style.display = "none";
+    statusEl.style.display = "none";
   } catch (error) {
-    status.textContent = "Unable to load episodes. Please try again.";
+    statusEl.textContent = "Unable to load episodes. Please try again.";
 
     console.error("Episode loading error:", error);
   }
