@@ -113,7 +113,7 @@ function filterEpisodes(episodeList, selectedFilm, searchTerm) {
 
     // Check if the episode matches the dropdown selection.
     const matchesDropdown =
-      selectedFilm === "all" || episode.name === selectedFilm;
+      selectedFilm === "all" || String(episode.id) === selectedFilm;
 
     // Check if the episode matches the search text.
     const matchesSearch =
@@ -142,6 +142,7 @@ function makePageForEpisodes(episodeList) {
     showSelect.appendChild(option);
   });
   showSelect.value = String(currentShowId);
+
   showSelect.addEventListener("change", () => {
     loadEpisodesForShow(showSelect.value);
   });
@@ -167,7 +168,7 @@ function makePageForEpisodes(episodeList) {
 
   episodeList.forEach(function (episode) {
     const option = document.createElement("option");
-    option.value = episode.name;
+    option.value = String(episode.id);
     option.textContent = `${episodeCode(episode)} - ${episode.name}`;
     episodeSelect.appendChild(option);
   });
