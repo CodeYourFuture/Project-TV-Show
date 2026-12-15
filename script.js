@@ -9,6 +9,7 @@ const state = {
 };
 
 async function setup() {
+  console.log("fetch is running");
   const url = "https://api.tvmaze.com/shows";
   const fetchShows = async () => {
     try {
@@ -19,6 +20,10 @@ async function setup() {
       }
       const shows = await response.json();
       state.allShows = shows;
+      console.log(state.allShows);
+      console.log(document.getElementById("shows-template"));
+      renderShows();
+      console.log(document.body.innerHTML.includes("shows-template"));
       populateShowSelector();
       if (state.allShows.length > 0) {
         showSelector.value = state.allShows[0].id;
@@ -26,7 +31,7 @@ async function setup() {
         // Load episodes of the selected show
         await loadEpisode(showSelector.value);
       }
-      render();
+
       showMessage("Show successfully loaded", "success");
     } catch (error) {
       showMessage("An error occurred while loading.Please try again", "error");
@@ -110,6 +115,8 @@ episodeSelector.addEventListener("change", function () {
 });
 
 async function loadEpisode(showId) {
+  console.log("idd of", showId);
+  console.log("statelength", state.allEpisodes.length);
   try {
     if (!state.episodeCache[showId]) {
       const response = await fetch(
@@ -121,6 +128,8 @@ async function loadEpisode(showId) {
       }
 
       const episodes = await response.json();
+      console.log(episodes);
+
       state.episodeCache[showId] = episodes;
     }
 
@@ -190,4 +199,56 @@ function showMessage(message, type) {
     }, 1000);
   }
 }
+const showsContainer = document.getElementById("shows-container");
+console.log(showsContainer);
+const showsTemplate = document.getElementById("shows-template");
+console.log(showsTemplate);
+
+function makePageForShows(movieList) {
+  console.log(showsTemplate);
+  const showCard = showsTemplate.content.cloneNode(true);
+  const imgMedium = showCard.querySelector(".show-image");
+  imgMedium.src = movieList.image.medium;
+  imgMedium.alt = movieList.name;
+  showCard.querySelector(".show-name").textContent = movieList.name;
+  showCard.querySelector(".show-name").dataset.showId = movieList.id;
+  showCard.querySelector(".show-summary").innerHTML = movieList.summary;
+  showCard.querySelector(".show-genres").textContent =
+    `Genres: ${movieList.genres?.join(", ")}`;
+  showCard.querySelector(".show-status").textContent =
+    `Status: ${movieList.status}`;
+  showCard.querySelector(".show-rating").textContent =
+    `Rating: ${movieList.rating}`;
+  showCard.querySelector(".show-runtime").textContent =
+    `Runtime: ${movieList.runtime}`;
+  return showCard;
+}
+
+function renderShows() {
+  console.log(state.allShows.length);
+  state.allShows.forEach((show) => {
+    const showPage = makePageForShows(show);
+    showsContainer.append(showPage);
+  });
+}
+const header = document.querySelector("header");
+showsContainer.addEventListener("click", async function (event) {
+  console.log(showsContainer);
+  console.log("show clicked");
+  const showName = event.target.closest(".show-name");
+  console.log(showName);
+  if (!showName) return;
+  const showId = showName.dataset.showId;
+  document.getElementById("home-page").style.display = "none";
+  rootElem.style.display = "grid";
+  header.style.display = "block";
+  console.log(showId);
+  showSelector.value = showId;
+  console.log(showSelector.value);
+  console.log("reeeeeeeeeee", showId);
+  await loadEpisode(showId);
+  console.log("option in dropdown", episodeSelector.options.length);
+  render();
+});
+
 window.onload = setup;
