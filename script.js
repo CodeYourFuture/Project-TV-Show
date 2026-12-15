@@ -1,13 +1,21 @@
+let allEpisodes = [];
+
 /** Sets up the episode display */
 function setup() {
-  const allEpisodes = getAllEpisodes();
+  allEpisodes = getAllEpisodes();
+  renderEpisodes(allEpisodes);
+}
+
+/**
+ * Replaces everything in #root with cards for the given episodes
+ * @param {object[]} episodes
+ */
+function renderEpisodes(episodes) {
   const root = document.getElementById("root");
-  const episodeCards = allEpisodes.map((episode) =>
+  const cards = episodes.map((episode) =>
     episodeCard("episode-template", episode)
   );
-  episodeCards.forEach((card) => {
-    root.appendChild(card);
-  });
+  root.replaceChildren(...cards);
 }
 
 /**
