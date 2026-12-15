@@ -2,6 +2,7 @@
 const rootElement = document.getElementById("root");
 let allEpisodes = [];
 let allShows = [];
+let latestRequestId = 0;
 let currentShowId = "";
 const showsUrl = "https://api.tvmaze.com/shows";
 const requestCache = new Map();
@@ -43,16 +44,22 @@ async function setup() {
   }
 }
 async function loadEpisodesForShow(showId) {
+  const requestId = ++latestRequestId;
   rootElement.textContent = "Loading episodes...";
 
   currentShowId = showId;
-
-  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
-
   try {
-    allEpisodes = await fetchDataWithCache(url);
+    const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+    if (requestId !== latestRequestId) {
+      return;
+    }
+
+    allEpisodes = episodes;
     makePageForEpisodes(allEpisodes);
   } catch (error) {
+    if (requestId !== latestRequestId) {
+      return;
+    }
     rootElement.textContent =
       "Failed to load episodes. Please try again later.";
     console.error(error);
