@@ -250,5 +250,12 @@ showsContainer.addEventListener("click", async function (event) {
   console.log("option in dropdown", episodeSelector.options.length);
   render();
 });
+const backToShows = document.getElementById("back-to-shows");
+const homePage = document.getElementById("home-page");
+backToShows.addEventListener("click", function (event) {
+  rootElem.style.display = "none";
+  header.style.display = "none";
+  homePage.style.display = "block";
+});
 
 window.onload = setup;
