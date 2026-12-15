@@ -1,20 +1,61 @@
 // You can edit ALL of the code here
 const rootElement = document.getElementById("root");
+let allEpisodes = [];
+let allShows = [];
+let currentShowId = "";
+const showsUrl = "https://api.tvmaze.com/shows";
+const requestCache = new Map();
+
+async function fetchDataWithCache(url) {
+  if (!requestCache.has(url)) {
+    const request = fetch(url).then((response) => {
+      if (!response.ok) {
+        throw new Error(`Failed to fetch data: ${response.status}`);
+      }
+
+      return response.json();
+    });
+
+    requestCache.set(url, request);
+  }
+
+  return requestCache.get(url);
+}
 async function setup() {
-  rootElement.textContent = "Loading episodes...";
+  rootElement.textContent = "Loading Tv-Shows...";
 
   try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch episodes");
+    allShows = await fetchDataWithCache(showsUrl);
+    allShows.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
+    if (allShows.length === 0) {
+      throw new Error("No TV shows were found.");
     }
 
-    const allEpisodes = await response.json();
+    currentShowId = String(allShows[0].id);
+
+    await loadEpisodesForShow(currentShowId);
+  } catch (error) {
+    rootElement.textContent =
+      "Failed to load Tv-Shows. Please try again later.";
+    console.error(error);
+  }
+}
+async function loadEpisodesForShow(showId) {
+  rootElement.textContent = "Loading episodes...";
+
+  currentShowId = showId;
+
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
+  try {
+    allEpisodes = await fetchDataWithCache(url);
     makePageForEpisodes(allEpisodes);
   } catch (error) {
     rootElement.textContent =
       "Failed to load episodes. Please try again later.";
+    console.error(error);
   }
 }
 
@@ -88,6 +129,23 @@ function makePageForEpisodes(episodeList) {
   const heading = document.createElement("h1");
   heading.textContent = "TV Show Episodes";
   rootElement.appendChild(heading);
+
+  const showSelect = document.createElement("select");
+  showSelect.id = "show-select";
+
+  allShows.forEach((show) => {
+    const option = document.createElement("option");
+
+    option.value = show.id;
+    option.textContent = show.name;
+
+    showSelect.appendChild(option);
+  });
+  showSelect.value = String(currentShowId);
+  showSelect.addEventListener("change", () => {
+    loadEpisodesForShow(showSelect.value);
+  });
+  rootElement.appendChild(showSelect);
 
   // Creates a search box for finding episodes by name or summary.
   const searchInput = document.createElement("input");
