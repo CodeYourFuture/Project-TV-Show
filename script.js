@@ -50,6 +50,8 @@ async function setup() {
     statusEl.textContent = "Loading movies...";
 
     state.allShows = await getAllShows();
+    const showCards = state.allShows.map(createShowCard);
+    rootElem.append(...showCards);
 
     // Populate movie dropdown
     populateShowSelect();
@@ -137,10 +139,8 @@ function populateEpisodeSelect() {
 
   state.allEpisodes.forEach((episode) => {
     const option = document.createElement("option");
-
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-
     episodeSelect.appendChild(option);
   });
 }
