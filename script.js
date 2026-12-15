@@ -225,6 +225,34 @@ function emptySearch() {
   state.searchTerm = "";
 }
 
+function createShowCard(show) {
+  const card = document.createElement("article");
+  card.className = "show-card";
+  const details = document.createElement("div");
+  details.className = "show-details";
+  const title = document.createElement("h2");
+  title.textContent = show.name;
+  card.appendChild(title);
+  const image = document.createElement("img");
+  image.src = show.image.medium;
+  image.alt = `${show.name} poster`;
+  card.appendChild(image);
+  const summary = document.createElement("p");
+  summary.textContent = show.summary || "No summary available";
+  card.appendChild(summary);
+  const genres = document.createElement("p");
+  genres.textContent = (show.genres || []).join(", ");
+  const status = document.createElement("span");
+  status.textContent = show.status || "No status available";
+  const rating = document.createElement("p");
+  rating.textContent = show.rating?.average ?? "N/A";
+  const runTime = document.createElement("p");
+  runTime.textContent = show?.runtime ?? "N/A";
+  details.append(genres, status, rating, runTime);
+  card.appendChild(details);
+  return card;
+}
+
 // Format episode code
 function formatEpisodeCode(episode) {
   const season = String(episode.season).padStart(2, "0");
