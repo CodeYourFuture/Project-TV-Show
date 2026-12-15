@@ -1,5 +1,6 @@
 // Store all episodes for the currently selected show
 let allEpisodes = [];
+let latestRequestId = 0;
 
 // Cache every API request so the same URL is never fetched twice
 const requestCache = new Map();
@@ -109,6 +110,8 @@ async function setup() {
 
 // Load episodes for the selected show
 async function loadEpisodesForShow(showId) {
+  const requestId = ++latestRequestId;
+
   const root = document.getElementById("root");
   const searchInput = document.getElementById("search-input");
   const episodeSelect = document.getElementById("episode-select");
@@ -122,14 +125,19 @@ async function loadEpisodesForShow(showId) {
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
 
   try {
-    allEpisodes = await fetchJsonOnce(url);
+    const episodes = await fetchJsonOnce(url);
+    if (requestId !== latestRequestId) {
+      return;
+    }
+    allEpisodes = episodes;
 
     setupEpisodeSelector(episodeSelect);
-
     makePageForEpisodes(allEpisodes);
-
     updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
   } catch (error) {
+    if (requestId !== latestRequestId) {
+      return;
+    }
     root.textContent =
       "Sorry, we couldn't load the episodes. Please try again later.";
     console.error(error);
