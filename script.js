@@ -1,20 +1,70 @@
 // You can edit ALL of the code here
 const rootElement = document.getElementById("root");
+let allEpisodes = [];
+let allShows = [];
+let latestRequestId = 0;
+let currentShowId = "";
+const showsUrl = "https://api.tvmaze.com/shows";
+const requestCache = new Map();
+
+async function fetchDataWithCache(url) {
+  if (!requestCache.has(url)) {
+    const request = fetch(url).then((response) => {
+      if (!response.ok) {
+        throw new Error(`Failed to fetch data: ${response.status}`);
+      }
+
+      return response.json();
+    });
+
+    requestCache.set(url, request);
+  }
+
+  return requestCache.get(url);
+}
 async function setup() {
-  rootElement.textContent = "Loading episodes...";
+  rootElement.textContent = "Loading Tv-Shows...";
 
   try {
-    const response = await fetch("https://api.tvmaze.com/shows/82/episodes");
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch episodes");
+    allShows = await fetchDataWithCache(showsUrl);
+    allShows.sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
+    if (allShows.length === 0) {
+      throw new Error("No TV shows were found.");
     }
 
-    const allEpisodes = await response.json();
-    makePageForEpisodes(allEpisodes);
+    currentShowId = String(allShows[0].id);
 
+    await loadEpisodesForShow(currentShowId);
   } catch (error) {
-    rootElement.textContent = "Failed to load episodes. Please try again later.";
+    rootElement.textContent =
+      "Failed to load Tv-Shows. Please try again later.";
+    console.error(error);
+  }
+}
+async function loadEpisodesForShow(showId) {
+  const requestId = ++latestRequestId;
+  rootElement.textContent = "Loading episodes...";
+
+  currentShowId = showId;
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  try {
+    const episodes = await fetchDataWithCache(url);
+
+    if (requestId !== latestRequestId) {
+      return;
+    }
+
+    allEpisodes = episodes;
+    makePageForEpisodes(allEpisodes);
+  } catch (error) {
+    if (requestId !== latestRequestId) {
+      return;
+    }
+    rootElement.textContent =
+      "Failed to load episodes. Please try again later.";
+    console.error(error);
   }
 }
 
@@ -67,14 +117,16 @@ function displayEpisodes(episodeList, list) {
 // and search text, so both controls work together.
 function filterEpisodes(episodeList, selectedFilm, searchTerm) {
   return episodeList.filter(function (episode) {
+    const name = (episode.name || "").toLowerCase();
+    const summary = (episode.summary || "").toLowerCase();
+
     // Check if the episode matches the dropdown selection.
     const matchesDropdown =
-      selectedFilm === "all" || episode.name === selectedFilm;
+      selectedFilm === "all" || String(episode.id) === selectedFilm;
 
     // Check if the episode matches the search text.
     const matchesSearch =
-      episode.name.toLowerCase().includes(searchTerm) ||
-      (episode.summary || "").toLowerCase().includes(searchTerm);
+      name.includes(searchTerm) || summary.includes(searchTerm);
 
     // Display an episode only when both conditions match.
     return matchesDropdown && matchesSearch;
@@ -86,6 +138,24 @@ function makePageForEpisodes(episodeList) {
   const heading = document.createElement("h1");
   heading.textContent = "TV Show Episodes";
   rootElement.appendChild(heading);
+
+  const showSelect = document.createElement("select");
+  showSelect.id = "show-select";
+
+  allShows.forEach((show) => {
+    const option = document.createElement("option");
+
+    option.value = show.id;
+    option.textContent = show.name;
+
+    showSelect.appendChild(option);
+  });
+  showSelect.value = String(currentShowId);
+
+  showSelect.addEventListener("change", () => {
+    loadEpisodesForShow(showSelect.value);
+  });
+  rootElement.appendChild(showSelect);
 
   // Creates a search box for finding episodes by name or summary.
   const searchInput = document.createElement("input");
@@ -107,7 +177,7 @@ function makePageForEpisodes(episodeList) {
 
   episodeList.forEach(function (episode) {
     const option = document.createElement("option");
-    option.value = episode.name;
+    option.value = String(episode.id);
     option.textContent = `${episodeCode(episode)} - ${episode.name}`;
     episodeSelect.appendChild(option);
   });
@@ -122,6 +192,7 @@ function makePageForEpisodes(episodeList) {
 
   // Updates the displayed episodes when the dropdown selection changes.
   episodeSelect.addEventListener("change", function () {
+    searchInput.value = ""; // Clear the search box
     const selectedFilm = episodeSelect.value;
     const searchTerm = searchInput.value.toLowerCase().trim();
 
@@ -140,6 +211,7 @@ function makePageForEpisodes(episodeList) {
 
   // Updates the displayed episodes as the user types in the search box.
   searchInput.addEventListener("input", function () {
+    episodeSelect.value = "all"; // Reset dropdown immediately
     const searchTerm = searchInput.value.toLowerCase().trim();
     const selectedFilm = episodeSelect.value;
 
