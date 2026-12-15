@@ -13,7 +13,7 @@ function createEpisodeCard(episode) {
 
   card.querySelector("section").id = episodeCode;
 
-  card.querySelector("h3").textContent = `${episode.name} – ${episodeCode}`;
+  card.querySelector("h2").textContent = `${episode.name} – ${episodeCode}`;
   card.querySelector("p").innerHTML =
     episode.summary ?? "No summary available.";
 

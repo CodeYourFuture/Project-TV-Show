@@ -87,9 +87,10 @@ body {
   cursor: pointer;
 }
 
-.show-card h3 {
+.show-card h2 {
   grid-column: 1 / -1;
   margin: 0;
+  font-size: 1.2rem;
 }
 
 .show-image {
@@ -126,10 +127,11 @@ body {
   content: "Episode Info:";
 }
 
-.episode-card h3 {
+.episode-card h2 {
   color: #1e7a46;
   grid-column: 1 / -1;
   margin: 0;
+  font-size: 1.2rem;
 }
 
 .episode-card p {
