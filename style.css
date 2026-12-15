@@ -103,7 +103,7 @@ body {
 }
 
 .card-info::before {
-  content: "Show Info:";
+  content: "Show Info";
   font-weight: bold;
 }
 
@@ -124,7 +124,7 @@ body {
 }
 
 .episode-card .card-info::before {
-  content: "Episode Info:";
+  content: "Episode Info";
 }
 
 .episode-card h2 {
