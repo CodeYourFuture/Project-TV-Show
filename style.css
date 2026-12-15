@@ -52,21 +52,21 @@ img {
   left: 50%;
   transform: translate(-50%, -50%);
   padding: 20px;
-  color: rgb(8, 8, 8);
+  color: rgb(240, 239, 239);
   font-size: 35px;
   border-radius: 8px;
 }
 #status-popup.loading {
   display: block;
-  background: rgb(39, 24, 128);
+  background: rgb(85, 85, 85);
 }
 #status-popup.success {
   display: block;
-  background: green;
+  background: rgb(85, 85, 85);
 }
 #status-popup.error {
   display: block;
-  background: rgb(233, 42, 42);
+  background: rgb(85, 85, 85);
 }
 #episode-selector {
   width: 300px;
@@ -124,6 +124,13 @@ img {
   max-width: 300px;
   margin-bottom: 20px;
   height: 40px;
+  border-radius: 8px;
+}
+#home-show-selector {
+  width: 250px;
+  height: 50px;
+  font-size: 15px;
+  margin-left: 40px;
   border-radius: 8px;
 }
 #home-page {
