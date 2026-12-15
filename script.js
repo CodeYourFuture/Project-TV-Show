@@ -4,6 +4,7 @@ let allEpisodes = [];
 function setup() {
   allEpisodes = getAllEpisodes();
   renderEpisodes(allEpisodes);
+  document.getElementById("search").addEventListener("input", handleSearch);
 }
 
 /**
@@ -13,9 +14,26 @@ function setup() {
 function renderEpisodes(episodes) {
   const root = document.getElementById("root");
   const cards = episodes.map((episode) =>
-    episodeCard("episode-template", episode)
+    episodeCard("episode-template", episode),
   );
   root.replaceChildren(...cards);
+  document.getElementById("match-count").textContent =
+    `Displaying ${episodes.length}/${allEpisodes.length} episodes`;
+}
+/**
+ * @param {object} episode
+ * @param {string} term - lowercase search term
+ * @returns {boolean} True if the name or the summary text contains the term
+ */
+const matchesSearch = (episode, term) =>
+  episode.name.toLowerCase().includes(term) ||
+  parseFromAPI(episode.summary).body.textContent.toLowerCase().includes(term);
+
+/** Shows only the episodes that match what is typed in the search box */
+function handleSearch(event) {
+  const term = event.target.value.trim().toLowerCase();
+  const matches = allEpisodes.filter((episode) => matchesSearch(episode, term));
+  renderEpisodes(matches);
 }
 
 /**
@@ -26,13 +44,13 @@ function renderEpisodes(episodes) {
  */
 const episodeCard = (
   templateId,
-  {id, image: {medium}, name, summary, season, number}
+  { id, image: { medium }, name, summary, season, number },
 ) => {
   const card = document.getElementById(templateId).content.cloneNode(true);
   card.querySelector('[data-episode="title"]').textContent = name;
   card.querySelector('[data-episode="code"]').textContent = makeEpisodeCode(
     season,
-    number
+    number,
   );
   card.querySelector('[data-episode="summary"]').textContent =
     parseFromAPI(summary).body.textContent;
