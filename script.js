@@ -8,7 +8,6 @@ let allEpisodes = [];
 function setup() {
   allEpisodes = getAllEpisodes();
   makePageForEpisodes(allEpisodes);
-  searchInput.addEventListener("input", handleSearch);
   populateSelect(allEpisodes);
   searchInput.addEventListener("input", handleSearch);
   jumpSelect.addEventListener("change", handleJump);
