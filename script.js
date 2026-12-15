@@ -4,7 +4,11 @@ let allEpisodes = [];
 function setup() {
   allEpisodes = getAllEpisodes();
   renderEpisodes(allEpisodes);
+  populateEpisodeSelect(allEpisodes);
   document.getElementById("search").addEventListener("input", handleSearch);
+  document
+    .getElementById("episode-select")
+    .addEventListener("change", handleSelect);
 }
 
 /**
@@ -19,6 +23,35 @@ function renderEpisodes(episodes) {
   root.replaceChildren(...cards);
   document.getElementById("match-count").textContent =
     `Displaying ${episodes.length}/${allEpisodes.length} episodes`;
+}
+/**
+ * Fills the dropdown with "S01E01 - Name" options
+ * @param {object[]} episodes
+ */
+function populateEpisodeSelect(episodes) {
+  const select = document.getElementById("episode-select");
+  const placeholder = new Option("Select an episode", "");
+  const options = episodes.map(
+    ({ id, name, season, number }) =>
+      new Option(`${makeEpisodeCode(season, number)} - ${name}`, id),
+  );
+  select.replaceChildren(placeholder, ...options);
+}
+
+/** Jumps to the episode chosen in the dropdown */
+function handleSelect(event) {
+  if (!event.target.value) return;
+
+  let card = document.getElementById(`episode-${event.target.value}`);
+  if (!card) {
+    // a search is hiding it, so clear the search and show everything again
+    document.getElementById("search").value = "";
+    renderEpisodes(allEpisodes);
+    card = document.getElementById(`episode-${event.target.value}`);
+  }
+  if (card) {
+    card.scrollIntoView();
+  }
 }
 /**
  * @param {object} episode
@@ -55,6 +88,7 @@ const episodeCard = (
   card.querySelector('[data-episode="summary"]').textContent =
     parseFromAPI(summary).body.textContent;
   card.querySelector('[data-episode="image"]').src = medium;
+  card.firstElementChild.id = `episode-${id}`;
 
   return card;
 };
