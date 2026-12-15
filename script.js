@@ -48,8 +48,10 @@ async function loadEpisodesForShow(showId) {
   rootElement.textContent = "Loading episodes...";
 
   currentShowId = showId;
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
   try {
-    const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+    const episodes = await fetchDataWithCache(url);
+
     if (requestId !== latestRequestId) {
       return;
     }
