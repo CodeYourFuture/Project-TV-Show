@@ -110,3 +110,6 @@ img {
   border-radius: 8px;
   padding: 12px;
 }
+#back-to-shows {
+  float: right;
+}
