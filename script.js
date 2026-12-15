@@ -12,9 +12,9 @@ async function setup() {
 
     const allEpisodes = await response.json();
     makePageForEpisodes(allEpisodes);
-
   } catch (error) {
-    rootElement.textContent = "Failed to load episodes. Please try again later.";
+    rootElement.textContent =
+      "Failed to load episodes. Please try again later.";
   }
 }
 
@@ -67,14 +67,16 @@ function displayEpisodes(episodeList, list) {
 // and search text, so both controls work together.
 function filterEpisodes(episodeList, selectedFilm, searchTerm) {
   return episodeList.filter(function (episode) {
+    const name = (episode.name || "").toLowerCase();
+    const summary = (episode.summary || "").toLowerCase();
+
     // Check if the episode matches the dropdown selection.
     const matchesDropdown =
       selectedFilm === "all" || episode.name === selectedFilm;
 
     // Check if the episode matches the search text.
     const matchesSearch =
-      episode.name.toLowerCase().includes(searchTerm) ||
-      (episode.summary || "").toLowerCase().includes(searchTerm);
+      name.includes(searchTerm) || summary.includes(searchTerm);
 
     // Display an episode only when both conditions match.
     return matchesDropdown && matchesSearch;
@@ -122,6 +124,7 @@ function makePageForEpisodes(episodeList) {
 
   // Updates the displayed episodes when the dropdown selection changes.
   episodeSelect.addEventListener("change", function () {
+    searchInput.value = ""; // Clear the search box
     const selectedFilm = episodeSelect.value;
     const searchTerm = searchInput.value.toLowerCase().trim();
 
@@ -140,6 +143,7 @@ function makePageForEpisodes(episodeList) {
 
   // Updates the displayed episodes as the user types in the search box.
   searchInput.addEventListener("input", function () {
+    episodeSelect.value = "all"; // Reset dropdown immediately
     const searchTerm = searchInput.value.toLowerCase().trim();
     const selectedFilm = episodeSelect.value;
 
