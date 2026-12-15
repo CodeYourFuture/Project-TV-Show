@@ -11,10 +11,14 @@
 
 <body>
   <header>
-  <label for="search">Search episodes:</label>
-  <input type="search" id="search" />
-  <p id="match-count" aria-live="polite"></p>
-</header>
+    <label for="search">Search episodes:</label>
+    <input type="search" id="search" />
+
+    <label for="episode-select">Jump to episode:</label>
+    <select id="episode-select"></select>
+
+    <p id="match-count" aria-live="polite"></p>
+  </header>
   <main id="root" class="grid container"></main>
   <template id="episode-template">
     <section data-episode class="card">
