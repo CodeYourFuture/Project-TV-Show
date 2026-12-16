@@ -54,9 +54,19 @@ The data we're going to use comes from a website called TVmaze. For the first fe
 }
 ```
 
+## App
+
 The app lists the shows from the first page of the TVmaze show index. Search by show name, genre, or summary, then select a show to browse its episodes. Show and episode requests are cached for the current page visit.
 
-Run the focused checks with `node --test script.test.js`.
+## Tests
+
+Run the automated unit tests from the repository root with:
+
+```sh
+node --test script.test.js
+```
+
+The browser checks are manual and are not run by Node's test runner. Start a local web server (for example, VS Code Live Server) from the repository root, then open `tests/level-100.html` and `tests/level-300.html`. Both pages use fixture data or a fake `fetch`, so they do not depend on a live TVmaze response.
 
 ## Rules
 

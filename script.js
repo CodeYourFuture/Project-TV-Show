@@ -10,9 +10,17 @@ function createStatusMessage(text, role) {
 }
 
 function showMessage(text, role) {
-	document
-		.getElementById("root")
-		.replaceChildren(createStatusMessage(text, role));
+	const status = document.getElementById("app-status");
+	status.setAttribute("role", role);
+	status.setAttribute("aria-live", role === "alert" ? "assertive" : "polite");
+	status.textContent = text;
+}
+
+function clearStatusMessage() {
+	const status = document.getElementById("app-status");
+	status.setAttribute("role", "status");
+	status.setAttribute("aria-live", "polite");
+	status.textContent = "";
 }
 
 function fetchJson(url, errorMessage) {
@@ -32,16 +40,30 @@ function fetchJson(url, errorMessage) {
 
 async function fetchAllShows() {
 	const shows = await fetchJson(SHOWS_URL, "Could not load shows list");
-	return [...shows].sort((a, b) =>
-		a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
-	);
+	return [...shows]
+		.map((show) => ({
+			...show,
+			summaryText: extractPlainText(show.summary),
+		}))
+		.sort((a, b) =>
+			a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
+		);
 }
 
 async function fetchEpisodesForShow(showId) {
-	return fetchJson(
-		`https://api.tvmaze.com/shows/${showId}/episodes`,
-		"Could not load episodes for show",
-	);
+	const url = `${SHOWS_URL}/${showId}/episodes`;
+	if (!requestCache.has(url)) {
+		requestCache.set(
+			url,
+			fetchJson(url, "Could not load episodes for show").then((episodes) =>
+				episodes.map((episode) => ({
+					...episode,
+					summaryText: extractPlainText(episode.summary),
+				})),
+			),
+		);
+	}
+	return requestCache.get(url);
 }
 
 function formatEpisodeCode(episode) {
@@ -84,7 +106,7 @@ function createShowCard(show, onSelect) {
 	}
 
 	const summary = document.createElement("p");
-	summary.textContent = extractPlainText(show.summary) || "Summary not available";
+	summary.textContent = show.summaryText || "Summary not available";
 	const details = document.createElement("p");
 	const genres = show.genres && show.genres.length ? show.genres.join(", ") : "Not available";
 	const rating = show.rating && show.rating.average != null ? show.rating.average : "Not available";
@@ -97,7 +119,7 @@ function createShowCard(show, onSelect) {
 function filterShowsByQuery(shows, query) {
 	const normalized = query.trim().toLowerCase();
 	return shows.filter((show) =>
-		[show.name, ...(show.genres || []), extractPlainText(show.summary)]
+		[show.name, ...(show.genres || []), show.summaryText]
 			.some((value) => value.toLowerCase().includes(normalized)),
 	);
 }
@@ -107,6 +129,7 @@ function createEpisodeCard(episode) {
 
 	const card = document.createElement("article");
 	card.id = code;
+	card.className = "episode-card";
 
 	const title = document.createElement("h2");
 	title.textContent = episode.name;
@@ -117,7 +140,7 @@ function createEpisodeCard(episode) {
 
 	const summary = document.createElement("p");
 	summary.className = "episode-summary";
-	summary.textContent = extractPlainText(episode.summary);
+	summary.textContent = episode.summaryText || "Summary not available";
 
 	card.append(title, codeEl);
 
@@ -127,6 +150,10 @@ function createEpisodeCard(episode) {
 		image.alt = `Scene from ${episode.name}`;
 		image.loading = "lazy";
 		card.append(image);
+	} else {
+		const missingImage = document.createElement("p");
+		missingImage.textContent = "Image not available";
+		card.append(missingImage);
 	}
 
 	card.append(summary);
@@ -156,11 +183,6 @@ function createEpisodeSelect(onSelect) {
 
 	const select = document.createElement("select");
 	select.id = "episode-selector";
-
-	const placeholder = document.createElement("option");
-	placeholder.value = "";
-	placeholder.textContent = "Select an episode...";
-	select.append(placeholder);
 
 	select.addEventListener("change", (event) => {
 		onSelect(event.target.value);
@@ -216,9 +238,7 @@ function filterEpisodesByQuery(episodes, query) {
 
 	return episodes.filter((episode) => {
 		const inName = episode.name.toLowerCase().includes(normalized);
-		const inSummary = extractPlainText(episode.summary)
-			.toLowerCase()
-			.includes(normalized);
+		const inSummary = episode.summaryText.toLowerCase().includes(normalized);
 		return inName || inSummary;
 	});
 }
@@ -226,6 +246,7 @@ function filterEpisodesByQuery(episodes, query) {
 function initializePage(shows) {
 	const rootElem = document.getElementById("root");
 	rootElem.replaceChildren();
+	clearStatusMessage();
 
 	let currentShowEpisodes = [];
 	let activeRequest = 0;
@@ -241,6 +262,10 @@ function initializePage(shows) {
 	showSearch.id = "show-search";
 	showSearch.type = "search";
 	showSearch.placeholder = "Search names, genres or summaries...";
+	const showCount = document.createElement("p");
+	showCount.id = "show-count";
+	showCount.setAttribute("aria-live", "polite");
+	showCount.setAttribute("aria-atomic", "true");
 	const showsList = document.createElement("div");
 	showsList.id = "shows-list";
 	showsList.className = "show-list";
@@ -248,20 +273,21 @@ function initializePage(shows) {
 	const episodesView = document.createElement("section");
 	episodesView.id = "episodes-view";
 	episodesView.hidden = true;
-	const backLink = document.createElement("a");
-	backLink.id = "back-to-shows";
-	backLink.href = "#shows-view";
-	backLink.textContent = "Back to shows";
-	backLink.addEventListener("click", (event) => {
-		event.preventDefault();
+	const backButton = document.createElement("button");
+	backButton.type = "button";
+	backButton.id = "back-to-shows";
+	backButton.textContent = "Back to shows";
+	backButton.addEventListener("click", () => {
 		activeRequest += 1;
 		episodesView.hidden = true;
 		showsView.hidden = false;
+		clearStatusMessage();
 		showSearch.focus();
 	});
 
 	function renderShows(query) {
 		const matches = filterShowsByQuery(shows, query);
+		showCount.textContent = `Displaying ${matches.length}/${shows.length} show(s)`;
 		if (!matches.length) {
 			showsList.replaceChildren(createStatusMessage("No shows found.", "status"));
 			return;
@@ -271,7 +297,7 @@ function initializePage(shows) {
 		);
 	}
 	showSearch.addEventListener("input", (event) => renderShows(event.target.value));
-	showsView.append(showsHeading, showSearchLabel, showSearch, showsList);
+	showsView.append(showsHeading, showSearchLabel, showSearch, showCount, showsList);
 
 	const controls = document.createElement("div");
 	controls.className = "controls";
@@ -323,7 +349,7 @@ function initializePage(shows) {
 		showsView.hidden = true;
 		episodesView.hidden = false;
 		if (fromShows) {
-			backLink.focus();
+			backButton.focus();
 		}
 		showSelect.value = showId;
 		searchInput.value = "";
@@ -332,9 +358,8 @@ function initializePage(shows) {
 		currentShowEpisodes = [];
 		populateEpisodeSelect(episodeSelect, []);
 		count.textContent = "";
-		list.replaceChildren(
-			createStatusMessage("Loading episodes, please wait...", "status"),
-		);
+		list.replaceChildren();
+		showMessage("Loading episodes, please wait...", "status");
 
 		try {
 			const episodes = await fetchEpisodesForShow(showId);
@@ -342,6 +367,7 @@ function initializePage(shows) {
 				return;
 			}
 			currentShowEpisodes = episodes;
+			clearStatusMessage();
 			populateEpisodeSelect(episodeSelect, currentShowEpisodes);
 			episodeSelect.disabled = false;
 			searchInput.disabled = false;
@@ -352,11 +378,10 @@ function initializePage(shows) {
 			}
 			currentShowEpisodes = [];
 			populateEpisodeSelect(episodeSelect, []);
-			list.replaceChildren(
-				createStatusMessage(
-					"Sorry, the episodes for this show could not be loaded. Please try another show or refresh.",
-					"alert",
-				),
+			list.replaceChildren();
+			showMessage(
+				"Sorry, the episodes for this show could not be loaded. Please try another show or refresh.",
+				"alert",
 			);
 		}
 	}
@@ -377,7 +402,7 @@ function initializePage(shows) {
 		controls.append(group);
 	}
 	controls.append(count);
-	episodesView.append(backLink, controls, list);
+	episodesView.append(backButton, controls, list);
 	rootElem.append(showsView, episodesView);
 	renderShows("");
 }

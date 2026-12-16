@@ -17,38 +17,110 @@
 				{
 					name: "Network failure shows an error message",
 					fakeFetch: "() => Promise.reject(new TypeError('Failed to fetch'))",
-					selector: '[role="alert"]',
+					role: "alert",
+					message: "could not be loaded",
 				},
 				{
 					name: "Server error (500) shows an error message",
-					fakeFetch:
-						"() => Promise.resolve(new Response('', { status: 500 }))",
-					selector: '[role="alert"]',
+					fakeFetch: "() => Promise.resolve({ok: false, status: 500})",
+					role: "alert",
+					message: "could not be loaded",
 				},
 				{
 					name: "Slow response shows a loading message",
 					fakeFetch: "() => new Promise(() => {})",
-					selector: '[role="status"]',
+					role: "status",
+					message: "Loading shows, please wait...",
 				},
 			];
 
-			async function runScenario({ name, fakeFetch, selector }) {
-				const html = await (await fetch("../index.html")).text();
-				const injected = html.replace(
-					"<head>",
-					`<head><base href="../" /><script>window.fetch = ${fakeFetch};<\/script>`,
-				);
-				const frame = document.createElement("iframe");
-				frame.srcdoc = injected;
-				frame.style.display = "none";
-				document.body.append(frame);
-				await new Promise((resolve) => (frame.onload = resolve));
-				await new Promise((resolve) => setTimeout(resolve, 300));
-				const found = frame.contentDocument.querySelector(selector);
+			function waitForMessage(document, selector, expectedText, description) {
+				return new Promise((resolve, reject) => {
+					const observer = new MutationObserver(check);
+					const timeout = setTimeout(() => {
+						observer.disconnect();
+						reject(new Error(`Timed out waiting for ${description}.`));
+					}, 5000);
+
+					function check() {
+						const message = document.querySelector(selector);
+						if (message && message.textContent.includes(expectedText)) {
+							clearTimeout(timeout);
+							observer.disconnect();
+							resolve(message);
+						}
+					}
+
+					observer.observe(document.documentElement, {
+						childList: true,
+						subtree: true,
+						attributes: true,
+						characterData: true,
+					});
+					check();
+				});
+			}
+
+			async function runScenario(scenario) {
 				const item = document.createElement("li");
-				item.textContent = `${found ? "PASS" : "FAIL"}: ${name}`;
+				item.textContent = `RUNNING: ${scenario.name}`;
 				document.getElementById("results").append(item);
-				frame.remove();
+				let frame;
+
+				try {
+					const response = await fetch("../index.html");
+					if (!response.ok) {
+						throw new Error(`Could not load index.html (HTTP ${response.status}).`);
+					}
+					const html = await response.text();
+					if (!html.includes("<head>")) {
+						throw new Error("Could not find the page head to inject the fake fetch.");
+					}
+					if (!html.includes('href="style.css"') || !html.includes('src="script.js"')) {
+						throw new Error("Could not find the app stylesheet and script references.");
+					}
+					const appBase = new URL("../", window.location.href).href;
+					const pageHtml = html
+						.replace('href="style.css"', `href="${new URL("style.css", appBase).href}"`)
+						.replace('src="script.js"', `src="${new URL("script.js", appBase).href}"`);
+					const injected = pageHtml.replace(
+						"<head>",
+						`<head><base href="${appBase}" /><script>
+							window.fetch = ${scenario.fakeFetch};
+						<\/script>`,
+					);
+					if (injected === pageHtml) {
+						throw new Error("Fake fetch was not injected into index.html.");
+					}
+
+					frame = document.createElement("iframe");
+					frame.style.display = "none";
+					const loaded = new Promise((resolve, reject) => {
+						frame.addEventListener("load", resolve, {once: true});
+						frame.addEventListener(
+							"error",
+							() => reject(new Error("The app iframe failed to load.")),
+							{once: true},
+						);
+					});
+					frame.srcdoc = injected;
+					document.body.append(frame);
+					await loaded;
+
+					const message = await waitForMessage(
+						frame.contentDocument,
+						`#app-status[role="${scenario.role}"]`,
+						scenario.message,
+						scenario.name,
+					);
+					item.textContent = `PASS: ${scenario.name}: ${message.textContent}`;
+				} catch (error) {
+					item.textContent = `FAIL: ${scenario.name}: ${error.message}`;
+				} finally {
+					if (frame) {
+						frame.remove();
+					}
+				}
 			}
 
 			(async () => {

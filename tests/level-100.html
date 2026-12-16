@@ -7,40 +7,189 @@
   <body>
     <h1>Level 100 checks</h1>
     <p id="result">Running checks...</p>
-    <iframe src="../index.html" title="TV Show Project" hidden></iframe>
     <script>
-      document.querySelector("iframe").addEventListener("load", (event) => {
-        const page = event.target.contentWindow;
-        const result = document.getElementById("result");
-        try {
-          const episodes = page.getAllEpisodes();
-          const cards = page.document.querySelectorAll("article");
-          if (cards.length !== episodes.length) {
-            throw new Error(`Expected ${episodes.length} episodes, found ${cards.length}.`);
+      const shows = [
+        {
+          id: 82,
+          name: "Fixture Show",
+          image: null,
+          summary: "<p>Fixture summary</p>",
+          genres: ["Drama"],
+          status: "Running",
+          rating: {average: 8},
+          runtime: 45,
+        },
+      ];
+      const episodes = [
+        {
+          id: 1,
+          name: "Pilot",
+          season: 1,
+          number: 1,
+          image: {medium: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="},
+          summary: "<p>A <strong>pilot</strong> episode.</p>",
+        },
+        {
+          id: 2,
+          name: "Missing details",
+          season: 1,
+          number: 2,
+          image: null,
+          summary: null,
+        },
+      ];
+      const responses = {
+        "https://api.tvmaze.com/shows": shows,
+        "https://api.tvmaze.com/shows/82/episodes": episodes,
+      };
+
+      function waitFor(document, condition, description) {
+        return new Promise((resolve, reject) => {
+          const observer = new MutationObserver(check);
+          const timeout = setTimeout(() => {
+            observer.disconnect();
+            reject(new Error(`Timed out waiting for ${description}.`));
+          }, 5000);
+
+          function check() {
+            const value = condition();
+            if (value) {
+              clearTimeout(timeout);
+              observer.disconnect();
+              resolve(value);
+            }
           }
 
-          episodes.forEach((episode, index) => {
+          observer.observe(document.documentElement, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            characterData: true,
+          });
+          check();
+        });
+      }
+
+      function requireCheck(condition, message) {
+        if (!condition) {
+          throw new Error(message);
+        }
+      }
+
+      async function runChecks() {
+        const result = document.getElementById("result");
+        let frame;
+        try {
+          const response = await fetch("../index.html");
+          requireCheck(response.ok, `Could not load index.html (HTTP ${response.status}).`);
+          const html = await response.text();
+          requireCheck(html.includes("<head>"), "Could not find the page head to inject fixture data.");
+          requireCheck(
+            html.includes('href="style.css"') && html.includes('src="script.js"'),
+            "Could not find the app stylesheet and script references.",
+          );
+          const appBase = new URL("../", window.location.href).href;
+          const pageHtml = html
+            .replace('href="style.css"', `href="${new URL("style.css", appBase).href}"`)
+            .replace('src="script.js"', `src="${new URL("script.js", appBase).href}"`);
+
+          const injected = pageHtml.replace(
+            "<head>",
+            `<head><base href="${appBase}" /><script>
+              const responses = ${JSON.stringify(responses)};
+              window.fetch = (url) => {
+                if (!Object.prototype.hasOwnProperty.call(responses, url)) {
+                  return Promise.reject(new Error("Unexpected test URL: " + url));
+                }
+                return Promise.resolve({
+                  ok: true,
+                  json: () => Promise.resolve(responses[url]),
+                });
+              };
+            <\/script>`,
+          );
+          requireCheck(injected !== pageHtml, "Fixture fetch was not injected into index.html.");
+
+          frame = document.createElement("iframe");
+          frame.hidden = true;
+          frame.title = "TV Show Project test fixture";
+          const loaded = new Promise((resolve, reject) => {
+            frame.addEventListener("load", resolve, {once: true});
+            frame.addEventListener("error", () => reject(new Error("The app iframe failed to load.")), {once: true});
+          });
+          frame.srcdoc = injected;
+          document.body.append(frame);
+          await loaded;
+
+          const page = frame.contentDocument;
+          const showButton = await waitFor(
+            page,
+            () => page.querySelector(".show-link"),
+            "the fixture show",
+          );
+          showButton.click();
+
+          const episodeResult = await waitFor(
+            page,
+            () => {
+              const status = page.getElementById("app-status");
+              if (status.textContent.includes("Loading episodes")) {
+                return null;
+              }
+              return {
+                error: status.getAttribute("role") === "alert" ? status.textContent : "",
+                cards: [...page.querySelectorAll(".episode-list article")],
+              };
+            },
+            "the episode request to finish",
+          );
+          requireCheck(!episodeResult.error, `Episode request failed: ${episodeResult.error}`);
+          const cards = episodeResult.cards;
+          requireCheck(cards.length === episodes.length, `Expected ${episodes.length} episodes, found ${cards.length}.`);
+
+          for (const [index, episode] of episodes.entries()) {
             const card = cards[index];
             const code = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
-            const summary = new DOMParser().parseFromString(episode.summary, "text/html").body.textContent;
-            if (!card.querySelector("h2")?.textContent.includes(episode.name) ||
-                card.querySelector(".episode-code")?.textContent !== code ||
-                card.querySelector("img")?.src !== episode.image.medium.replace(/^http:/, "https:") ||
-                card.querySelector(".episode-summary")?.textContent !== summary) {
-              throw new Error(`Episode ${index + 1} is missing required details.`);
-            }
-          });
+            const title = card.querySelector("h2");
+            requireCheck(title && title.textContent === episode.name, `Episode ${index + 1} is missing the expected name.`);
 
-          const credit = page.document.querySelector('a[href="https://www.tvmaze.com/"]');
-          if (!credit || !credit.textContent.includes("TVMaze")) {
-            throw new Error("TVMaze credit and link are missing.");
+            const codeElement = card.querySelector(".episode-code");
+            requireCheck(codeElement && codeElement.textContent === code, `Episode ${index + 1} is missing code ${code}.`);
+
+            if (episode.image && episode.image.medium) {
+              const expectedImage = episode.image.medium.replace(/^http:/, "https:");
+              const image = card.querySelector("img");
+              requireCheck(image && image.src === expectedImage, `Episode ${index + 1} is missing its medium image.`);
+            } else {
+              requireCheck(card.textContent.includes("Image not available"), `Episode ${index + 1} is missing its image fallback.`);
+            }
+
+            const expectedSummary = episode.summary
+              ? new DOMParser().parseFromString(episode.summary, "text/html").body.textContent
+              : "Summary not available";
+            const summary = card.querySelector(".episode-summary");
+            requireCheck(summary && summary.textContent === expectedSummary, `Episode ${index + 1} has an incorrect summary.`);
           }
-          result.textContent = `Passed: ${episodes.length} episodes and TVMaze credit.`;
+
+          const credit = [...page.querySelectorAll("a")].find(
+            (link) => {
+              const hostname = link.hostname.toLowerCase();
+              return hostname === "tvmaze.com" || hostname.endsWith(".tvmaze.com");
+            },
+          );
+          requireCheck(credit && credit.textContent.includes("TVMaze"), "TVMaze attribution link is missing.");
+          result.textContent = `Passed: ${episodes.length} episodes, missing-data fallbacks, and TVMaze credit.`;
         } catch (error) {
           result.textContent = `Failed: ${error.message}`;
           console.error(error);
+        } finally {
+          if (frame) {
+            frame.remove();
+          }
         }
-      });
+      }
+
+      runChecks();
     </script>
   </body>
 </html>

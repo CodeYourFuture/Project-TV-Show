@@ -22,10 +22,14 @@ h1 {
   margin-bottom: 0;
 }
 
-.show-list {
+.show-list,
+.episode-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
+}
+
+.show-list {
   margin-top: 1rem;
 }
 
@@ -46,7 +50,21 @@ h1 {
   cursor: pointer;
 }
 
-.show-link:focus-visible {
+#back-to-shows {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #004b91;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.show-link:focus-visible,
+#back-to-shows:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 0.2rem solid #004b91;
   outline-offset: 0.2rem;
 }
@@ -76,12 +94,6 @@ h1 {
   max-width: 100%;
 }
 
-.episode-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
-  gap: 1rem;
-}
-
 article {
   padding: 1rem;
   background: white;
@@ -98,7 +110,7 @@ article h3 {
   font-weight: bold;
 }
 
-article img {
+.episode-list img {
   display: block;
   width: 100%;
   height: auto;
@@ -107,6 +119,12 @@ article img {
 .status-message {
   padding: 1rem;
   background: white;
+}
+
+.status-message:empty {
+  margin: 0;
+  padding: 0;
+  background: transparent;
 }
 
 .status-message[role="alert"] {
