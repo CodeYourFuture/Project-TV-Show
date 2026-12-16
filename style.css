@@ -15,3 +15,8 @@ section img {
   max-width: 100%;
   height: auto;
 }
+
+#searchbar {
+  display: flex;
+  gap: 1rem;
+}
