@@ -1,10 +1,9 @@
 // Store all episodes for the currently selected show
+let allShows = [];
 let allEpisodes = [];
 let latestRequestId = 0;
-
 // Cache every API request so the same URL is never fetched twice
 const requestCache = new Map();
-
 const showsUrl = "https://api.tvmaze.com/shows";
 
 // Fetch JSON only once per URL during this page visit
@@ -78,7 +77,7 @@ async function setup() {
   try {
     // Fetch all available shows
     const shows = await fetchJsonOnce(showsUrl);
-
+    console.log(shows);
     // Sort shows alphabetically, ignoring uppercase/lowercase
     shows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
@@ -106,6 +105,72 @@ async function setup() {
       "Sorry, we couldn't load the TV shows. Please try again later.";
     console.error(error);
   }
+}
+
+function makePageForShows(showList) {
+  const showsContainer = document.getElementById("shows-container");
+  showsContainer.innerHTML = "";
+  showList.forEach((show) => {
+    const card = document.createElement("section");
+    card.classList.add("show-card");
+
+    // Show name
+    const name = document.createElement("h2");
+    name.textContent = show.name;
+    name.addEventListener("click", () => {
+      openShow(show);
+    });
+
+    // Show image
+    const image = document.createElement("img");
+    image.src = show.image?.medium || "";
+    image.alt = show.name;
+
+    // Show summary
+    const summary = document.createElement("p");
+    summary.innerHTML = show.summary || "No summary available.";
+
+    // Genres
+    const genres = document.createElement("p");
+    genres.textContent = `Genres: ${show.genres.join(", ")}`;
+
+    // Status
+    const status = document.createElement("p");
+    status.textContent = `Status: ${show.status}`;
+
+    // Rating
+    const rating = document.createElement("p");
+    rating.textContent = `Rating: ${show.rating.average ?? "Not available"}`;
+
+    // Runtime
+    const runtime = document.createElement("p");
+    runtime.textContent = `Runtime: ${show.runtime ?? "Not available"} minutes`;
+
+    card.appendChild(name);
+    if (show.image?.medium) {
+      card.appendChild(image);
+    }
+    card.appendChild(summary);
+    card.appendChild(genres);
+    card.appendChild(status);
+    card.appendChild(rating);
+    card.appendChild(runtime);
+
+    showsContainer.appendChild(card);
+  });
+}
+
+async function openShow(show) {
+  const showsView = document.getElementById("shows-view");
+  const episodesView = document.getElementById("episodes-view");
+  const selectedShowTitle = document.getElementById("selected-show-title");
+
+  showsView.hidden = true;
+  episodesView.hidden = false;
+
+  selectedShowTitle.textContent = show.name;
+
+  await loadEpisodesForShow(show.id);
 }
 
 // Load episodes for the selected show
