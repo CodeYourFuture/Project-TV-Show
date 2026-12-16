@@ -6,21 +6,25 @@
     <title>TV Show Project | Shirin Panahian (shirinpanahian)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://api.tvmaze.com" crossorigin />
   </head>
 
   <body>
     <header>
       <div class="show-navigation">
-        <label for="select-show">
-          <select id="select-show" name="select-show"></select>
-        </label>
-
+        <select
+          id="select-show"
+          name="select-show"
+          aria-label="Select a show"
+        ></select>
         <a href="#" id="back-to-shows">Back to Shows</a>
       </div>
 
-      <label for="select-item">
-        <select id="select-item" name="select-item"></select>
-      </label>
+      <select
+        id="select-item"
+        name="select-item"
+        aria-label="Select an episode"
+      ></select>
 
       <div id="episode-search-container">
         <label>

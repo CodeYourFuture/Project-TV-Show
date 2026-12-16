@@ -262,7 +262,7 @@ footer {
 
 footer a {
   color: #a5b4fc;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 footer a:hover {
