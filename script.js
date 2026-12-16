@@ -15,6 +15,7 @@ const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
 const showSelect = document.getElementById("select-show");
 const statusEl = document.getElementById("status");
+const backToShows = document.getElementById("back-to-shows");
 
 // Fetch data and save it in cache
 function fetchWithCache(url) {
