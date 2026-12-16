@@ -49,7 +49,6 @@ export function makePageForEpisodes(episodeList) {
     const episodeCode = `S${season.padStart(2, "0")}E${number.padStart(2, "0")}`;
 
     const filmCard = document.createElement("div");
-    //class added for easier styling in the future
     filmCard.classList.add("film-card");
     rootElem.appendChild(filmCard);
     const filmTitle = document.createElement("h3");
@@ -67,7 +66,6 @@ export function makePageForEpisodes(episodeList) {
       filmImage.alt = episode.name;
       filmCard.appendChild(filmImage);
     }
-    // Added belows (You forgot about summary Hugh)
     const filmSummary = document.createElement("p");
     filmSummary.innerHTML = episode.summary;
     filmCard.appendChild(filmSummary);
@@ -75,9 +73,3 @@ export function makePageForEpisodes(episodeList) {
 }
 
 window.onload = setup;
-
-// const filmTitle = document.createElement("h3");
-// filmTitle.textContent = episode.name;
-// console.log(filmTitle);
-
-// document.body.appendChild(filmCard);
