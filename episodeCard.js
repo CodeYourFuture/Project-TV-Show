@@ -17,6 +17,7 @@ export function createEpisodeCard(episode) {
 
   const episodeImage = episodeCard.querySelector(".image");
   episodeImage.src = episode.image.medium;
+  episodeImage.alt = episode.name;
 
   const summaryElement = episodeCard.querySelector(".summary");
   summaryElement.innerHTML = episode.summary;
