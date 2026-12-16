@@ -1,5 +1,6 @@
-import { createEpisodeCard, formatEpisodeCode } from "./createEpisodeCard.js";
+import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
+import { populateSelect } from "./select.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
@@ -7,15 +8,15 @@ let allEpisodes = [];
 
 function setup() {
   allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
-  populateSelect(allEpisodes);
+  renderEpisodes(allEpisodes);
+  populateSelect(allEpisodes, jumpSelect);
   searchInput.addEventListener("input", handleSearch);
   jumpSelect.addEventListener("change", handleJump);
 }
 
 function handleSearch() {
   const matches = filterEpisodes(allEpisodes, searchInput.value);
-  makePageForEpisodes(matches);
+  renderEpisodes(matches);
   jumpSelect.value = "";
 }
 
@@ -24,7 +25,7 @@ function handleJump() {
 
   const chosenId = jumpSelect.value; // save it first
   searchInput.value = "";
-  makePageForEpisodes(allEpisodes);
+  renderEpisodes(allEpisodes);
   jumpSelect.value = chosenId; // keep the selection visible
 
   const target = document.getElementById(`episode-${chosenId}`);
@@ -33,29 +34,12 @@ function handleJump() {
   }
 }
 
-function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
+function renderEpisodes(episodeList) {
+  const numOfEpisodesElem = document.getElementById("episode-count");
   const cardElem = document.getElementById("cards");
-  cardElem.innerHTML = "";
   const episodeCards = episodeList.map(createEpisodeCard);
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
-  cardElem.append(...episodeCards);
-}
-
-function populateSelect(episodeList) {
-  jumpSelect.innerHTML = "";
-
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Jump to...";
-  jumpSelect.appendChild(placeholder);
-
-  for (const episode of episodeList) {
-    const option = document.createElement("option");
-    option.value = episode.id;
-    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-    jumpSelect.appendChild(option);
-  }
+  cardElem.replaceChildren(...episodeCards);
+  numOfEpisodesElem.textContent = `Got ${episodeList.length} episode(s)`;
 }
 
 window.onload = setup;
