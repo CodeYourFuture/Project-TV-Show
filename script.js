@@ -48,7 +48,6 @@ const showSelector = document.getElementById("show-selector");
 
 function makePageForEpisodes(episodeList) {
   const filmCard = episodeCard.content.cloneNode(true);
-
   filmCard.querySelector(".episode-title").textContent =
     `${episodeList.name} - ${formatEpisodeCode(episodeList)}`;
 
@@ -65,7 +64,6 @@ function makePageForEpisodes(episodeList) {
 
 function render() {
   if (homePage.style.display !== "none") {
-    console.log(state.allShows.map((show) => show.name));
     const filterShows = state.allShows.filter(function (show) {
       return (
         String(show.name).toLowerCase().includes(state.searchTerm) ||
@@ -138,8 +136,6 @@ showSearch.addEventListener("input", function () {
 });
 
 async function loadEpisode(showId) {
-  console.log("idd of", showId);
-  console.log("statelength", state.allEpisodes.length);
   try {
     if (!state.episodeCache[showId]) {
       const response = await fetch(
@@ -151,8 +147,6 @@ async function loadEpisode(showId) {
       }
 
       const episodes = await response.json();
-      console.log(episodes);
-
       state.episodeCache[showId] = episodes;
     }
     state.allEpisodes = state.episodeCache[showId];
@@ -172,7 +166,6 @@ function populateShowSelector() {
   });
   const options = sortedShows.map(function (show) {
     const option = document.createElement("option");
-    console.log(option.value);
     option.value = show.id;
     option.textContent = `${show.name}`;
     return option;
@@ -185,7 +178,6 @@ function populateEpisodeSelector() {
   episodeSelector.replaceChildren(); //Clear old episode options
   const options = state.allEpisodes.map(function (episode) {
     const option = document.createElement("option");
-    console.log(option.value, "option value in populate eisode");
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
 
@@ -220,12 +212,9 @@ function showMessage(message, type) {
 }
 
 const showsContainer = document.getElementById("shows-container");
-console.log(showsContainer);
 const showsTemplate = document.getElementById("shows-template");
-console.log(showsTemplate);
 
 function makePageForShows(movieList) {
-  console.log(showsTemplate);
   const showCard = showsTemplate.content.cloneNode(true);
   const imgMedium = showCard.querySelector(".show-image");
   imgMedium.src = movieList.image.medium;
