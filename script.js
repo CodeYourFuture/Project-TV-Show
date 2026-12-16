@@ -32,11 +32,9 @@ function fetchWithCache(url) {
             `Request to ${url} failed with status ${response.status}`,
           );
         }
-
         return response.json();
       })
       .catch((error) => {
-        delete cache[url];
         throw error;
       });
   }
@@ -93,31 +91,13 @@ showSelect.addEventListener("change", fetchEpisodes);
 // Fetch episodes
 async function fetchEpisodes() {
   emptySearch();
-
   const showId = showSelect.value;
-
   if (!showId) return;
-
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
-
   try {
     statusEl.style.display = "block";
     statusEl.textContent = "Loading episodes...";
-
-    if (episodeCache[url]) {
-      state.allEpisodes = episodeCache[url];
-    } else {
-      const response = await fetch(url);
-
-      if (!response.ok) {
-        throw new Error("Error fetching episodes");
-      }
-
-      const episodes = await response.json();
-
-      episodeCache[url] = episodes;
-      state.allEpisodes = episodes;
-    }
+    state.allEpisodes = await fetchWithCache(url);
     populateEpisodeSelect();
     render();
     backToShows.style.display = "block";
@@ -128,7 +108,7 @@ async function fetchEpisodes() {
   }
 }
 
-// Populate episode dropdown
+// Add episodes to the dropdown menu
 function populateEpisodeSelect() {
   episodeSelect.replaceChildren();
 
@@ -211,7 +191,6 @@ function render() {
 }
 
 //render show
-
 function renderShow() {
   rootElem.replaceChildren();
 
@@ -233,7 +212,6 @@ function renderShow() {
     const title = (show.name || "").toLowerCase();
     const genres = (show.genres || []).join(" ").toLowerCase();
     const summary = (show.summary || "").toLowerCase();
-
     return (
       title.includes(state.showSearchTerm) ||
       genres.includes(state.showSearchTerm) ||
@@ -251,7 +229,7 @@ function emptySearch() {
   searchInput.value = "";
   state.searchTerm = "";
 }
-
+// Create a card for each show
 function createShowCard(show) {
   const card = document.createElement("article");
   card.className = "show-card";
@@ -292,6 +270,7 @@ searchInput.addEventListener("input", function () {
   render();
 });
 
+// Search shows
 searchShowInput.addEventListener("input", function () {
   state.showSearchTerm = searchShowInput.value.toLowerCase().trim();
 
