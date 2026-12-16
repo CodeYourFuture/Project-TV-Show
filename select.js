@@ -17,8 +17,8 @@ export function populateEpisodeSelector(episodes) {
   const defaultOption = document.createElement("option");
   defaultOption.setAttribute("value", "");
   defaultOption.selected = true;
-  defaultOption.disabled = true;
-  defaultOption.textContent = "Please select an episode";
+
+  defaultOption.textContent = "All episodes";
   episodeSelector.appendChild(defaultOption);
 
   for (const episode of episodes) {

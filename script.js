@@ -29,17 +29,17 @@ function setup() {
   });
 
   episodeSelector.addEventListener("change", () => {
-    const selectedEpisodes = episodes.filter((episode) => {
+    const matches = filterEpisodes(episodes, searchInput.value);
+
+    if (episodeSelector.value === "") {
+      renderEpisodes(matches);
+      return;
+    }
+
+    const selectedEpisodes = matches.filter((episode) => {
       return episode.id === Number(episodeSelector.value);
     });
     renderEpisodes(selectedEpisodes);
-  });
-
-  const resetSelectionButton = document.querySelector("#reset-button");
-  resetSelectionButton.addEventListener("click", () => {
-    searchInput.value = "";
-    renderEpisodes(episodes);
-    populateEpisodeSelector(episodes);
   });
 }
 
