@@ -19,18 +19,23 @@
       <div id="shows-container"></div>
     </div>
 
-    <label for="show-select">Choose a TV show:</label>
-    <select id="show-select">
-      <option value="">Loading shows...</option>
-    </select>
     <div id="episodes-view" hidden>
-      <a href="#" id="back-to-shows">← Back to shows</a>
+      <div class="show-navigation">
+        <a href="#" id="back-to-shows">← Back to shows</a>
+        <div class="show-picker">
+          <label for="show-select">Choose another TV show:</label>
+          <select id="show-select"></select>
+        </div>
+      </div>
+
       <h2 id="selected-show-title"></h2>
-      <input type="text" id="search-input" placeholder="Search episodes..." />
 
-      <p id="search-count"></p>
+      <div class="episode-controls">
+        <input type="text" id="search-input" placeholder="Search episodes..." />
 
-      <select id="episode-select"></select>
+        <select id="episode-select"></select>
+        <p id="search-count"></p>
+      </div>
 
       <div id="root"></div>
     </div>
