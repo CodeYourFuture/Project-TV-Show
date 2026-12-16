@@ -96,6 +96,23 @@ img {
   background-color: rgb(83, 82, 82);
   color: white;
 }
+#home-page h2 {
+  color: rgb(255, 255, 255);
+  font-size: 40px;
+  font-weight: 900;
+}
+#home-page span {
+  font-size: 20px;
+}
+label {
+  font-size: 20px;
+}
+#top-section {
+  position: sticky;
+  top: 0;
+  padding-bottom: 15px;
+  background: rgb(38, 52, 69);
+}
 #show-card {
   border: 1px solid #ccc;
   border-radius: 10px;
@@ -104,16 +121,15 @@ img {
   background-color: rgb(54, 53, 53);
   color: white;
 }
-#home-page h2 {
-  color: white;
-  font-size: 40px;
-  font-weight: 900;
-}
+
 .show-info {
   display: grid;
   grid-template-columns: 300px 1fr 300px;
   gap: 30px;
   align-items: start;
+}
+.show-name {
+  cursor: pointer;
 }
 .show-image {
   width: 100%;
@@ -138,20 +154,21 @@ img {
   display: inline-block;
   width: 100%;
   max-width: 300px;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   height: 40px;
+  font-size: 20px;
   color: white;
-  border-radius: 8px;
   background-color: rgb(83, 82, 82);
+  border-radius: 8px;
 }
 #home-show-selector {
   width: 250px;
   height: 50px;
-  font-size: 15px;
+  font-size: 20px;
   margin-left: 40px;
   border-radius: 8px;
   background-color: rgb(83, 82, 82);
-  color: show;
+  color: white;
 }
 #home-page {
   margin-top: 20px;
@@ -164,10 +181,6 @@ img {
 }
 #search-item::placeholder {
   color: #c1c6cf;
-  font-style: italic;
-}
-#search-item::placeholder {
-  color: white;
   font-style: italic;
 }
 #search-show::placeholder {
