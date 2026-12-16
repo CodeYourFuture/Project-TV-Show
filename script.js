@@ -74,7 +74,7 @@ function render() {
       );
     });
 
-    showsCount.textContent = `Found ${filterShows.length} shows`;
+    showsCount.textContent = `Found ${state.searchTerm ? filterShows.length : 0} shows`;
     populateHomeShowSelector(filterShows);
     const showCards = filterShows.map(makePageForShows);
     showsContainer.replaceChildren(...showCards);
@@ -243,7 +243,6 @@ showsContainer.addEventListener("click", async function (event) {
   header.style.display = "block";
   showSelector.value = showId;
   await loadEpisode(showId);
-  console.log("option in dropdown", episodeSelector.options.length);
   render();
 });
 
@@ -257,6 +256,19 @@ function populateHomeShowSelector(filterShows) {
     homeShowSelector.appendChild(option);
   });
 }
+homeShowSelector.addEventListener("change", async function () {
+  const showId = homeShowSelector.value;
+  const selecteHomeShow = document.querySelector(
+    `.show-name[data-show-id="${showId}"]`,
+  );
+
+  if (selecteHomeShow) {
+    selecteHomeShow.scrollIntoView({
+      behavior: "smooth",
+      block: "center",
+    });
+  }
+});
 
 const backToShows = document.getElementById("back-to-shows");
 const homePage = document.getElementById("home-page");
