@@ -22,18 +22,31 @@
         <select id="select-item" name="select-item"></select>
       </label>
 
+      <div id="episode-search-container">
+        <label>
+          <input
+            type="search"
+            id="search-item"
+            name="search-item"
+            placeholder="search term"
+          />
+          🔍<span id="filtered-output"></span>
+        </label>
+      </div>
+
       <label>
         <input
           type="search"
-          id="search-item"
-          name="search-item"
-          placeholder="search term"
+          id="search-show"
+          name="search-show"
+          placeholder="search show"
         />
-        🔍<span id="filtered-output"></span>
       </label>
     </header>
+
     <main>
       <p id="status">Loading episodes, please wait...</p>
+
       <section class="shows-page">
         <div id="root">
           <template id="episode-template">
@@ -47,13 +60,13 @@
       </section>
     </main>
 
-    <!-- Loads YOUR javascript code -->
+    <footer>
+      <p>
+        Episode data provided by
+        <a href="https://www.tvmaze.com/" target="_blank">TVMaze</a>
+      </p>
+    </footer>
+
     <script src="script.js" type="module"></script>
   </body>
-  <footer>
-    <p>
-      Episode data provided by
-      <a href="https://www.tvmaze.com/" target="_blank"> TVMaze </a>
-    </p>
-  </footer>
 </html>

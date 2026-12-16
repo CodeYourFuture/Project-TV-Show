@@ -181,7 +181,8 @@ main {
 
 #search-item,
 #select-item,
-#select-show {
+#select-show,
+#search-show {
   max-width: 100%;
   height: 48px;
   margin: 10px;

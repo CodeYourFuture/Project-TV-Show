@@ -2,6 +2,7 @@ const state = {
   allShows: [],
   allEpisodes: [],
   searchTerm: "",
+  showSearchTerm: "",
 };
 
 const cache = {};
@@ -16,6 +17,10 @@ const filteredOutput = document.getElementById("filtered-output");
 const showSelect = document.getElementById("select-show");
 const statusEl = document.getElementById("status");
 const backToShows = document.getElementById("back-to-shows");
+const searchShowInput = document.getElementById("search-show");
+const episodeSearchContainer = document.getElementById(
+  "episode-search-container",
+);
 
 // Fetch data and save it in cache
 function fetchWithCache(url) {
@@ -51,8 +56,7 @@ async function setup() {
     statusEl.textContent = "Loading movies...";
 
     state.allShows = await getAllShows();
-    const showCards = state.allShows.map(createShowCard);
-    rootElem.append(...showCards);
+    renderShow();
 
     // Populate movie dropdown
     populateShowSelect();
@@ -187,6 +191,9 @@ function selectedFilm() {
 function render() {
   rootElem.replaceChildren();
 
+  episodeSearchContainer.style.display = "block";
+  searchShowInput.style.display = "none";
+
   const filteredFilms = state.allEpisodes.filter((episode) => {
     const name = (episode.name || "").toLowerCase();
     const summary = (episode.summary || "").toLowerCase();
@@ -201,6 +208,28 @@ function render() {
   const filmCards = filteredFilms.map(makePageForEpisodes);
 
   rootElem.append(...filmCards);
+}
+
+//render show
+function renderShow() {
+  rootElem.replaceChildren();
+
+  episodeSearchContainer.style.display = "none";
+
+  const filteredShow = state.allShows.filter((show) => {
+    const title = (show.name || "").toLowerCase();
+    const genres = (show.genres || []).join(" ").toLowerCase();
+    const summary = (show.summary || "").toLowerCase();
+
+    return (
+      title.includes(state.showSearchTerm) ||
+      genres.includes(state.showSearchTerm) ||
+      summary.includes(state.showSearchTerm)
+    );
+  });
+
+  const showCards = filteredShow.map(createShowCard);
+  rootElem.append(...showCards);
 }
 
 // Empty search
@@ -247,6 +276,12 @@ searchInput.addEventListener("input", function () {
   state.searchTerm = searchInput.value.toLowerCase().trim();
 
   render();
+});
+
+searchShowInput.addEventListener("input", function () {
+  state.showSearchTerm = searchShowInput.value.toLowerCase().trim();
+
+  renderShow();
 });
 
 backToShows.addEventListener("click", function (event) {
