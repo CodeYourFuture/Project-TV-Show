@@ -1,4 +1,4 @@
-import { createEpisodeCard } from "./createEpisodeCard.js";
+import { createEpisodeCard, formatEpisodeCode } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
 
 const searchInput = document.getElementById("search-input");
@@ -53,7 +53,7 @@ function populateSelect(episodeList) {
   for (const episode of episodeList) {
     const option = document.createElement("option");
     option.value = episode.id;
-    option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
+    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
     jumpSelect.appendChild(option);
   }
 }
