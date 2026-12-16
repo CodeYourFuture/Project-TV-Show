@@ -1,3 +1,33 @@
-#root {
-  color: red;
+#episodes-container {
+  display: flex;
+  flex-direction: row;
+  justify-content: start;
+  align-items: stretch;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+#episodes-container section {
+  border: 1px solid black;
+  background: #f7efe6;
+  flex-grow: 1;
+  flex-basis: 250px;
+  padding: 1rem;
+}
+
+#episodes-container .summary {
+  text-align: center;
+}
+
+#episodes-container .name,
+#episodes-container .episode-code {
+  text-align: center;
+}
+
+#episodes-container .image {
+  width: 100%;
+  height: auto;
+}
+
+#search {
 }
