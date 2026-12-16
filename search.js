@@ -1,17 +1,11 @@
 function matchesSearchTerm(episode, searchTerm) {
-  const episodeName = episode.name.toLowerCase();
+  const query = searchTerm.trim().toLowerCase();
+  const episodeName = (episode.name || "").toLowerCase();
   const episodeSummary = episode.summary.toLowerCase();
 
-  return (
-    episodeName.includes(searchTerm) || episodeSummary.includes(searchTerm)
-  );
+  return episodeName.includes(query) || episodeSummary.includes(query);
 }
 
 export function filterEpisodes(episodes, searchTerm) {
-  const lowerCaseSearchTerm = searchTerm.toLowerCase();
-  const filteredEpisodes = episodes.filter((episode) => {
-    return matchesSearchTerm(episode, lowerCaseSearchTerm);
-  });
-
-  return filteredEpisodes;
+  return episodes.filter((episode) => matchesSearchTerm(episode, searchTerm));
 }
