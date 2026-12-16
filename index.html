@@ -9,22 +9,45 @@
   </head>
 
   <body>
-    <h1>TV Show Episodes</h1>
-    <label for="show-select">Choose a TV show:</label>
-    <select id="show-select">
-      <option value="">Loading shows...</option>
-    </select>
+    <main>
+      <h1>TV Show Episodes</h1>
+      <div id="shows-view">
+        <!-- Shows listing -->
+        <h2>All TV Shows</h2>
 
-    <input type="text" id="search-input" placeholder="Search episodes..." />
+        <input type="text" id="show-search" placeholder="Search shows..." />
 
-    <p id="search-count"></p>
+        <div id="shows-container"></div>
+      </div>
 
-    <select id="episode-select"></select>
+      <div id="episodes-view" hidden>
+        <div class="show-navigation">
+          <a href="#" id="back-to-shows">← Back to shows</a>
+          <div class="show-picker">
+            <label for="show-select">Choose another TV show:</label>
+            <select id="show-select"></select>
+          </div>
+        </div>
 
-    <div id="root"></div>
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
+        <h2 id="selected-show-title"></h2>
 
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+        <div class="episode-controls">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search episodes..."
+          />
+
+          <select id="episode-select"></select>
+          <p id="search-count"></p>
+        </div>
+
+        <div id="root"></div>
+      </div>
+      <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
+
+      <!-- Loads YOUR javascript code -->
+      <script src="script.js"></script>
+    </main>
   </body>
 </html>

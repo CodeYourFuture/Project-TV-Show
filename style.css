@@ -1,31 +1,172 @@
-#root {
-  background-color: #cecdcd;
+body {
+  background-color: #263a29;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+  color: #f2f0df;
+}
+
+/* Main page heading */
+h1 {
+  color: #d8d2b5;
+  text-align: center;
+  font-size: 32px;
+  letter-spacing: 1px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #66734b;
+  padding-bottom: 15px;
+}
+
+/* General section headings */
+h2 {
+  color: #d8d2b5;
+  letter-spacing: 0.5px;
+}
+
+/* Shows grid */
+#shows-container {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
 }
 
-.episode-card {
-  background-color: white;
-  border: 0.5px solid green;
-  padding: 10px;
-  border-radius: 8px;
+/* Individual show cards */
+.show-card {
+  background-color: #3f5135;
+  border: 1px solid #66734b;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
 
   display: flex;
   flex-direction: column;
 }
 
-.episode-image {
-  display: block;
-  margin: 0 auto;
+/* Show titles */
+.show-card h2 {
+  text-align: center;
+  color: #e3dfc5;
+  cursor: pointer;
 }
+
+.show-card h2:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+/* Show images */
+.show-card img {
+  width: 100%;
+  height: 220px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* Show information */
+.show-card p {
+  line-height: 1.5;
+}
+
+/* Back to shows link */
+#back-to-shows {
+  display: inline-block;
+  background-color: #66734b;
+  color: #f2f0df;
+  padding: 10px 15px;
+  border-radius: 6px;
+  text-decoration: none;
+  margin-bottom: 15px;
+  font-weight: bold;
+}
+
+#back-to-shows:hover {
+  background-color: #a3a078;
+  color: #263a29;
+}
+
+/* Episode grid */
+#root {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+/* Individual episode cards */
+.episode-card {
+  background-color: #3f5135;
+  border: 1px solid #66734b;
+  border-radius: 10px;
+  padding: 15px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Episode titles */
 .episode-title {
   text-align: center;
+  color: #e3dfc5;
+  border-bottom: 1px solid #a3a078;
+  padding-bottom: 10px;
 }
+
+/* Episode images */
+.episode-image {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+
+/* TVMaze link */
 .episode-card a {
   margin-top: auto;
+  color: #d8d2b5;
+  text-decoration: none;
+  font-weight: bold;
 }
-.episode-title {
-  border: 1px solid black;
-  border-radius: 5px;
+
+.episode-card a:hover {
+  color: white;
+  text-decoration: underline;
+}
+
+input,
+select {
+  background-color: #3f5135;
+  color: #f2f0df;
+  border: 1px solid #a3a078;
+  border-radius: 6px;
+  padding: 10px;
+  font-size: 15px;
+  margin: 8px 5px;
+}
+
+input::placeholder {
+  color: #c4c1a8;
+}
+
+input:focus,
+select:focus {
+  outline: 2px solid #a3a078;
+  border-color: #d8d2b5;
+}
+
+option {
+  background-color: #3f5135;
+  color: white;
+}
+
+.summary {
+  margin: 15px 0;
+  border: 1px solid #66734b;
+  padding: 10px;
+}
+
+/* Paragraph spacing inside cards */
+.show-card p,
+.episode-card p {
+  line-height: 1.5;
 }
