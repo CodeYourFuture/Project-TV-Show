@@ -242,6 +242,11 @@ function createShowCard(show) {
   runTime.textContent = show?.runtime ?? "N/A";
   details.append(genres, status, rating, runTime);
   card.appendChild(details);
+  title.addEventListener("click", () => {
+    const showId = show.id;
+    showSelect.value = showId;
+    fetchEpisodes();
+  });
   return card;
 }
 
