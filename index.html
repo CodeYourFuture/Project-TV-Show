@@ -10,13 +10,16 @@
 
   <body>
     <div id="search">
-      <label for="episode-search">Search the site:</label>
+      <label for="episode-search">Search for episodes</label>
       <input type="search" id="episode-search" name="q" />
     </div>
     <div id="select">
-      <label for="episode-select">Choose an episode:</label>
+      <label for="episode-select">Pick an episode</label>
       <select id="episode-select" name="episode"></select>
     </div>
+
+    <p id="episode-count"></p>
+
     <div id="episodes-container"></div>
     <template id="episode-card">
       <section>
