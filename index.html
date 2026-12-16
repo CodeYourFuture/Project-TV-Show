@@ -10,20 +10,26 @@
 
   <body>
     <header>
-      <label for="select-show"
-        ><select id="select-show" name="select-show"></select
-      ></label>
-      <a href="#" id="back-to-shows">Back to Shows</a>
-      <label for="select-item"
-        ><select id="select-item" name="select-item"></select
-      ></label>
+      <div class="show-navigation">
+        <label for="select-show">
+          <select id="select-show" name="select-show"></select>
+        </label>
+
+        <a href="#" id="back-to-shows">Back to Shows</a>
+      </div>
+
+      <label for="select-item">
+        <select id="select-item" name="select-item"></select>
+      </label>
+
       <label>
         <input
           type="search"
           id="search-item"
           name="search-item"
           placeholder="search term"
-        />🔍<span id="filtered-output"></span>
+        />
+        🔍<span id="filtered-output"></span>
       </label>
     </header>
     <main>

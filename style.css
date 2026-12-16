@@ -208,7 +208,38 @@ main {
   outline: 2px solid #818cf8;
   border-color: #818cf8;
 }
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
 
+.show-navigation {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-left: 10px;
+  gap: 8px;
+}
+
+#back-to-shows {
+  display: none;
+  margin: 4px 10px 12px;
+  padding: 9px 16px;
+  color: #c4b5fd;
+  background: #293548;
+  border: 1px solid #818cf8;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+#back-to-shows:hover {
+  background: #818cf8;
+  color: #111827;
+}
 /* ===== Headings ===== */
 
 h1 {

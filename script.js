@@ -114,14 +114,12 @@ async function fetchEpisodes() {
       episodeCache[url] = episodes;
       state.allEpisodes = episodes;
     }
-
     populateEpisodeSelect();
     render();
-
+    backToShows.style.display = "block";
     statusEl.style.display = "none";
   } catch (error) {
     statusEl.textContent = "Unable to load episodes. Please try again.";
-
     console.error("Episode loading error:", error);
   }
 }
@@ -185,13 +183,6 @@ function selectedFilm() {
   });
 }
 
-// Search episodes
-searchInput.addEventListener("input", function () {
-  state.searchTerm = searchInput.value.toLowerCase().trim();
-
-  render();
-});
-
 // Render episodes
 function render() {
   rootElem.replaceChildren();
@@ -250,6 +241,21 @@ function createShowCard(show) {
   });
   return card;
 }
+
+// Search episodes
+searchInput.addEventListener("input", function () {
+  state.searchTerm = searchInput.value.toLowerCase().trim();
+
+  render();
+});
+
+backToShows.addEventListener("click", function (event) {
+  event.preventDefault();
+  rootElem.replaceChildren();
+  const showCards = state.allShows.map(createShowCard);
+  rootElem.append(...showCards);
+  backToShows.style.display = "none"; //hide link
+});
 
 // Format episode code
 function formatEpisodeCode(episode) {
