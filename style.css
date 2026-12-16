@@ -29,5 +29,67 @@
   height: auto;
 }
 
-#search {
+.controls input,
+.controls select {
+  box-sizing: border-box;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 2.5rem auto 1rem;
+  padding: 0 1rem;
+}
+
+.controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.controls label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.controls input,
+.controls select {
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 1.1rem;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+  transition: all 0.25s ease;
+}
+
+.controls input:focus,
+.controls select:focus {
+  outline: none;
+  border-color: #1a1a1a;
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+#episode-count {
+  max-width: 1000px;
+  margin: 0 auto 1.5rem;
+  padding: 0 1rem;
+  color: #0a0a0a;
+}
+
+#episodes-container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+@media (max-width: 600px) {
+  .controls {
+    grid-template-columns: 1fr;
+  }
 }

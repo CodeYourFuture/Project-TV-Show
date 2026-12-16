@@ -9,13 +9,20 @@
   </head>
 
   <body>
-    <div id="search">
-      <label for="episode-search">Search for episodes</label>
-      <input type="search" id="episode-search" />
-    </div>
-    <div id="select">
-      <label for="episode-select">Pick an episode</label>
-      <select id="episode-select"></select>
+    <div class="controls">
+      <div id="search">
+        <label for="episode-search">Search for episodes</label>
+        <input
+          type="search"
+          id="episode-search"
+          placeholder="Name or summary"
+        />
+      </div>
+
+      <div id="select">
+        <label for="episode-select">Pick an episode</label>
+        <select id="episode-select"></select>
+      </div>
     </div>
 
     <p id="episode-count"></p>
