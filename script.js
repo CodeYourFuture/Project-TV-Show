@@ -211,11 +211,24 @@ function render() {
 }
 
 //render show
+
 function renderShow() {
   rootElem.replaceChildren();
 
+  // Hide episode search
   episodeSearchContainer.style.display = "none";
 
+  // Clear episode dropdown and add default option
+  episodeSelect.replaceChildren();
+
+  // Reset episode search
+  emptySearch();
+  filteredOutput.textContent = "";
+
+  // Show show search
+  searchShowInput.style.display = "block";
+
+  // Filter shows
   const filteredShow = state.allShows.filter((show) => {
     const title = (show.name || "").toLowerCase();
     const genres = (show.genres || []).join(" ").toLowerCase();
@@ -228,6 +241,7 @@ function renderShow() {
     );
   });
 
+  // Display shows
   const showCards = filteredShow.map(createShowCard);
   rootElem.append(...showCards);
 }
@@ -286,10 +300,10 @@ searchShowInput.addEventListener("input", function () {
 
 backToShows.addEventListener("click", function (event) {
   event.preventDefault();
-  rootElem.replaceChildren();
-  const showCards = state.allShows.map(createShowCard);
-  rootElem.append(...showCards);
-  backToShows.style.display = "none"; //hide link
+
+  renderShow();
+
+  backToShows.style.display = "none";
 });
 
 // Format episode code
