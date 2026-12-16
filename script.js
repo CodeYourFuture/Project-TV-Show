@@ -56,14 +56,6 @@ async function setup() {
     // Populate movie dropdown
     populateShowSelect();
 
-    // Automatically select the first Show
-    if (state.allShows.length > 0) {
-      showSelect.value = state.allShows[0].id;
-
-      // Fetch episodes of the selected movie
-      await fetchEpisodes();
-    }
-
     statusEl.style.display = "none";
   } catch (error) {
     statusEl.style.display = "block";
@@ -238,7 +230,7 @@ function createShowCard(show) {
   image.alt = `${show.name} poster`;
   card.appendChild(image);
   const summary = document.createElement("p");
-  summary.textContent = show.summary || "No summary available";
+  summary.innerHTML = show.summary || "No summary available";
   card.appendChild(summary);
   const genres = document.createElement("p");
   genres.textContent = (show.genres || []).join(", ");
