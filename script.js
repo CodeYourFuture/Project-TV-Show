@@ -19,6 +19,11 @@ function setCount(text) {
   episodeCountLine.textContent = text;
 }
 
+function setControlsDisabled(disabled) {
+  searchInput.disabled = disabled;
+  episodeSelector.disabled = disabled;
+}
+
 function updatePage(matches) {
   const pickedId = episodeSelector.value; // "" means "All episodes"
 
@@ -54,14 +59,15 @@ async function setup() {
   setCount("Loading episodes...");
 
   try {
+    setControlsDisabled(true);
     allEpisodes = await getEpisodes(82);
+    populateEpisodeSelector(allEpisodes, episodeSelector);
+    updatePage(allEpisodes);
+    setControlsDisabled(false);
   } catch (error) {
     setCount("Couldn't load episodes. Please try again.");
-    return;
+    console.error(error);
   }
-
-  populateEpisodeSelector(allEpisodes, episodeSelector);
-  updatePage(allEpisodes);
 }
 
 window.onload = setup;
