@@ -57,6 +57,18 @@ episodeSelector.addEventListener("change", () => {
   updatePage(matches);
 });
 
+async function loadEpisodes(showId) {
+  setControlsDisabled(true);
+  setCount("Loading episodes...");
+  searchInput.value = "";
+
+  allEpisodes = await getEpisodes(showId);
+  populateEpisodeSelector(allEpisodes, episodeSelector);
+  updatePage(allEpisodes);
+
+  setControlsDisabled(false);
+}
+
 async function setup() {
   setCount("Loading shows and episodes...");
 
@@ -67,12 +79,7 @@ async function setup() {
     const sortedShows = sortShows(shows); //the shows sorted by ascending alphabetical order
     populateShowSelector(sortedShows, showSelector);
     showSelector.disabled = false;
-
-    allEpisodes = await getEpisodes(82);
-    populateEpisodeSelector(allEpisodes, episodeSelector);
-
-    updatePage(allEpisodes);
-    setControlsDisabled(false);
+    await loadEpisodes(82);
   } catch (error) {
     setCount("Couldn't load data. Please try again.");
     console.error(error);
