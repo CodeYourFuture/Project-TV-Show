@@ -1,5 +1,5 @@
+
 const SHOWS_URL = "https://api.tvmaze.com/shows";
-const EPISODES_URL = "https://api.tvmaze.com/shows/82/episodes";
 
 const resetButton = document.getElementById("reset-button");
 const backToShowsButton = document.getElementById("back-to-shows");
@@ -29,30 +29,10 @@ searchInput.style.display = "none";
 async function setup() {
   await loadShows();
 
-  // Select a show
-  showSelect.addEventListener("change", function () {
-    selectedShowId = showSelect.value;
+  // Register event listeners
+  showSelect.addEventListener("change", handleShowChange);
 
-    episodes = [];
-    episodeSelect.value = "";
-    searchInput.value = "";
-    cardContainer.innerHTML = "";
-
-    if (selectedShowId) {
-      showsContainer.style.display = "none";
-      episodeSelect.style.display = "block";
-      searchInput.style.display = "block";
-
-      loadEpisodes(selectedShowId);
-    } else {
-      showsContainer.style.display = "grid";
-      episodeSelect.style.display = "none";
-      searchInput.style.display = "none";
-      renderShows();
-    }
-  });
-
-// Search shows
+  // Search shows
   showSearchInput.addEventListener("input", function () {
     if (!selectedShowId) {
       renderShows();
@@ -60,15 +40,14 @@ async function setup() {
   });
 
   // Search episodes
-
   searchInput.addEventListener("input", function () {
     episodeSelect.value = "";
     renderEpisodes();
   });
 
- // Select one episode
+  // Select one episode
   episodeSelect.addEventListener("change", function () {
-    if (episodeSelect.value ==="") {
+    if (episodeSelect.value === "") {
       renderEpisodes();
       return;
     }
@@ -76,13 +55,12 @@ async function setup() {
     const episodeIndex = Number(episodeSelect.value);
     const episode = episodes[episodeIndex];
 
-    if(episode) {
+    if (episode) {
       renderEpisodes([episode]);
     }
   });
 
-  //reset button and episode selection
-// Reset search and episode selection
+  // Reset search and episode selection
   resetButton.addEventListener("click", function (event) {
     event.preventDefault();
 
@@ -96,7 +74,8 @@ async function setup() {
       renderShows();
     }
   });
-// Return to the show list
+
+  // Return to the show list
   backToShowsButton.addEventListener("click", function () {
     selectedShowId = null;
     episodes = [];
@@ -119,6 +98,38 @@ async function setup() {
   });
 }
 
+// Create S01E01 episode codes
+function makeEpisodeCode(season, episodeNumber) {
+  const seasonCode = String(season ?? 0).padStart(2, "0");
+  const episodeCode = String(episodeNumber ?? 0).padStart(2, "0");
+
+  return `S${seasonCode}E${episodeCode}`;
+}
+
+// Handle show selection
+function handleShowChange() {
+  selectedShowId = showSelect.value;
+
+  episodes = [];
+  episodeSelect.value = "";
+  searchInput.value = "";
+  cardContainer.innerHTML = "";
+
+  if (selectedShowId) {
+    showsContainer.style.display = "none";
+    episodeSelect.style.display = "block";
+    searchInput.style.display = "block";
+
+    loadEpisodes(selectedShowId);
+  } else {
+    showsContainer.style.display = "grid";
+    episodeSelect.style.display = "none";
+    searchInput.style.display = "none";
+
+    renderShows();
+  }
+}
+
 // Fetch all shows
 async function loadShows() {
   showSelect.innerHTML = "<option>Loading shows...</option>";
@@ -131,7 +142,6 @@ async function loadShows() {
     }
 
     shows = await response.json();
-
 
     shows.sort(function (a, b) {
       return a.name.localeCompare(
@@ -146,11 +156,12 @@ async function loadShows() {
   } catch (error) {
     console.error(error);
     showSelect.innerHTML = "<option>Could not load shows</option>";
-    countContainer.textContent = "Sorry, there was an error loading the shows.";
+    countContainer.textContent =
+      "Sorry, there was an error loading the shows.";
   }
 }
 
-// Populate  shows into the dropdown
+// Populate shows into the dropdown
 function populateShowSelect() {
   showSelect.innerHTML = "";
 
@@ -168,12 +179,8 @@ function populateShowSelect() {
     showSelect.append(option);
   }
 }
-// use the list of shows to display the shows
-// create show cards
-// put show cards in shows container
-// call this on page load or when reset shows is pressed
 
-//Display show cards using the HTML template/ Display show cards using the HTML template
+// Display show cards using the HTML template
 function renderShows() {
   const searchTerm = showSearchInput.value.trim().toLowerCase();
 
@@ -355,12 +362,5 @@ function makeEpisodeCard(episode) {
   cardContainer.append(card);
 }
 
-// Create S01E01 episode codes
-function makeEpisodeCode(season, episodeNumber) {
-  const seasonCode = String(season ?? 0).padStart(2, "0");
-  const episodeCode = String(episodeNumber ?? 0).padStart(2, "0");
-
-  return `S${seasonCode}E${episodeCode}`;
-}
-
+// Start the application when the page loads
 window.addEventListener("DOMContentLoaded", setup);
