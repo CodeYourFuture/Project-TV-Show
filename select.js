@@ -14,10 +14,11 @@ function formatEpisodeOptionText(episode) {
   return `${episodeCode} - ${episode.name}`;
 }
 
-function populateSelector(items, selector, defaultText, formatOptionText) {
+function populateSelector(items, selector, defaultText, formatOptionText, disableDefault = false) {
   selector.replaceChildren();
   const defaultOption = createOption("", defaultText);
   defaultOption.selected = true;
+  defaultOption.disabled = disableDefault;
   selector.appendChild(defaultOption);
 
   for (const item of items) {
@@ -36,5 +37,5 @@ export function populateEpisodeSelector(episodes, episodeSelector) {
 }
 
 export function populateShowSelector(shows, showSelector) {
-  populateSelector(shows, showSelector, "Please Select a show", (show) => show.name);
+  populateSelector(shows, showSelector, "Please select a show", (show) => show.name, true);
 }
