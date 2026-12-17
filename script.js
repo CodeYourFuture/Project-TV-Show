@@ -1,21 +1,41 @@
 import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
+import { populateSelect } from "./select.js";
+import { getAllEpisodes } from "./episodes.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
 let allEpisodes = [];
 
-function setup() {
-  allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
-  populateSelect(allEpisodes);
-  searchInput.addEventListener("input", handleSearch);
-  jumpSelect.addEventListener("change", handleJump);
+async function setup() {
+  const episodeCountElement = document.getElementById("episode-count");
+
+  episodeCountElement.textContent = "Loading episodes...";
+  searchInput.disabled = true;
+  jumpSelect.disabled = true;
+
+  try {
+    allEpisodes = await getAllEpisodes();
+
+    renderEpisodes(allEpisodes);
+    populateSelect(allEpisodes, jumpSelect);
+
+    searchInput.addEventListener("input", handleSearch);
+    jumpSelect.addEventListener("change", handleJump);
+
+    searchInput.disabled = false;
+    jumpSelect.disabled = false;
+  } catch (error) {
+    episodeCountElement.textContent =
+      "Unable to load episodes. Please refresh the page to try again.";
+
+    console.error(error);
+  }
 }
 
 function handleSearch() {
   const matches = filterEpisodes(allEpisodes, searchInput.value);
-  makePageForEpisodes(matches);
+  renderEpisodes(matches);
   jumpSelect.value = "";
 }
 
@@ -24,7 +44,7 @@ function handleJump() {
 
   const chosenId = jumpSelect.value; // save it first
   searchInput.value = "";
-  makePageForEpisodes(allEpisodes);
+  renderEpisodes(allEpisodes);
   jumpSelect.value = chosenId; // keep the selection visible
 
   const target = document.getElementById(`episode-${chosenId}`);
@@ -33,29 +53,12 @@ function handleJump() {
   }
 }
 
-function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
+function renderEpisodes(episodeList) {
+  const numOfEpisodesElem = document.getElementById("episode-count");
   const cardElem = document.getElementById("cards");
-  cardElem.innerHTML = "";
   const episodeCards = episodeList.map(createEpisodeCard);
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
-  cardElem.append(...episodeCards);
-}
-
-function populateSelect(episodeList) {
-  jumpSelect.innerHTML = "";
-
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Jump to...";
-  jumpSelect.appendChild(placeholder);
-
-  for (const episode of episodeList) {
-    const option = document.createElement("option");
-    option.value = episode.id;
-    option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
-    jumpSelect.appendChild(option);
-  }
+  cardElem.replaceChildren(...episodeCards);
+  numOfEpisodesElem.textContent = `Got ${episodeList.length} episode(s)`;
 }
 
 window.onload = setup;
