@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TV Show Project | Shirin Panahian (shirinpanahian)</title>
+
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="preconnect" href="https://api.tvmaze.com" crossorigin />
@@ -17,6 +18,7 @@
           name="select-show"
           aria-label="Select a show"
         ></select>
+
         <a href="#" id="back-to-shows">Back to Shows</a>
       </div>
 
@@ -27,18 +29,20 @@
       ></select>
 
       <div id="episode-search-container">
-        <label>
+        <label class="search-label">
           <input
             type="search"
             id="search-item"
             name="search-item"
             placeholder="search term"
           />
-          🔍<span id="filtered-output"></span>
+
+          🔍
+          <span id="filtered-output"></span>
         </label>
       </div>
 
-      <label>
+      <label class="search-label">
         <input
           type="search"
           id="search-show"

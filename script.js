@@ -43,6 +43,12 @@ async function getAllShows() {
   return await fetchWithCache(url);
 }
 
+// Get episodes for a selected Show
+async function getEpisodes(showId) {
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  return await fetchWithCache(url);
+}
+
 // Setup the application
 async function setup() {
   try {
@@ -89,23 +95,27 @@ async function fetchEpisodes() {
   const showId = showSelect.value;
   if (!showId) return;
 
-  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
-
   try {
     statusEl.style.display = "block";
     statusEl.textContent = "Loading episodes...";
 
-    state.allEpisodes = await fetchWithCache(url);
+    state.allEpisodes = await getEpisodes(showId);
 
-    populateEpisodeSelect();
-    render();
+    displayEpisodes();
 
-    backToShows.style.display = "block";
     statusEl.style.display = "none";
   } catch (error) {
+    statusEl.style.display = "block";
     statusEl.textContent = "Unable to load episodes. Please try again.";
     console.error("Episode loading error:", error);
   }
+}
+
+// Display episodes
+function displayEpisodes() {
+  populateEpisodeSelect();
+  render();
+  backToShows.style.display = "block";
 }
 
 // Add episodes to the dropdown menu
@@ -166,6 +176,11 @@ function selectedFilm() {
   });
 }
 
+// Display cards
+function displayCards(cards) {
+  rootElem.append(...cards);
+}
+
 // Render episodes
 function render() {
   rootElem.replaceChildren();
@@ -174,7 +189,6 @@ function render() {
   episodeSelect.style.display = "block";
   searchShowInput.style.display = "none";
 
-  // Show episode count and hide show count
   filteredOutput.style.display = "inline";
   showFilteredOutput.style.display = "none";
 
@@ -191,28 +205,23 @@ function render() {
 
   const filmCards = filteredFilms.map(makePageForEpisodes);
 
-  rootElem.append(...filmCards);
+  displayCards(filmCards);
 }
 
 // Render shows
 function renderShow() {
   rootElem.replaceChildren();
 
-  // Hide episode controls
   episodeSearchContainer.style.display = "none";
   episodeSelect.style.display = "none";
 
-  // Show show search
   searchShowInput.style.display = "block";
 
-  // Show show count and hide episode count
   showFilteredOutput.style.display = "inline";
   filteredOutput.style.display = "none";
 
-  // Clear episode dropdown
   episodeSelect.replaceChildren();
 
-  // Reset episode search
   emptySearch();
 
   const filteredShow = state.allShows.filter((show) => {
@@ -230,7 +239,8 @@ function renderShow() {
   showFilteredOutput.textContent = `Displaying ${filteredShow.length} of ${state.allShows.length}`;
 
   const showCards = filteredShow.map(createShowCard);
-  rootElem.append(...showCards);
+
+  displayCards(showCards);
 }
 
 // Empty search

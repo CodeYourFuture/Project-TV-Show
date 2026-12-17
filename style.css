@@ -303,6 +303,12 @@ footer a:hover {
   /* Episodes stay three columns */
 }
 
+.search-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 @media (max-width: 500px) {
   main {
     margin: 15px auto;
