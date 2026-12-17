@@ -1,12 +1,14 @@
 import { createEpisodeCard } from "./episodeCard.js";
-import { populateEpisodeSelector } from "./select.js";
+import { populateEpisodeSelector, populateShowSelector } from "./select.js";
 import { filterEpisodes } from "./search.js";
 import { getCountText } from "./count.js";
-import { getEpisodes } from "./api.js";
+import { getEpisodes, getShows } from "./api.js";
+import { sortShows } from "./sortShows.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
 const episodeSelector = document.querySelector("#episode-select");
+const showSelector = document.querySelector("#show-select");
 const searchInput = document.querySelector("#episode-search");
 
 let allEpisodes = []; //the episodes of the show that's open
@@ -56,16 +58,23 @@ episodeSelector.addEventListener("change", () => {
 });
 
 async function setup() {
-  setCount("Loading episodes...");
+  setCount("Loading shows and episodes...");
 
   try {
     setControlsDisabled(true);
+
+    const shows = await getShows();
+    const sortedShows = sortShows(shows); //the shows sorted by ascending alphabetical order
+    populateShowSelector(sortedShows, showSelector);
+    showSelector.disabled = false;
+
     allEpisodes = await getEpisodes(82);
     populateEpisodeSelector(allEpisodes, episodeSelector);
+
     updatePage(allEpisodes);
     setControlsDisabled(false);
   } catch (error) {
-    setCount("Couldn't load episodes. Please try again.");
+    setCount("Couldn't load data. Please try again.");
     console.error(error);
   }
 }
