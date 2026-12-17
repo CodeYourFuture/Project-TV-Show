@@ -11,7 +11,7 @@ const episodeSelector = document.querySelector("#episode-select");
 const showSelector = document.querySelector("#show-select");
 const searchInput = document.querySelector("#episode-search");
 
-let allEpisodes = []; //the episodes of the show that's open
+let allEpisodes = []; //All episodes of the currently selected show
 
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
@@ -45,19 +45,32 @@ function updatePage(matches) {
   );
 }
 
-searchInput.addEventListener("input", () => {
+async function loadEpisodes(showId) {
+  setControlsDisabled(true);
+  renderEpisodes([]);
+  allEpisodes = [];
+  populateEpisodeSelector(allEpisodes, episodeSelector);
+  setCount("Loading episodes...");
+  searchInput.value = "";
+
+  allEpisodes = await getEpisodes(showId);
+  populateEpisodeSelector(allEpisodes, episodeSelector);
+  updatePage(allEpisodes);
+
+  setControlsDisabled(false);
+}
+
+function handleSearchInput() {
   // rebuilding the options also puts the select back on "All episodes"
   const matches = filterEpisodes(allEpisodes, searchInput.value);
   populateEpisodeSelector(matches, episodeSelector);
   updatePage(matches);
-});
+}
 
-episodeSelector.addEventListener("change", () => {
+function handleEpisodeChange() {
   const matches = filterEpisodes(allEpisodes, searchInput.value);
   updatePage(matches);
-});
-
-showSelector.addEventListener("change", handleShowChange);
+}
 
 async function handleShowChange() {
   try {
@@ -76,21 +89,6 @@ async function handleShowChange() {
   }
 }
 
-async function loadEpisodes(showId) {
-  setControlsDisabled(true);
-  renderEpisodes([]);
-  allEpisodes = [];
-  populateEpisodeSelector(allEpisodes, episodeSelector);
-  setCount("Loading episodes...");
-  searchInput.value = "";
-
-  allEpisodes = await getEpisodes(showId);
-  populateEpisodeSelector(allEpisodes, episodeSelector);
-  updatePage(allEpisodes);
-
-  setControlsDisabled(false);
-}
-
 async function setup() {
   setCount("Loading shows and episodes...");
 
@@ -98,7 +96,7 @@ async function setup() {
     setControlsDisabled(true);
 
     const shows = await getShows();
-    const sortedShows = sortShows(shows); //the shows sorted by ascending alphabetical order
+    const sortedShows = sortShows(shows);
     populateShowSelector(sortedShows, showSelector);
     showSelector.value = "82";
     try {
@@ -111,5 +109,9 @@ async function setup() {
     console.error(error);
   }
 }
+
+searchInput.addEventListener("input", handleSearchInput);
+episodeSelector.addEventListener("change", handleEpisodeChange);
+showSelector.addEventListener("change", handleShowChange);
 
 window.onload = setup;
