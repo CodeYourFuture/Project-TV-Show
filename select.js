@@ -14,21 +14,7 @@ function formatEpisodeOptionText(episode) {
   return `${episodeCode} - ${episode.name}`;
 }
 
-export function populateEpisodeSelector(episodes, episodeSelector) {
-  populateSelector(
-    episodes,
-    episodeSelector,
-    "All episodes",
-    formatEpisodeOptionText,
-  );
-}
-
-function populateSelector(
-  items,
-  selector,
-  defaultText,
-  formatOptionText,
-) {
+function populateSelector(items, selector, defaultText, formatOptionText) {
   selector.replaceChildren();
   const defaultOption = createOption("", defaultText);
   defaultOption.selected = true;
@@ -38,4 +24,17 @@ function populateSelector(
     const option = createOption(item.id, formatOptionText(item));
     selector.appendChild(option);
   }
+}
+
+export function populateEpisodeSelector(episodes, episodeSelector) {
+  populateSelector(
+    episodes,
+    episodeSelector,
+    "All episodes",
+    formatEpisodeOptionText,
+  );
+}
+
+export function populateShowSelector(shows, showSelector) {
+  populateSelector(shows, showSelector, "Please Select a show", (show) => show.name);
 }
