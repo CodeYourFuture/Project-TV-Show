@@ -1,27 +1,41 @@
 import { formatEpisodeCode } from "./episodeCard.js";
 
-function createOption(episode) {
+function createOption(value, text) {
   const option = document.createElement("option");
 
-  const formattedEpisodeCodeName = `${formatEpisodeCode(episode.season, episode.number)} - ${episode.name}`;
-  option.setAttribute("value", episode.id);
-  option.textContent = formattedEpisodeCodeName;
+  option.setAttribute("value", value);
+  option.textContent = text;
 
   return option;
 }
 
+function formatEpisodeOptionText(episode) {
+  const episodeCode = formatEpisodeCode(episode.season, episode.number);
+  return `${episodeCode} - ${episode.name}`;
+}
+
 export function populateEpisodeSelector(episodes, episodeSelector) {
-  episodeSelector.replaceChildren();
+  populateSelector(
+    episodes,
+    episodeSelector,
+    "All episodes",
+    formatEpisodeOptionText,
+  );
+}
 
-  const defaultOption = document.createElement("option");
-  defaultOption.setAttribute("value", "");
+function populateSelector(
+  items,
+  selector,
+  defaultText,
+  formatOptionText,
+) {
+  selector.replaceChildren();
+  const defaultOption = createOption("", defaultText);
   defaultOption.selected = true;
+  selector.appendChild(defaultOption);
 
-  defaultOption.textContent = "All episodes";
-  episodeSelector.appendChild(defaultOption);
-
-  for (const episode of episodes) {
-    const episodeOption = createOption(episode);
-    episodeSelector.appendChild(episodeOption);
+  for (const item of items) {
+    const option = createOption(item.id, formatOptionText(item));
+    selector.appendChild(option);
   }
 }
