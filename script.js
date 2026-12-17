@@ -41,7 +41,7 @@ function updatePage(matches) {
 searchInput.addEventListener("input", () => {
   // rebuilding the options also puts the select back on "All episodes"
   const matches = filterEpisodes(allEpisodes, searchInput.value);
-  populateEpisodeSelector(matches);
+  populateEpisodeSelector(matches, episodeSelector);
   updatePage(matches);
 });
 
@@ -60,7 +60,7 @@ async function setup() {
     return;
   }
 
-  populateEpisodeSelector(allEpisodes);
+  populateEpisodeSelector(allEpisodes, episodeSelector);
   updatePage(allEpisodes);
 }
 
