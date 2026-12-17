@@ -19,8 +19,7 @@ function setCount(text) {
   episodeCountLine.textContent = text;
 }
 
-function updatePage() {
-  const matches = filterEpisodes(allEpisodes, searchInput.value);
+function updatePage(matches) {
   const pickedId = episodeSelector.value; // "" means "All episodes"
 
   const visible =
@@ -41,11 +40,15 @@ function updatePage() {
 
 searchInput.addEventListener("input", () => {
   // rebuilding the options also puts the select back on "All episodes"
-  populateEpisodeSelector(filterEpisodes(allEpisodes, searchInput.value));
-  updatePage();
+  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  populateEpisodeSelector(matches);
+  updatePage(matches);
 });
 
-episodeSelector.addEventListener("change", updatePage);
+episodeSelector.addEventListener("change", () => {
+  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  updatePage(matches);
+});
 
 async function setup() {
   setCount("Loading episodes...");
@@ -58,7 +61,7 @@ async function setup() {
   }
 
   populateEpisodeSelector(allEpisodes);
-  updatePage();
+  updatePage(allEpisodes);
 }
 
 window.onload = setup;
