@@ -1,6 +1,6 @@
 const cache = {};
 
-export function fetchOnce(url) {
+function fetchOnce(url) {
   if (!cache[url]) {
     cache[url] = fetch(url)
       .then((response) => {
@@ -13,4 +13,9 @@ export function fetchOnce(url) {
       });
   }
   return cache[url];
+}
+
+export function getEpisodes(showId) {
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  return fetchOnce(url);
 }

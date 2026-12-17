@@ -2,7 +2,7 @@ import { createEpisodeCard } from "./episodeCard.js";
 import { populateEpisodeSelector } from "./select.js";
 import { filterEpisodes } from "./search.js";
 import { getCountText } from "./count.js";
-import { fetchOnce } from "./api.js";
+import { getEpisodes } from "./api.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
@@ -54,7 +54,7 @@ async function setup() {
   setCount("Loading episodes...");
 
   try {
-    allEpisodes = await fetchOnce("https://api.tvmaze.com/shows/82/episodes");
+    allEpisodes = await getEpisodes(82);
   } catch (error) {
     setCount("Couldn't load episodes. Please try again.");
     return;
