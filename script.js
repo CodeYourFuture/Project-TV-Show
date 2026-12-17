@@ -2,59 +2,63 @@ import { createEpisodeCard } from "./episodeCard.js";
 import { populateEpisodeSelector } from "./select.js";
 import { filterEpisodes } from "./search.js";
 import { getCountText } from "./count.js";
+import { fetchOnce } from "./api.js";
 
 const episodesContainer = document.getElementById("episodes-container");
-const countLine = document.getElementById("episode-count");
+const episodeCountLine = document.getElementById("episode-count");
+const episodeSelector = document.querySelector("#episode-select");
+const searchInput = document.querySelector("#episode-search");
+
+let allEpisodes = []; //the episodes of the show that's open
 
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
 }
 
 function setCount(text) {
-  countLine.textContent = text;
+  episodeCountLine.textContent = text;
 }
 
-function searchCountText(term, matches, total) {
-  return term.trim() === ""
-    ? `All episodes (${total})`
-    : `Matching episodes (${matches.length})`;
+function updatePage() {
+  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  const pickedId = episodeSelector.value; // "" means "All episodes"
+
+  const visible =
+    pickedId === ""
+      ? matches
+      : matches.filter((episode) => String(episode.id) === pickedId);
+
+  renderEpisodes(visible);
+  setCount(
+    getCountText(
+      allEpisodes.length,
+      matches.length,
+      searchInput.value,
+      pickedId === "" ? undefined : visible.length,
+    ),
+  );
 }
 
-function setup() {
-  const episodes = getAllEpisodes();
-  const total = episodes.length;
+searchInput.addEventListener("input", () => {
+  // rebuilding the options also puts the select back on "All episodes"
+  populateEpisodeSelector(filterEpisodes(allEpisodes, searchInput.value));
+  updatePage();
+});
 
-  renderEpisodes(episodes);
-  setCount(getCountText(total, total, ""));
-  populateEpisodeSelector(episodes);
+episodeSelector.addEventListener("change", updatePage);
 
-  const episodeSelector = document.querySelector("#episode-select");
-  const searchInput = document.querySelector("#episode-search");
+async function setup() {
+  setCount("Loading episodes...");
 
-  searchInput.addEventListener("input", () => {
-    const matches = filterEpisodes(episodes, searchInput.value);
-    renderEpisodes(matches);
-    populateEpisodeSelector(matches);
-    setCount(getCountText(total, matches.length, searchInput.value));
-  });
+  try {
+    allEpisodes = await fetchOnce("https://api.tvmaze.com/shows/82/episodes");
+  } catch (error) {
+    setCount("Couldn't load episodes. Please try again.");
+    return;
+  }
 
-  episodeSelector.addEventListener("change", () => {
-    const matches = filterEpisodes(episodes, searchInput.value);
-
-    if (episodeSelector.value === "") {
-      renderEpisodes(matches);
-      setCount(getCountText(total, matches.length, searchInput.value));
-      return;
-    }
-
-    const selected = matches.filter((episode) => {
-      return episode.id === Number(episodeSelector.value);
-    });
-    renderEpisodes(selected);
-    setCount(
-      getCountText(total, matches.length, searchInput.value, selected.length),
-    );
-  });
+  populateEpisodeSelector(allEpisodes);
+  updatePage();
 }
 
 window.onload = setup;
