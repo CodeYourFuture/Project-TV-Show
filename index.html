@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -9,6 +10,7 @@
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
+
   <body>
     <header class="container">
       <h1>TV Show Project</h1>
@@ -16,7 +18,9 @@
 
       <form class="container">
         <!-- Search shows -->
-        <label for="show-search" class="is-invisible"> Search Shows </label>
+        <label for="show-search" class="is-invisible">
+          Search Shows
+        </label>
 
         <input
           type="search"
@@ -38,7 +42,9 @@
         />
 
         <!-- Select a TV show -->
-        <label for="show-select" class="is-invisible"> Select a show </label>
+        <label for="show-select" class="is-invisible">
+          Select a show
+        </label>
 
         <select id="show-select" name="show-select">
           <option value="">Loading shows...</option>
@@ -55,8 +61,9 @@
 
         <!-- Buttons -->
         <button type="button" id="reset-button">Reset</button>
-
-        <button type="button" id="back-to-shows">Back to shows</button>
+        <button type="button" id="back-to-shows">
+          Back to shows
+        </button>
       </form>
     </header>
 
@@ -68,8 +75,6 @@
 
       <!-- Episode cards -->
       <div id="card-container" class="grid"></div>
-
-      <!-- Keep your existing episode-card and show-card templates here -->
 
       <!-- Episode card template -->
       <template id="episode-card">
@@ -93,54 +98,49 @@
         </section>
       </template>
 
-     <!-- Show card template -->
-<template id="show-card">
-  <section class="card">
-    <button
-      class="show-name"
-      data-show="name"
-      type="button"
-    >
-      Show Name
-    </button>
+      <!-- Show card template -->
+      <template id="show-card">
+        <section class="card">
+          <button
+            class="show-name"
+            data-show="name"
+            type="button"
+          >
+            Show Name
+          </button>
 
-    <img
-      class="card__image"
-      data-show="image"
-      src=""
-      alt=""
-    />
+          <img
+            class="card__image"
+            data-show="image"
+            src=""
+            alt=""
+          />
 
-    <div
-      class="card__summary"
-      data-show="summary"
-    >
-      Summary
-    </div>
+          <div class="card__summary" data-show="summary">
+            Summary
+          </div>
 
-    <p>
-      <strong>Genres:</strong>
-      <span data-show="genres"></span>
-    </p>
+          <p>
+            <strong>Genres:</strong>
+            <span data-show="genres"></span>
+          </p>
 
-    <p>
-      <strong>Status:</strong>
-      <span data-show="status"></span>
-    </p>
+          <p>
+            <strong>Status:</strong>
+            <span data-show="status"></span>
+          </p>
 
-    <p>
-      <strong>Rating:</strong>
-      <span data-show="rating"></span>
-    </p>
+          <p>
+            <strong>Rating:</strong>
+            <span data-show="rating"></span>
+          </p>
 
-    <p>
-      <strong>Runtime:</strong>
-      <span data-show="runtime"></span> minutes
-    </p>
-  </section>
-</template>
-
-
+          <p>
+            <strong>Runtime:</strong>
+            <span data-show="runtime"></span> minutes
+          </p>
+        </section>
+      </template>
     </main>
 
     <footer>
