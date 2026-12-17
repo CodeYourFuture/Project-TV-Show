@@ -15,6 +15,7 @@ async function fetchData(url) {
       if (!response.ok) {
         throw new Error(`Request failed: ${response.status}`);
       }
+
       return response.json();
     });
 
@@ -32,6 +33,7 @@ async function setup() {
     makePageForShows(allShows);
   } catch (error) {
     rootElement.textContent = "Failed to load shows. Please try again later.";
+
     console.error(error);
   }
 }
@@ -76,17 +78,23 @@ function makePageForShows(allShows) {
   rootElement.append(showsView, episodesView);
 
   function renderShows(searchTerm = "") {
-    const filteredShows = allShows.filter((show) => {
-      const searchableText = [
-        show.name,
-        show.genres.join(" "),
-        show.summary || "",
-      ]
-        .join(" ")
-        .toLowerCase();
+    const filteredShows = allShows
+      .filter((show) => {
+        const searchableText = [
+          show.name,
+          (show.genres || []).join(" "),
+          show.summary || "",
+        ]
+          .join(" ")
+          .toLowerCase();
 
-      return searchableText.includes(searchTerm);
-    });
+        return searchableText.includes(searchTerm);
+      })
+      .sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
+          sensitivity: "base",
+        }),
+      );
 
     showList.innerHTML = "";
 
@@ -124,7 +132,7 @@ function makePageForShows(allShows) {
       const details = document.createElement("p");
 
       details.textContent =
-        `Genres: ${show.genres.join(", ") || "Not available"} | ` +
+        `Genres: ${(show.genres || []).join(", ") || "Not available"} | ` +
         `Status: ${show.status || "Not available"} | ` +
         `Rating: ${show.rating?.average ?? "Not available"} | ` +
         `Runtime: ${show.runtime ?? "Not available"} minutes`;
@@ -287,6 +295,7 @@ function displayEpisodes(episodeList, list) {
     const summary = document.createElement("div");
     summary.className = "summary";
     summary.innerHTML = episode.summary || "No summary available.";
+
     card.appendChild(summary);
 
     const link = document.createElement("a");
