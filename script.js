@@ -1,13 +1,14 @@
 import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
 import { populateSelect } from "./select.js";
+import { getAllEpisodes } from "./episodes.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
 let allEpisodes = [];
 
-function setup() {
-  allEpisodes = getAllEpisodes();
+async function setup() {
+  allEpisodes = await getAllEpisodes();
   renderEpisodes(allEpisodes);
   populateSelect(allEpisodes, jumpSelect);
   searchInput.addEventListener("input", handleSearch);
