@@ -8,11 +8,29 @@ const jumpSelect = document.getElementById("jump-select");
 let allEpisodes = [];
 
 async function setup() {
-  allEpisodes = await getAllEpisodes();
-  renderEpisodes(allEpisodes);
-  populateSelect(allEpisodes, jumpSelect);
-  searchInput.addEventListener("input", handleSearch);
-  jumpSelect.addEventListener("change", handleJump);
+  const episodeCountElement = document.getElementById("episode-count");
+
+  episodeCountElement.textContent = "Loading episodes...";
+  searchInput.disabled = true;
+  jumpSelect.disabled = true;
+
+  try {
+    allEpisodes = await getAllEpisodes();
+
+    renderEpisodes(allEpisodes);
+    populateSelect(allEpisodes, jumpSelect);
+
+    searchInput.addEventListener("input", handleSearch);
+    jumpSelect.addEventListener("change", handleJump);
+
+    searchInput.disabled = false;
+    jumpSelect.disabled = false;
+  } catch (error) {
+    episodeCountElement.textContent =
+      "Unable to load episodes. Please refresh the page to try again.";
+
+    console.error(error);
+  }
 }
 
 function handleSearch() {
