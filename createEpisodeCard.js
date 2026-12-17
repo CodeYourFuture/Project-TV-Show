@@ -1,4 +1,3 @@
-//You can edit ALL of the code here
 export function formatEpisodeCode(episode) {
   const formattedEpisodeNumber = episode.number.toString().padStart(2, "0");
   const formattedSeasonNumber = episode.season.toString().padStart(2, "0");
@@ -15,10 +14,17 @@ export function createEpisodeCard(episode) {
   episodeCard.querySelector("h3").textContent = episode.name;
   episodeCard.querySelector("[data-episode-code]").textContent =
     formatEpisodeCode(episode);
+
   const image = episodeCard.querySelector("img");
-  image.src = episode.image.medium;
+  if (episode.image?.medium) {
+    image.src = episode.image.medium;
+  } else {
+    image.hidden = true;
+  }
   image.alt = episode.name;
-  episodeCard.querySelector("[data-summary]").innerHTML = episode.summary;
+
+  const summary = episodeCard.querySelector("[data-summary]");
+  summary.innerHTML = episode.summary || "No summary available";
 
   return episodeCard;
 }
