@@ -16,11 +16,15 @@ export function createEpisodeCard(episode) {
   episodeCodeElement.textContent = episodeCode;
 
   const episodeImage = episodeCard.querySelector(".image");
-  episodeImage.src = episode.image.medium;
+  if (episode.image?.medium) {
+    episodeImage.src = episode.image.medium;
+  } else {
+    episodeImage.hidden = true;
+  }
   episodeImage.alt = episode.name;
 
   const summaryElement = episodeCard.querySelector(".summary");
-  summaryElement.innerHTML = episode.summary;
+  summaryElement.innerHTML = episode.summary || "No summary available";
 
   return episodeCard;
 }

@@ -2,7 +2,7 @@ import { createEpisodeCard } from "./episodeCard.js";
 import { populateEpisodeSelector } from "./select.js";
 import { filterEpisodes } from "./search.js";
 import { getCountText } from "./count.js";
-import { fetchOnce } from "./api.js";
+import { getEpisodes } from "./api.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
@@ -19,8 +19,12 @@ function setCount(text) {
   episodeCountLine.textContent = text;
 }
 
-function updatePage() {
-  const matches = filterEpisodes(allEpisodes, searchInput.value);
+function setControlsDisabled(disabled) {
+  searchInput.disabled = disabled;
+  episodeSelector.disabled = disabled;
+}
+
+function updatePage(matches) {
   const pickedId = episodeSelector.value; // "" means "All episodes"
 
   const visible =
@@ -41,24 +45,29 @@ function updatePage() {
 
 searchInput.addEventListener("input", () => {
   // rebuilding the options also puts the select back on "All episodes"
-  populateEpisodeSelector(filterEpisodes(allEpisodes, searchInput.value));
-  updatePage();
+  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  populateEpisodeSelector(matches, episodeSelector);
+  updatePage(matches);
 });
 
-episodeSelector.addEventListener("change", updatePage);
+episodeSelector.addEventListener("change", () => {
+  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  updatePage(matches);
+});
 
 async function setup() {
   setCount("Loading episodes...");
 
   try {
-    allEpisodes = await fetchOnce("https://api.tvmaze.com/shows/82/episodes");
+    setControlsDisabled(true);
+    allEpisodes = await getEpisodes(82);
+    populateEpisodeSelector(allEpisodes, episodeSelector);
+    updatePage(allEpisodes);
+    setControlsDisabled(false);
   } catch (error) {
     setCount("Couldn't load episodes. Please try again.");
-    return;
+    console.error(error);
   }
-
-  populateEpisodeSelector(allEpisodes);
-  updatePage();
 }
 
 window.onload = setup;

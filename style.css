@@ -19,11 +19,11 @@ footer {
 
 #episodes-container {
   display: flex;
-  flex-direction: row;
-  justify-content: start;
-  align-items: stretch;
   flex-wrap: wrap;
   gap: 2rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 1rem;
 }
 
 #episodes-container section {
@@ -34,12 +34,9 @@ footer {
   padding: 1rem;
 }
 
-#episodes-container .summary {
-  text-align: center;
-}
-
 #episodes-container .name,
-#episodes-container .episode-code {
+#episodes-container .episode-code,
+#episodes-container .summary {
   text-align: center;
 }
 
@@ -51,6 +48,14 @@ footer {
 .controls input,
 .controls select {
   box-sizing: border-box;
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 1.1rem;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+  transition: all 0.25s ease;
 }
 
 .controls {
@@ -74,18 +79,6 @@ footer {
   color: #555;
 }
 
-.controls input,
-.controls select {
-  width: 100%;
-  padding: 16px 18px;
-  font-size: 1.1rem;
-  color: #1a1a1a;
-  background: #f9f9f9;
-  border: 1px solid #e6e6e6;
-  border-radius: 3px;
-  transition: all 0.25s ease;
-}
-
 .controls input:focus,
 .controls select:focus {
   outline: none;
@@ -99,12 +92,6 @@ footer {
   margin: 0 auto 1.5rem;
   padding: 0 1rem;
   color: #0a0a0a;
-}
-
-#episodes-container {
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0 1rem;
 }
 
 @media (max-width: 600px) {

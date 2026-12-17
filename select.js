@@ -10,8 +10,7 @@ function createOption(episode) {
   return option;
 }
 
-export function populateEpisodeSelector(episodes) {
-  const episodeSelector = document.querySelector("#episode-select");
+export function populateEpisodeSelector(episodes, episodeSelector) {
   episodeSelector.replaceChildren();
 
   const defaultOption = document.createElement("option");
