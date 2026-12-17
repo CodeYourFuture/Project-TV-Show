@@ -9,35 +9,37 @@
   </head>
 
   <body>
-    <div class="controls">
-      <div id="search">
-        <label for="episode-search">Search for episodes</label>
-        <input
-          type="search"
-          id="episode-search"
-          placeholder="Name or summary"
-        />
+    <main>
+      <div class="controls">
+        <div id="search">
+          <label for="episode-search">Search for episodes</label>
+          <input
+            type="search"
+            id="episode-search"
+            placeholder="Name or summary"
+            disabled
+          />
+        </div>
+
+        <div id="select">
+          <label for="episode-select">Pick an episode</label>
+          <select id="episode-select" disabled></select>
+        </div>
       </div>
 
-      <div id="select">
-        <label for="episode-select">Pick an episode</label>
-        <select id="episode-select"></select>
-      </div>
-    </div>
+      <p id="episode-count"></p>
 
-    <p id="episode-count"></p>
+      <div id="episodes-container"></div>
+      <template id="episode-card">
+        <section>
+          <h3 class="name"></h3>
+          <p class="episode-code"></p>
 
-    <div id="episodes-container"></div>
-    <template id="episode-card">
-      <section>
-        <h3 class="name"></h3>
-        <p class="episode-code"></p>
-
-        <img class="image" src="" alt="episode" />
-        <div class="summary"></div>
-      </section>
-    </template>
-
+          <img class="image" src="" alt="episode" />
+          <div class="summary"></div>
+        </section>
+      </template>
+    </main>
     <!-- Loads YOUR javascript code -->
     <script type="module" src="script.js"></script>
     <footer>
