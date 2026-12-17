@@ -6,11 +6,9 @@ const state = {
 };
 
 const cache = {};
-const episodeCache = {};
 
 const episodeSelect = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
-const episodePage = document.getElementById("episode-page");
 const searchInput = document.getElementById("search-item");
 const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
@@ -18,6 +16,7 @@ const showSelect = document.getElementById("select-show");
 const statusEl = document.getElementById("status");
 const backToShows = document.getElementById("back-to-shows");
 const searchShowInput = document.getElementById("search-show");
+const showFilteredOutput = document.getElementById("show-filtered-output");
 const episodeSearchContainer = document.getElementById(
   "episode-search-container",
 );
@@ -25,18 +24,14 @@ const episodeSearchContainer = document.getElementById(
 // Fetch data and save it in cache
 function fetchWithCache(url) {
   if (!cache[url]) {
-    cache[url] = fetch(url)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(
-            `Request to ${url} failed with status ${response.status}`,
-          );
-        }
-        return response.json();
-      })
-      .catch((error) => {
-        throw error;
-      });
+    cache[url] = fetch(url).then((response) => {
+      if (!response.ok) {
+        throw new Error(
+          `Request to ${url} failed with status ${response.status}`,
+        );
+      }
+      return response.json();
+    });
   }
 
   return cache[url];
@@ -56,7 +51,6 @@ async function setup() {
     state.allShows = await getAllShows();
     renderShow();
 
-    // Populate movie dropdown
     populateShowSelect();
 
     statusEl.style.display = "none";
@@ -91,15 +85,21 @@ showSelect.addEventListener("change", fetchEpisodes);
 // Fetch episodes
 async function fetchEpisodes() {
   emptySearch();
+
   const showId = showSelect.value;
   if (!showId) return;
+
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
   try {
     statusEl.style.display = "block";
     statusEl.textContent = "Loading episodes...";
+
     state.allEpisodes = await fetchWithCache(url);
+
     populateEpisodeSelect();
     render();
+
     backToShows.style.display = "block";
     statusEl.style.display = "none";
   } catch (error) {
@@ -114,8 +114,10 @@ function populateEpisodeSelect() {
 
   state.allEpisodes.forEach((episode) => {
     const option = document.createElement("option");
+
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+
     episodeSelect.appendChild(option);
   });
 }
@@ -127,7 +129,6 @@ function makePageForEpisodes(episodeList) {
   cloneTemplate.querySelector("h2").textContent =
     `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
 
-  // Handle missing images
   const episodeImage = cloneTemplate.querySelector("img");
 
   if (episodeList.image && episodeList.image.medium) {
@@ -138,12 +139,10 @@ function makePageForEpisodes(episodeList) {
 
   episodeImage.alt = episodeList.name;
 
-  // Handle missing summaries
   cloneTemplate.querySelector("p").innerHTML =
     episodeList.summary || "No summary available.";
 
   const section = cloneTemplate.querySelector("section");
-
   section.id = episodeList.id;
 
   return cloneTemplate;
@@ -172,7 +171,12 @@ function render() {
   rootElem.replaceChildren();
 
   episodeSearchContainer.style.display = "block";
+  episodeSelect.style.display = "block";
   searchShowInput.style.display = "none";
+
+  // Show episode count and hide show count
+  filteredOutput.style.display = "inline";
+  showFilteredOutput.style.display = "none";
 
   const filteredFilms = state.allEpisodes.filter((episode) => {
     const name = (episode.name || "").toLowerCase();
@@ -190,28 +194,32 @@ function render() {
   rootElem.append(...filmCards);
 }
 
-//render show
+// Render shows
 function renderShow() {
   rootElem.replaceChildren();
 
-  // Hide episode search
+  // Hide episode controls
   episodeSearchContainer.style.display = "none";
-
-  // Clear episode dropdown and add default option
-  episodeSelect.replaceChildren();
-
-  // Reset episode search
-  emptySearch();
-  filteredOutput.textContent = "";
+  episodeSelect.style.display = "none";
 
   // Show show search
   searchShowInput.style.display = "block";
 
-  // Filter shows
+  // Show show count and hide episode count
+  showFilteredOutput.style.display = "inline";
+  filteredOutput.style.display = "none";
+
+  // Clear episode dropdown
+  episodeSelect.replaceChildren();
+
+  // Reset episode search
+  emptySearch();
+
   const filteredShow = state.allShows.filter((show) => {
     const title = (show.name || "").toLowerCase();
     const genres = (show.genres || []).join(" ").toLowerCase();
     const summary = (show.summary || "").toLowerCase();
+
     return (
       title.includes(state.showSearchTerm) ||
       genres.includes(state.showSearchTerm) ||
@@ -219,7 +227,8 @@ function renderShow() {
     );
   });
 
-  // Display shows
+  showFilteredOutput.textContent = `Displaying ${filteredShow.length} of ${state.allShows.length}`;
+
   const showCards = filteredShow.map(createShowCard);
   rootElem.append(...showCards);
 }
@@ -229,56 +238,70 @@ function emptySearch() {
   searchInput.value = "";
   state.searchTerm = "";
 }
+
 // Create a card for each show
 function createShowCard(show) {
   const card = document.createElement("article");
   card.className = "show-card";
+
   const details = document.createElement("div");
   details.className = "show-details";
+
   const title = document.createElement("h2");
   title.textContent = show.name;
   card.appendChild(title);
+
   const image = document.createElement("img");
   image.src = show.image.medium;
   image.alt = `${show.name} poster`;
   card.appendChild(image);
+
   const summary = document.createElement("p");
   summary.innerHTML = show.summary || "No summary available";
   card.appendChild(summary);
+
   const genres = document.createElement("p");
   genres.textContent = (show.genres || []).join(", ");
+
   const status = document.createElement("span");
   status.textContent = show.status || "No status available";
+
   const rating = document.createElement("p");
   rating.textContent = show.rating?.average ?? "N/A";
+
   const runTime = document.createElement("p");
   runTime.textContent = show?.runtime ?? "N/A";
+
   details.append(genres, status, rating, runTime);
   card.appendChild(details);
+
   title.addEventListener("click", () => {
     const showId = show.id;
     showSelect.value = showId;
     fetchEpisodes();
   });
+
   return card;
 }
 
 // Search episodes
 searchInput.addEventListener("input", function () {
   state.searchTerm = searchInput.value.toLowerCase().trim();
-
   render();
 });
 
 // Search shows
 searchShowInput.addEventListener("input", function () {
   state.showSearchTerm = searchShowInput.value.toLowerCase().trim();
-
   renderShow();
 });
 
+// Back to shows
 backToShows.addEventListener("click", function (event) {
   event.preventDefault();
+
+  searchShowInput.value = "";
+  state.showSearchTerm = "";
 
   renderShow();
 
