@@ -5,6 +5,7 @@ import { getCountText } from "./count.js";
 import { getEpisodes, getShows } from "./api.js";
 import { sortShows } from "./sortShows.js";
 import { createShowCard } from "./showCard.js";
+import { filterShows } from "./searchShows.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
@@ -16,9 +17,11 @@ const showsView = document.querySelector("#shows-view");
 const episodesView = document.querySelector("#episodes-view");
 const backButton = document.querySelector("#back-button");
 const showsContainer = document.getElementById("shows-container");
+const showSearchInput = document.querySelector("#show-search-input");
 
 let allEpisodes = [];
 let currentShowId = null;
+let allShows = [];
 
 function showShowsView() {
   episodesView.hidden = true;
@@ -126,14 +129,21 @@ function handleEpisodeChange() {
   updatePage(matches);
 }
 
+function handleShowSearch() {
+  const matches = filterShows(allShows, showSearchInput.value);
+  renderShows(matches);
+}
+
 async function setup() {
   setStatus("Loading shows...");
 
   try {
-    const shows = sortShows(await getShows());
+    allShows = sortShows(await getShows());
 
-    populateShowSelector(shows, showSelector);
-    renderShows(shows);
+    populateShowSelector(allShows, showSelector);
+    renderShows(allShows);
+
+    showSearchInput.disabled = false;
   } catch (error) {
     setStatus("Couldn't load shows. Please refresh the page and try again.");
     console.error(error);
@@ -148,5 +158,6 @@ episodesSearchInput.addEventListener("input", handleSearchInput);
 episodeSelector.addEventListener("change", handleEpisodeChange);
 showSelector.addEventListener("change", () => openShow(showSelector.value));
 backButton.addEventListener("click", handleBack);
+showSearchInput.addEventListener("input", handleShowSearch);
 
 window.onload = setup;

@@ -14,6 +14,16 @@
 
       <section id="shows-view">
         <div class="controls">
+          <div id="show-search">
+            <label for="show-search-input">Search shows</label>
+            <input
+              type="search"
+              id="show-search-input"
+              placeholder="Search by name, genre or summary"
+              disabled
+            />
+          </div>
+
           <div id="shows">
             <label for="show-select">Pick a show</label>
             <select id="show-select" disabled></select>
@@ -22,7 +32,6 @@
 
         <div id="shows-container"></div>
       </section>
-
       <template id="show-card">
         <section class="show-card" role="button" tabindex="0">
           <h3 class="name"></h3>
