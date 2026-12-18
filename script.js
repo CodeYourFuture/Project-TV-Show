@@ -45,9 +45,10 @@ function handleJump() {
   if (jumpSelect.value === "") return;
 
   const chosenId = jumpSelect.value;
+  if (searchInput.value.trim()) {
+    renderEpisodes(allEpisodes);
+  }
   searchInput.value = "";
-  renderEpisodes(allEpisodes);
-  jumpSelect.value = chosenId;
 
   const target = document.getElementById(`episode-${chosenId}`);
   if (target) {
