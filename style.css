@@ -1,3 +1,227 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #1a4b76;
+  color: #e0eaf3;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+main {
+  flex: 1;
+}
+
+header {
+  background-color: #0a2540;
+  padding: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+select,
+input {
+  padding: 10px;
+  border: 1px solid #829fba;
+  border-radius: 8px;
+  font-size: 1rem;
+  max-width: 100%;
+}
+
+#episode-count {
+  color: #e0eaf3;
+  text-align: center;
+  padding: 10px;
+}
+
 #root {
-  color: red;
+  color: #102030;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 20px;
+  text-align: center;
+}
+
+#root .film-card,
+#root .show-card {
+  background: linear-gradient(135deg, #829fba, #7895b0);
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(10, 37, 64, 0.4);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  min-width: 0;
+  overflow-wrap: anywhere;
+  transition: box-shadow 0.3s ease;
+}
+
+.show-card:hover,
+.film-card:hover {
+  box-shadow: 0 8px 18px rgba(10, 37, 64, 0.6);
+}
+
+#back-to-shows {
+  background-color: #0a2540;
+  color: #e0eaf3;
+  border: 1px solid #829fba;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#back-to-shows:hover {
+  background-color: #1a4b76;
+  transform: scale(1.05);
+}
+
+.show-card h3:hover {
+  background-color: #0a2540;
+  color: #e0eaf3;
+  transform: scale(1.2);
+}
+
+.show-card h3,
+.film-card h3 {
+  font-size: 1.3rem;
+  margin: 10px 0 15px;
+  color: #0a2540;
+  cursor: pointer;
+  border: 2px solid #0a2540;
+  border-radius: 8px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+#root img {
+  width: 90%;
+  border-radius: 12px;
+  object-fit: cover;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+#root .show-card img {
+  max-width: 210px;
+  aspect-ratio: 210 / 295;
+}
+
+#root .film-card img {
+  aspect-ratio: 16 / 9;
+}
+
+#root img:hover {
+  transform: scale(1.05);
+  box-shadow: 8px 8px 12px rgba(10, 37, 64, 0.6);
+}
+
+.show-card p,
+.film-card p {
+  margin: 8px 0;
+}
+
+.show-card div,
+.film-card div {
+  text-align: left;
+  margin: 10px 0;
+}
+
+.show-card button {
+  background-color: #0a2540;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: auto;
+  transition: background-color 0.3s ease;
+}
+
+.show-card button:hover {
+  background-color: #1a4b76;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+a:focus-visible {
+  outline: 3px solid #ffcc66;
+  outline-offset: 3px;
+}
+
+footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  background-color: #0a2540;
+  color: #e0eaf3;
+  border-top: 1px solid #829fba;
+  padding: 1.5px;
+  margin-top: 1.5px;
+  font-size: 0.95rem;
+  position: sticky;
+  bottom: 0;
+  z-index: 100;
+}
+
+footer a {
+  color: #90caf9;
+  font-weight: bold;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+footer a:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+@media (max-width: 800px) {
+  #root {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px;
+  }
+
+  #root .show-card,
+  #root .film-card {
+    padding: 10px;
+  }
+
+  .show-card button {
+    padding: 10px;
+    font-size: 0.85rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none;
+  }
+
+  #root img:hover {
+    transform: none;
+  }
 }
