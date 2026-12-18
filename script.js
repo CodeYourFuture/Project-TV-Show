@@ -94,4 +94,4 @@ async function handleShowChange() {
   }
 }
 
-window.onload = setup;
+setup();
