@@ -15,7 +15,7 @@ function fetchOnce(url) {
   return cache[url];
 }
 
-export function getAllEpisodes(showId) {
+export function getEpisodes(showId) {
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
   return fetchOnce(url);
 }

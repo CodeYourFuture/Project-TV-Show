@@ -1,7 +1,7 @@
 import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
 import { populateEpisodeSelect, populateShowSelect } from "./select.js";
-import { getAllEpisodes, getShows } from "./episodes.js";
+import { getEpisodes, getShows } from "./api.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
@@ -76,7 +76,7 @@ async function handleShowChange() {
   episodeCountElement.textContent = "Loading episodes...";
 
   try {
-    const episodes = await getAllEpisodes(showId);
+    const episodes = await getEpisodes(showId);
     if (showId !== currentShowId) return;
 
     allEpisodes = episodes;
