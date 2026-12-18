@@ -6,20 +6,19 @@ import { getAllEpisodes, getShows } from "./episodes.js";
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
+const episodeCountElement = document.getElementById("episode-count");
+
 let allEpisodes = [];
-let shows = [];
 let currentShowId = null;
 
 async function setup() {
-  const episodeCountElement = document.getElementById("episode-count");
-
   episodeCountElement.textContent = "Loading shows...";
   showSelect.disabled = true;
   searchInput.disabled = true;
   jumpSelect.disabled = true;
 
   try {
-    shows = await getShows();
+    const shows = await getShows();
     populateShowSelect(shows, showSelect);
 
     showSelect.addEventListener("change", handleShowChange);
@@ -57,7 +56,6 @@ function handleJump() {
 }
 
 function renderEpisodes(episodeList) {
-  const numOfEpisodesElem = document.getElementById("episode-count");
   const cardElem = document.getElementById("cards");
   const episodeCards = episodeList.map(createEpisodeCard);
   cardElem.replaceChildren(...episodeCards);
@@ -67,7 +65,6 @@ function renderEpisodes(episodeList) {
 async function handleShowChange() {
   const showId = showSelect.value;
   currentShowId = showId;
-  const episodeCountElement = document.getElementById("episode-count");
 
   searchInput.value = "";
   searchInput.disabled = true;
