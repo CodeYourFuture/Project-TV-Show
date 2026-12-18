@@ -17,16 +17,12 @@
 
 html {
   margin: 0;
-  background: linear-gradient(
-    var(--ink), var(--paper), var(--ink), var(--ink)
-  );
+  background: linear-gradient(var(--ink), var(--paper), var(--ink), var(--ink));
 }
 
 body {
   font-family: var(--font);
-  background: linear-gradient(
-    var(--ink), var(--ink), var(--ink), transparent
-  );
+  background: linear-gradient(var(--ink), var(--ink), var(--ink), transparent);
   color: var(--paper);
   margin: 0;
   padding: var(--spacing-l);
@@ -102,10 +98,7 @@ label {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(
-    auto-fill,
-    minmax(min(100%, var(--box)), 1fr)
-  );
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--box)), 1fr));
   gap: calc(var(--spacing-l) * 2) var(--spacing-l);
   justify-content: center;
 }
@@ -121,8 +114,7 @@ label {
     / var(--spacing-l) 1fr var(--spacing-l);
 
   border: 1px solid var(--ink);
-  box-shadow: var(--spacing-s) var(--spacing-s)
-    var(--spacing-l) var(--ink);
+  box-shadow: var(--spacing-s) var(--spacing-s) var(--spacing-l) var(--ink);
 
   animation: 300ms fade-in;
 }
