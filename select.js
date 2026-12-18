@@ -20,3 +20,25 @@ export function populateSelect(episodeList, jumpSelect) {
     jumpSelect.appendChild(option);
   }
 }
+
+export function populateShowSelect(shows, showSelect) {
+  showSelect.replaceChildren();
+
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = "Pick a show";
+  placeholder.selected = true;
+  placeholder.disabled = true;
+  showSelect.appendChild(placeholder);
+
+  const sortedShows = [...shows].sort((a, b) =>
+    a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
+  );
+
+  for (const show of sortedShows) {
+    const option = document.createElement("option");
+    option.value = show.id;
+    option.textContent = show.name;
+    showSelect.appendChild(option);
+  }
+}
