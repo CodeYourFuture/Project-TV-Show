@@ -1,4 +1,5 @@
 import { makePageForEpisodes } from "./script.js";
+import { getEpisodeCode } from "./episodeCode.js";
 
 export function selectEpisode(episodeList) {
   const selectBar = document.getElementById("select-episode");
@@ -6,10 +7,9 @@ export function selectEpisode(episodeList) {
 
   episodeList.forEach((film) => {
     const option = document.createElement("option");
-    const season = String(film.season).padStart(2, "0");
-    const episode = String(film.number).padStart(2, "0");
+    const episodeCode = getEpisodeCode(film);
 
-    option.textContent = `S${season}E${episode} - ${film.name}`;
+    option.textContent = `${episodeCode} - ${film.name}`;
     option.value = film.id;
     selectBar.appendChild(option);
   });

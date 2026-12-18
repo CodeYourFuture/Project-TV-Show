@@ -2,6 +2,7 @@ import { fetchData } from "./api.js";
 import { selectShow } from "./selectShow.js";
 import { makePageForShows } from "./createShowCard.js";
 import { searchShow } from "./searchShow.js";
+import { getEpisodeCode } from "./episodeCode.js";
 function setup() {
   const root = document.getElementById("root");
   const backToShows = document.getElementById("back-to-shows");
@@ -44,10 +45,7 @@ export function makePageForEpisodes(episodeList) {
     `Got ${episodeList.length} episode(s)`;
 
   for (const episode of episodeList) {
-    const season = String(episode.season);
-    const number = String(episode.number);
-    const episodeCode = `S${season.padStart(2, "0")}E${number.padStart(2, "0")}`;
-
+    const episodeCode = getEpisodeCode(episode);
     const filmCard = document.createElement("div");
     filmCard.classList.add("film-card");
     rootElem.appendChild(filmCard);
