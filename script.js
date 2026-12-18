@@ -10,6 +10,7 @@ const episodeCountLine = document.getElementById("episode-count");
 const episodeSelector = document.querySelector("#episode-select");
 const showSelector = document.querySelector("#show-select");
 const searchInput = document.querySelector("#episode-search");
+const statusLine = document.getElementById("status");
 
 let allEpisodes = []; //All episodes of the currently selected show
 
@@ -19,6 +20,10 @@ function renderEpisodes(episodes) {
 
 function setCount(text) {
   episodeCountLine.textContent = text;
+}
+
+function setStatus(text) {
+  statusLine.textContent = text;
 }
 
 function setControlsDisabled(disabled) {
@@ -50,10 +55,12 @@ async function loadEpisodes(showId) {
   renderEpisodes([]);
   allEpisodes = [];
   populateEpisodeSelector(allEpisodes, episodeSelector);
-  setCount("Loading episodes...");
+  setCount("");
+  setStatus("Loading episodes...");
   searchInput.value = "";
 
   allEpisodes = await getEpisodes(showId);
+  setStatus("");
   populateEpisodeSelector(allEpisodes, episodeSelector);
   updatePage(allEpisodes);
 
@@ -82,7 +89,7 @@ async function handleShowChange() {
 
     await loadEpisodes(showId);
   } catch (error) {
-    setCount("Couldn't load data. Please try again.");
+    setStatus("Couldn't load data. Please try again.");
     console.error(error);
   } finally {
     showSelector.disabled = false;
@@ -90,7 +97,7 @@ async function handleShowChange() {
 }
 
 async function setup() {
-  setCount("Loading shows and episodes...");
+  setStatus("Loading shows...");
 
   try {
     setControlsDisabled(true);
@@ -105,7 +112,7 @@ async function setup() {
       showSelector.disabled = false;
     }
   } catch (error) {
-    setCount("Couldn't load data. Please try again.");
+    setStatus("Couldn't load data. Please try again.");
     console.error(error);
   }
 }
