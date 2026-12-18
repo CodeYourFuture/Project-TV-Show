@@ -60,7 +60,7 @@ footer {
 
 .controls {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   gap: 1.5rem;
   max-width: 1000px;
   margin: 2.5rem auto 1rem;
