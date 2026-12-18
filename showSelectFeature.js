@@ -1,8 +1,8 @@
 import { loadEpisodes } from "./loadEpisodes.js";
 import { makePageForShows } from "./createShowCards.js";
-import { searchShow } from "./searchShowFeature.js";
+import { searchShow } from "./showSearchFeature.js";
 
-export function selectShow(showList) {
+export function setupShowSelector(showList) {
   const selectShow = document.getElementById("show-selector");
   const backToShows = document.getElementById("back-to-shows");
 
@@ -39,6 +39,7 @@ export function selectShow(showList) {
       document.getElementById("episode-controls").hidden = true;
     }
   });
+
   backToShows.addEventListener("click", (event) => {
     event.preventDefault();
 

@@ -1,7 +1,7 @@
 import { makePageForShows } from "./createShowCards.js";
 
 export function searchShow(showList) {
-  const inputSearchBar = document.getElementById("q");
+  const inputSearchBar = document.getElementById("search-input");
 
   inputSearchBar.value = "";
   inputSearchBar.placeholder = "Search TV shows";
