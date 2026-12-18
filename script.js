@@ -59,7 +59,7 @@ function renderEpisodes(episodeList) {
   const cardElem = document.getElementById("cards");
   const episodeCards = episodeList.map(createEpisodeCard);
   cardElem.replaceChildren(...episodeCards);
-  episodeCountElement.textContent = `Got ${episodeList.length} episode(s)`;
+  episodeCountElement.textContent = `Displaying ${episodeList.length} of ${allEpisodes.length} episodes`;
 }
 
 async function handleShowChange() {
