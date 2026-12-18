@@ -2,8 +2,10 @@
   display: none;
   position: sticky;
   top: 0;
-  background-color: rgb(52, 51, 51);
-  color: white;
+  z-index: 10;
+  padding: 18px 22px;
+  background: rgb(28, 34, 36);
+  border-bottom: 1px solid rgb(53, 66, 66);
 }
 #root {
   display: grid;
@@ -47,6 +49,8 @@ img {
   width: 100%;
   max-width: 250px;
   height: auto;
+  aspect-ratio: 210 / 295; /* match your image's real ratio */
+  object-fit: cover;
   margin: 20px auto 0;
 }
 #status-popup {
@@ -62,30 +66,26 @@ img {
   background: rgb(85, 85, 85);
 }
 
-#episode-select {
-  width: 300px;
-  height: 50px;
+select,
+input,
+#back-to-shows {
+  padding: 9px 13px;
+  margin-right: 10px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border: 1px solid rgb(73, 90, 90);
+  background: rgb(43, 53, 54);
+  color: rgb(238, 243, 242);
   font-size: 15px;
-  border-radius: 8px;
-  background-color: rgb(83, 82, 82);
-  color: white;
+  text-decoration: none;
 }
-#search-item {
-  width: 250px;
-  height: 50px;
-  font-size: 15px;
-  border-radius: 8px;
-  background-color: rgb(83, 82, 82);
-  color: white;
+#back-to-shows {
+  margin-left: 30px;
 }
-#show-select {
-  width: 300px;
-  height: 50px;
+#episode-count {
+  color: rgb(214, 224, 222);
   font-size: 15px;
-  border-radius: 8px;
-  border-color: rgb(83, 82, 82);
-  background-color: rgb(83, 82, 82);
-  color: white;
+  white-space: nowrap;
 }
 #home-page h2 {
   color: rgb(255, 255, 255);
@@ -170,11 +170,7 @@ label {
   background-color: rgb(31, 31, 32);
   color: white;
 }
-#back-to-shows {
-  font-size: 1.25em;
-  color: white;
-  float: right;
-}
+
 #search-item::placeholder {
   color: #c1c6cf;
   font-style: italic;
@@ -183,6 +179,7 @@ label {
   color: white;
   font-style: italic;
 }
+
 @media (max-width: 600px) {
   #episode-select,
   #search-item,
@@ -191,6 +188,10 @@ label {
     max-width: 100%;
     box-sizing: border-box;
   }
+  header #episode-count {
+    white-space: normal;
+  }
+
   #root {
     grid-template-columns: 1fr;
   }
