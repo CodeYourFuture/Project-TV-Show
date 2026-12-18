@@ -3,10 +3,10 @@ const rootElement = document.getElementById("root");
 // Cache API requests to avoid fetching the same URL twice.
 const requestCache = new Map();
 
-// Store each show's episode page.
+// Store each show's episode page so its UI state can be reused.
 const episodeViews = new Map();
 
-// Track the latest show request.
+// Track the latest show request to ignore outdated responses.
 let currentShowRequestId = 0;
 
 async function fetchData(url) {
@@ -33,7 +33,6 @@ async function setup() {
     makePageForShows(allShows);
   } catch (error) {
     rootElement.textContent = "Failed to load shows. Please try again later.";
-
     console.error(error);
   }
 }
@@ -44,6 +43,45 @@ function pad(num) {
 
 function episodeCode(episode) {
   return `S${pad(episode.season)}E${pad(episode.number)}`;
+}
+
+// ---------- SHOW CARD ----------
+
+// Create and return one show card.
+function createShowCard(show, onSelect) {
+  const card = document.createElement("article");
+  card.className = "show-card";
+
+  const title = document.createElement("h2");
+  const showButton = document.createElement("button");
+  showButton.className = "show-title";
+  showButton.textContent = show.name;
+  showButton.addEventListener("click", onSelect);
+
+  title.appendChild(showButton);
+  card.appendChild(title);
+
+  if (show.image?.medium) {
+    const image = document.createElement("img");
+    image.src = show.image.medium;
+    image.alt = show.name;
+    card.appendChild(image);
+  }
+
+  const summary = document.createElement("div");
+  summary.className = "summary";
+  summary.innerHTML = show.summary || "No summary available.";
+  card.appendChild(summary);
+
+  const details = document.createElement("p");
+  details.textContent =
+    `Genres: ${(show.genres || []).join(", ") || "Not available"} | ` +
+    `Status: ${show.status || "Not available"} | ` +
+    `Rating: ${show.rating?.average ?? "Not available"} | ` +
+    `Runtime: ${show.runtime ?? "Not available"} minutes`;
+  card.appendChild(details);
+
+  return card;
 }
 
 // ---------- SHOW LISTING ----------
@@ -110,7 +148,7 @@ function makePageForShows(allShows) {
 
   rootElement.append(showsView, episodesView);
 
-  // Select a show from the dropdown.
+  // Open the show selected from the dropdown.
   showSelect.addEventListener("change", () => {
     const selectedShow = allShows.find(
       (show) => String(show.id) === showSelect.value,
@@ -135,48 +173,15 @@ function makePageForShows(allShows) {
     });
 
     showList.innerHTML = "";
-
     count.textContent = `Displaying ${filteredShows.length} of ${allShows.length} shows`;
 
+    // renderShows handles looping; createShowCard builds one card.
     filteredShows.forEach((show) => {
-      const card = document.createElement("article");
-      card.className = "show-card";
-
-      const title = document.createElement("h2");
-
-      const showButton = document.createElement("button");
-      showButton.className = "show-title";
-      showButton.textContent = show.name;
-
-      showButton.addEventListener("click", () => {
+      const card = createShowCard(show, () => {
         showSelect.value = String(show.id);
         openShow(show, showsView, episodesView);
       });
 
-      title.appendChild(showButton);
-      card.appendChild(title);
-
-      if (show.image?.medium) {
-        const image = document.createElement("img");
-        image.src = show.image.medium;
-        image.alt = show.name;
-        card.appendChild(image);
-      }
-
-      const summary = document.createElement("div");
-      summary.className = "summary";
-      summary.innerHTML = show.summary || "No summary available.";
-      card.appendChild(summary);
-
-      const details = document.createElement("p");
-
-      details.textContent =
-        `Genres: ${(show.genres || []).join(", ") || "Not available"} | ` +
-        `Status: ${show.status || "Not available"} | ` +
-        `Rating: ${show.rating?.average ?? "Not available"} | ` +
-        `Runtime: ${show.runtime ?? "Not available"} minutes`;
-
-      card.appendChild(details);
       showList.appendChild(card);
     });
   }
@@ -188,6 +193,39 @@ function makePageForShows(allShows) {
   renderShows();
 }
 
+// ---------- EPISODE CARD ----------
+
+// Create and return one episode card.
+function createEpisodeCard(episode) {
+  const card = document.createElement("article");
+  card.className = "episode-card";
+
+  const title = document.createElement("h2");
+  title.textContent = `${episode.name} — ${episodeCode(episode)}`;
+  card.appendChild(title);
+
+  if (episode.image?.medium) {
+    const image = document.createElement("img");
+    image.src = episode.image.medium;
+    image.alt = episode.name;
+    card.appendChild(image);
+  }
+
+  const summary = document.createElement("div");
+  summary.className = "summary";
+  summary.innerHTML = episode.summary || "No summary available.";
+  card.appendChild(summary);
+
+  const link = document.createElement("a");
+  link.href = episode.url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "View on TVMaze";
+  card.appendChild(link);
+
+  return card;
+}
+
 // ---------- EPISODE LISTING ----------
 
 async function openShow(show, showsView, episodesView) {
@@ -196,9 +234,9 @@ async function openShow(show, showsView, episodesView) {
   showsView.hidden = true;
   episodesView.hidden = false;
 
+  // Reuse the existing episode page and its UI state.
   if (episodeViews.has(show.id)) {
     const existingView = episodeViews.get(show.id);
-
     episodesView.innerHTML = "";
     episodesView.appendChild(existingView);
     return;
@@ -210,6 +248,7 @@ async function openShow(show, showsView, episodesView) {
     const url = `https://api.tvmaze.com/shows/${show.id}/episodes`;
     const episodes = await fetchData(url);
 
+    // Ignore outdated responses if another show was selected.
     if (requestId !== currentShowRequestId) {
       return;
     }
@@ -227,7 +266,6 @@ async function openShow(show, showsView, episodesView) {
 
     episodesView.textContent =
       "Failed to load episodes. Please try again later.";
-
     console.error(error);
   }
 }
@@ -237,14 +275,13 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
 
   const backButton = document.createElement("button");
   backButton.textContent = "← Back to Shows";
-
   backButton.addEventListener("click", () => {
+    // Invalidate any episode request still in progress.
     currentShowRequestId++;
 
     episodesView.hidden = true;
     showsView.hidden = false;
   });
-
   page.appendChild(backButton);
 
   const heading = document.createElement("h1");
@@ -270,7 +307,6 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
     const option = document.createElement("option");
     option.value = String(episode.id);
     option.textContent = `${episodeCode(episode)} - ${episode.name}`;
-
     episodeSelect.appendChild(option);
   });
 
@@ -301,7 +337,11 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
     count.textContent = `Displaying ${filteredEpisodes.length} of ${episodeList.length} episodes`;
 
     list.innerHTML = "";
-    displayEpisodes(filteredEpisodes, list);
+
+    // renderEpisodes handles looping; createEpisodeCard builds one card.
+    filteredEpisodes.forEach((episode) => {
+      list.appendChild(createEpisodeCard(episode));
+    });
   }
 
   searchInput.addEventListener("input", renderEpisodes);
@@ -310,40 +350,6 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
   renderEpisodes();
 
   return page;
-}
-
-function displayEpisodes(episodeList, list) {
-  episodeList.forEach((episode) => {
-    const card = document.createElement("article");
-    card.className = "episode-card";
-
-    const title = document.createElement("h2");
-    title.textContent = `${episode.name} — ${episodeCode(episode)}`;
-
-    card.appendChild(title);
-
-    if (episode.image?.medium) {
-      const image = document.createElement("img");
-      image.src = episode.image.medium;
-      image.alt = episode.name;
-      card.appendChild(image);
-    }
-
-    const summary = document.createElement("div");
-    summary.className = "summary";
-    summary.innerHTML = episode.summary || "No summary available.";
-
-    card.appendChild(summary);
-
-    const link = document.createElement("a");
-    link.href = episode.url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "View on TVMaze";
-
-    card.appendChild(link);
-    list.appendChild(card);
-  });
 }
 
 window.onload = setup;
