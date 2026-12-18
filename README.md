@@ -54,6 +54,8 @@ The data we're going to use comes from a website called TVmaze. For the first fe
 }
 ```
 
+The current app loads TVmaze's show index and fetches episodes when a show is selected. Requests are cached for the current page visit. The index endpoint is paginated, so the dropdown currently contains only the first page of shows.
+
 ## Rules
 
 ### Your website must be accessible and use semantic HTML

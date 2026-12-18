@@ -1,3 +1,443 @@
+/* ==========================================================================
+   Base & Reset
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+/* Stop iOS Safari resizing text when rotating to landscape */
+html {
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	font-family:
+		system-ui,
+		-apple-system,
+		BlinkMacSystemFont,
+		"Segoe UI",
+		Roboto,
+		sans-serif;
+	font-size: 1rem;
+	line-height: 1.5;
+	color: #1e293b;
+	background-color: #f1f5f9;
+	overflow-x: clip;
+}
+
+/* Fallback for browsers that don't support overflow-x: clip */
+@supports not (overflow-x: clip) {
+	body {
+		overflow-x: hidden;
+	}
+}
+
+[hidden] {
+	display: none !important;
+}
+
+img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+}
+
+:focus-visible {
+	outline: 3px solid #2563eb;
+	outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Layout Container & Header
+   ========================================================================== */
+
 #root {
-  color: red;
+	width: 100%;
+	max-width: 1280px;
+	min-width: 0;
+	margin: 0 auto;
+	padding: 1rem;
+}
+
+.shows-view,
+.episodes-view {
+	min-width: 0;
+}
+
+.site-header,
+header {
+	margin-bottom: 1.25rem;
+	padding-bottom: 1rem;
+	border-bottom: 1px solid #cbd5e1;
+}
+
+header h1 {
+	margin: 0 0 0.4rem;
+	font-size: clamp(1.35rem, 3vw, 1.9rem);
+	line-height: 1.2;
+	color: #0f172a;
+	overflow-wrap: anywhere;
+}
+
+header p {
+	margin: 0;
+	font-size: clamp(0.9rem, 1.6vw, 1rem);
+	font-weight: 500;
+	color: #475569;
+}
+
+/* ==========================================================================
+   Navigation & Filter Controls
+   ========================================================================== */
+
+.back-to-shows-link {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	width: 100%;
+	margin-bottom: 0.75rem;
+	padding: 0.55rem 0.9rem;
+	font: inherit;
+	font-size: 0.95rem;
+	font-weight: 600;
+	color: #1d4ed8;
+	background-color: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+	cursor: pointer;
+	transition:
+		background-color 0.15s ease,
+		border-color 0.15s ease;
+}
+
+.back-to-shows-link:hover {
+	background-color: #eff6ff;
+	border-color: #93c5fd;
+}
+
+header label,
+.episode-controls label {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	width: 100%;
+	min-width: 0;
+	margin-bottom: 0.75rem;
+	font-size: 0.925rem;
+	font-weight: 600;
+	color: #334155;
+}
+
+.episode-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	margin-bottom: 1.15rem;
+}
+
+.episode-controls label {
+	margin-bottom: 0;
+}
+
+header input[type="search"],
+.episode-controls input,
+.episode-controls select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0.55rem 0.7rem;
+	font: inherit;
+	font-size: 1rem;
+	color: #0f172a;
+	background-color: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+}
+
+header input[type="search"]:focus,
+.episode-controls input:focus,
+.episode-controls select:focus {
+	outline: none;
+	border-color: #2563eb;
+	box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+.show-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	margin-bottom: 0.75rem;
+}
+
+.show-controls label {
+	margin-bottom: 0;
+}
+
+.show-controls input,
+.show-controls select {
+	width: 100%;
+	max-width: 100%;
+	min-width: 0;
+	min-height: 44px;
+	padding: 0.55rem 0.7rem;
+	font: inherit;
+	font-size: 1rem;
+	color: #0f172a;
+	background-color: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 8px;
+}
+
+@media (min-width: 640px) {
+	.show-controls {
+		flex-direction: row;
+		align-items: flex-end;
+		flex-wrap: wrap;
+		gap: 1rem 1.25rem;
+	}
+
+	.show-controls label {
+		flex: 1 1 240px;
+		max-width: 340px;
+	}
+}
+
+/* ==========================================================================
+   Cards & Grids (Mobile-First: 1 Column)
+   ========================================================================== */
+
+.shows-list,
+.episodes-list,
+.episodes-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: 1rem;
+	min-width: 0;
+}
+
+.show-card,
+.episode-card {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	padding: 1rem;
+	background-color: #ffffff;
+	border: 1px solid #e2e8f0;
+	border-radius: 10px;
+	box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+}
+
+.show-card h2,
+.episode-card h2 {
+	margin: 0 0 0.5rem;
+	font-size: clamp(1.05rem, 1.8vw, 1.2rem);
+	line-height: 1.3;
+	color: #0f172a;
+	overflow-wrap: anywhere;
+}
+
+.show-title-button {
+	padding: 0.15rem 0;
+	font: inherit;
+	font-weight: 700;
+	color: #1d4ed8;
+	background: none;
+	border: none;
+	text-align: left;
+	cursor: pointer;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
+}
+
+.show-title-button:hover {
+	color: #1e40af;
+}
+
+/* Bigger tap target for show titles on touch devices */
+@media (pointer: coarse) {
+	.show-title-button {
+		display: inline-block;
+		min-height: 44px;
+		padding: 0.6rem 0;
+	}
+}
+
+.episode-meta {
+	margin: 0 0 0.75rem;
+	font-size: 0.875rem;
+	font-weight: 600;
+	color: #475569;
+}
+
+.show-card img,
+.episode-card img {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	margin-bottom: 0.85rem;
+	border-radius: 6px;
+	object-fit: cover;
+	background-color: #e2e8f0;
+}
+
+.show-summary,
+.episode-summary {
+	margin: 0 0 0.85rem;
+	font-size: 0.9375rem;
+	line-height: 1.55;
+	color: #334155;
+	overflow-wrap: anywhere;
+}
+
+.show-meta {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: 0.3rem 0.75rem;
+	margin: auto 0 0;
+	padding-top: 0.75rem;
+	border-top: 1px solid #f1f5f9;
+	font-size: 0.875rem;
+}
+
+.show-meta dt {
+	font-weight: 600;
+	color: #64748b;
+}
+
+.show-meta dd {
+	margin: 0;
+	font-weight: 500;
+	color: #0f172a;
+	overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Status Messages & Footer
+   ========================================================================== */
+
+.status-message {
+	padding: 1rem 1.15rem;
+	background-color: #ffffff;
+	border: 1px solid #cbd5e1;
+	border-radius: 10px;
+	color: #334155;
+	overflow-wrap: anywhere;
+}
+
+.error-message {
+	color: #991b1b;
+	background-color: #fef2f2;
+	border-color: #fca5a5;
+}
+
+.attribution-footer,
+.site-footer {
+	margin-top: 2.25rem;
+	padding: 1.25rem 0 0.5rem;
+	border-top: 1px solid #cbd5e1;
+	text-align: center;
+	font-size: 0.875rem;
+	color: #475569;
+	overflow-wrap: anywhere;
+}
+
+.attribution-footer a,
+.site-footer a {
+	display: inline-block;
+	padding: 0.25rem;
+	font-weight: 600;
+	color: #1d4ed8;
+	text-decoration: underline;
+}
+
+/* ==========================================================================
+   Breakpoints
+   ========================================================================== */
+
+/* Small mobile */
+@media (max-width: 380px) {
+	.show-meta {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 0.15rem;
+	}
+
+	.show-meta dd {
+		margin-bottom: 0.45rem;
+	}
+}
+
+/* Large phones / small tablets */
+@media (min-width: 480px) and (max-width: 639px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1rem;
+	}
+}
+
+/* Tablet and up (2 columns) */
+@media (min-width: 640px) {
+	#root {
+		padding: 1.5rem;
+	}
+
+	.back-to-shows-link {
+		width: auto;
+	}
+
+	header label {
+		max-width: 380px;
+	}
+
+	.episode-controls {
+		flex-direction: row;
+		align-items: flex-end;
+		flex-wrap: wrap;
+		gap: 1rem 1.25rem;
+	}
+
+	.episode-controls label {
+		flex: 1 1 240px;
+		max-width: 340px;
+	}
+
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 1.25rem;
+	}
+
+	.show-card,
+	.episode-card {
+		padding: 1.15rem;
+	}
+}
+
+/* Laptop / small desktop (3 columns) */
+@media (min-width: 1024px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.35rem;
+	}
+}
+
+/* Wide desktop (4 columns) */
+@media (min-width: 1200px) {
+	.shows-list,
+	.episodes-list,
+	.episodes-grid {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 1.5rem;
+	}
 }
