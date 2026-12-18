@@ -1,12 +1,12 @@
 const rootElement = document.getElementById("root");
 
-// Store each API request so the same URL is never fetched twice.
+// Cache API requests to avoid fetching the same URL twice.
 const requestCache = new Map();
 
-// Store the episode page for each show.
+// Store each show's episode page.
 const episodeViews = new Map();
 
-// Identify the latest show request to prevent stale responses.
+// Track the latest show request.
 let currentShowRequestId = 0;
 
 async function fetchData(url) {
@@ -58,10 +58,43 @@ function makePageForShows(allShows) {
   heading.textContent = "TV Shows";
   showsView.appendChild(heading);
 
+  // Create the show selector.
+  const showLabel = document.createElement("label");
+  showLabel.htmlFor = "show-select";
+  showLabel.textContent = "Choose a TV show:";
+
+  const showSelect = document.createElement("select");
+  showSelect.id = "show-select";
+
+  const defaultOption = document.createElement("option");
+  defaultOption.value = "";
+  defaultOption.textContent = "Select a show";
+  showSelect.appendChild(defaultOption);
+
+  // Sort shows alphabetically, ignoring letter case.
+  const sortedShows = [...allShows].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, {
+      sensitivity: "base",
+    }),
+  );
+
+  sortedShows.forEach((show) => {
+    const option = document.createElement("option");
+    option.value = String(show.id);
+    option.textContent = show.name;
+    showSelect.appendChild(option);
+  });
+
+  showsView.append(showLabel, showSelect);
+
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.id = "show-search";
   searchInput.placeholder = "Search shows by name, genre or summary...";
+  searchInput.setAttribute(
+    "aria-label",
+    "Search shows by name, genre or summary",
+  );
   showsView.appendChild(searchInput);
 
   const count = document.createElement("p");
@@ -77,24 +110,29 @@ function makePageForShows(allShows) {
 
   rootElement.append(showsView, episodesView);
 
-  function renderShows(searchTerm = "") {
-    const filteredShows = allShows
-      .filter((show) => {
-        const searchableText = [
-          show.name,
-          (show.genres || []).join(" "),
-          show.summary || "",
-        ]
-          .join(" ")
-          .toLowerCase();
+  // Select a show from the dropdown.
+  showSelect.addEventListener("change", () => {
+    const selectedShow = allShows.find(
+      (show) => String(show.id) === showSelect.value,
+    );
 
-        return searchableText.includes(searchTerm);
-      })
-      .sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-          sensitivity: "base",
-        }),
-      );
+    if (selectedShow) {
+      openShow(selectedShow, showsView, episodesView);
+    }
+  });
+
+  function renderShows(searchTerm = "") {
+    const filteredShows = sortedShows.filter((show) => {
+      const searchableText = [
+        show.name,
+        (show.genres || []).join(" "),
+        show.summary || "",
+      ]
+        .join(" ")
+        .toLowerCase();
+
+      return searchableText.includes(searchTerm);
+    });
 
     showList.innerHTML = "";
 
@@ -111,6 +149,7 @@ function makePageForShows(allShows) {
       showButton.textContent = show.name;
 
       showButton.addEventListener("click", () => {
+        showSelect.value = String(show.id);
         openShow(show, showsView, episodesView);
       });
 
@@ -152,13 +191,11 @@ function makePageForShows(allShows) {
 // ---------- EPISODE LISTING ----------
 
 async function openShow(show, showsView, episodesView) {
-  // Create a new ID for this show request.
   const requestId = ++currentShowRequestId;
 
   showsView.hidden = true;
   episodesView.hidden = false;
 
-  // If this show's page already exists, show it without rebuilding it.
   if (episodeViews.has(show.id)) {
     const existingView = episodeViews.get(show.id);
 
@@ -173,7 +210,6 @@ async function openShow(show, showsView, episodesView) {
     const url = `https://api.tvmaze.com/shows/${show.id}/episodes`;
     const episodes = await fetchData(url);
 
-    // Ignore this response if another show was selected meanwhile.
     if (requestId !== currentShowRequestId) {
       return;
     }
@@ -185,7 +221,6 @@ async function openShow(show, showsView, episodesView) {
     episodesView.innerHTML = "";
     episodesView.appendChild(page);
   } catch (error) {
-    // Ignore errors belonging to an older request.
     if (requestId !== currentShowRequestId) {
       return;
     }
@@ -204,7 +239,6 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
   backButton.textContent = "← Back to Shows";
 
   backButton.addEventListener("click", () => {
-    // Invalidate any request that might still be in progress.
     currentShowRequestId++;
 
     episodesView.hidden = true;
@@ -220,15 +254,18 @@ function makePageForEpisodes(episodeList, show, showsView, episodesView) {
   const searchInput = document.createElement("input");
   searchInput.type = "text";
   searchInput.placeholder = "Search episodes...";
+  searchInput.setAttribute("aria-label", "Search episodes");
   page.appendChild(searchInput);
 
   const episodeSelect = document.createElement("select");
+  episodeSelect.setAttribute("aria-label", "Choose an episode");
 
   const allOption = document.createElement("option");
   allOption.value = "all";
   allOption.textContent = "All Episodes";
   episodeSelect.appendChild(allOption);
 
+  // Keep episodes in their original TVMaze order.
   episodeList.forEach((episode) => {
     const option = document.createElement("option");
     option.value = String(episode.id);
