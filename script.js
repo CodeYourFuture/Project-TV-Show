@@ -1,33 +1,36 @@
 import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
-import { populateSelect } from "./select.js";
-import { getAllEpisodes } from "./episodes.js";
+import { populateSelect, populateShowSelect } from "./select.js";
+import { getAllEpisodes, getShows } from "./episodes.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
+const showSelect = document.getElementById("show-select");
 let allEpisodes = [];
+let shows = [];
+let currentShowId = null;
 
 async function setup() {
   const episodeCountElement = document.getElementById("episode-count");
 
-  episodeCountElement.textContent = "Loading episodes...";
+  episodeCountElement.textContent = "Loading shows...";
+  showSelect.disabled = true;
   searchInput.disabled = true;
   jumpSelect.disabled = true;
 
   try {
-    allEpisodes = await getAllEpisodes();
+    shows = await getShows();
+    populateShowSelect(shows, showSelect);
 
-    renderEpisodes(allEpisodes);
-    populateSelect(allEpisodes, jumpSelect);
-
+    showSelect.addEventListener("change", handleShowChange);
     searchInput.addEventListener("input", handleSearch);
     jumpSelect.addEventListener("change", handleJump);
 
-    searchInput.disabled = false;
-    jumpSelect.disabled = false;
+    showSelect.disabled = false;
+    episodeCountElement.textContent = "Pick a show to see its episodes.";
   } catch (error) {
     episodeCountElement.textContent =
-      "Unable to load episodes. Please refresh the page to try again.";
+      "Unable to load shows. Please refresh the page to try again.";
 
     console.error(error);
   }
@@ -42,10 +45,10 @@ function handleSearch() {
 function handleJump() {
   if (jumpSelect.value === "") return;
 
-  const chosenId = jumpSelect.value; // save it first
+  const chosenId = jumpSelect.value;
   searchInput.value = "";
   renderEpisodes(allEpisodes);
-  jumpSelect.value = chosenId; // keep the selection visible
+  jumpSelect.value = chosenId;
 
   const target = document.getElementById(`episode-${chosenId}`);
   if (target) {
@@ -59,6 +62,38 @@ function renderEpisodes(episodeList) {
   const episodeCards = episodeList.map(createEpisodeCard);
   cardElem.replaceChildren(...episodeCards);
   numOfEpisodesElem.textContent = `Got ${episodeList.length} episode(s)`;
+}
+
+async function handleShowChange() {
+  const showId = showSelect.value;
+  currentShowId = showId;
+  const episodeCountElement = document.getElementById("episode-count");
+
+  searchInput.value = "";
+  searchInput.disabled = true;
+  jumpSelect.disabled = true;
+  allEpisodes = [];
+  renderEpisodes(allEpisodes);
+  populateSelect(allEpisodes, jumpSelect);
+  episodeCountElement.textContent = "Loading episodes...";
+
+  try {
+    const episodes = await getAllEpisodes(showId);
+    if (showId !== currentShowId) return;
+
+    allEpisodes = episodes;
+    renderEpisodes(allEpisodes);
+    populateSelect(allEpisodes, jumpSelect);
+
+    searchInput.disabled = false;
+    jumpSelect.disabled = false;
+  } catch (error) {
+    if (showId !== currentShowId) return;
+    episodeCountElement.textContent =
+      "Unable to load episodes. Please refresh the page to try again.";
+
+    console.error(error);
+  }
 }
 
 window.onload = setup;
