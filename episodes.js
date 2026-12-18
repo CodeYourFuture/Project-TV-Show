@@ -19,3 +19,7 @@ export function getAllEpisodes(showId) {
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
   return fetchOnce(url);
 }
+
+export function getShows() {
+  return fetchOnce("https://api.tvmaze.com/shows");
+}
