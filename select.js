@@ -1,44 +1,49 @@
 import { formatEpisodeCode } from "./createEpisodeCard.js";
 
-function createOption(episode) {
+function createOption(value, text) {
   const option = document.createElement("option");
-  option.value = episode.id;
-  option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+  option.value = value;
+  option.textContent = text;
   return option;
 }
 
-export function populateSelect(episodeList, jumpSelect) {
-  jumpSelect.replaceChildren();
+function populateSelector(
+  selector,
+  items,
+  defaultText,
+  formatOptionText,
+  disableDefault = false,
+) {
+  selector.replaceChildren();
+  const defaultOption = createOption("", defaultText);
+  defaultOption.selected = true;
+  defaultOption.disabled = disableDefault;
+  selector.appendChild(defaultOption);
 
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Jump to...";
-  jumpSelect.appendChild(placeholder);
-
-  for (const episode of episodeList) {
-    const option = createOption(episode);
-    jumpSelect.appendChild(option);
+  for (const item of items) {
+    const option = createOption(item.id, formatOptionText(item));
+    selector.appendChild(option);
   }
 }
 
+export function populateEpisodeSelect(episodeList, jumpSelect) {
+  populateSelector(
+    jumpSelect,
+    episodeList,
+    "Jump to...",
+    (episode) => `${formatEpisodeCode(episode)} - ${episode.name}`,
+  );
+}
+
 export function populateShowSelect(shows, showSelect) {
-  showSelect.replaceChildren();
-
-  const placeholder = document.createElement("option");
-  placeholder.value = "";
-  placeholder.textContent = "Pick a show";
-  placeholder.selected = true;
-  placeholder.disabled = true;
-  showSelect.appendChild(placeholder);
-
   const sortedShows = [...shows].sort((a, b) =>
     a.name.toLowerCase().localeCompare(b.name.toLowerCase()),
   );
-
-  for (const show of sortedShows) {
-    const option = document.createElement("option");
-    option.value = show.id;
-    option.textContent = show.name;
-    showSelect.appendChild(option);
-  }
+  populateSelector(
+    showSelect,
+    sortedShows,
+    "Pick a show",
+    (show) => show.name,
+    true,
+  );
 }

@@ -1,6 +1,6 @@
 import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
-import { populateSelect, populateShowSelect } from "./select.js";
+import { populateEpisodeSelect, populateShowSelect } from "./select.js";
 import { getAllEpisodes, getShows } from "./episodes.js";
 
 const searchInput = document.getElementById("search-input");
@@ -59,7 +59,7 @@ function renderEpisodes(episodeList) {
   const cardElem = document.getElementById("cards");
   const episodeCards = episodeList.map(createEpisodeCard);
   cardElem.replaceChildren(...episodeCards);
-  numOfEpisodesElem.textContent = `Got ${episodeList.length} episode(s)`;
+  episodeCountElement.textContent = `Got ${episodeList.length} episode(s)`;
 }
 
 async function handleShowChange() {
@@ -71,7 +71,7 @@ async function handleShowChange() {
   jumpSelect.disabled = true;
   allEpisodes = [];
   renderEpisodes(allEpisodes);
-  populateSelect(allEpisodes, jumpSelect);
+  populateEpisodeSelect(allEpisodes, jumpSelect);
   episodeCountElement.textContent = "Loading episodes...";
 
   try {
@@ -80,7 +80,7 @@ async function handleShowChange() {
 
     allEpisodes = episodes;
     renderEpisodes(allEpisodes);
-    populateSelect(allEpisodes, jumpSelect);
+    populateEpisodeSelect(allEpisodes, jumpSelect);
 
     searchInput.disabled = false;
     jumpSelect.disabled = false;
