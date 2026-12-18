@@ -1,3 +1,22 @@
-#root {
-  color: red;
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1em;
+}
+
+section {
+  border: solid;
+  border-radius: 25px;
+  padding: 1em;
+  text-align: center;
+}
+
+section img {
+  max-width: 100%;
+  height: auto;
+}
+
+#searchbar {
+  display: flex;
+  gap: 1rem;
 }
