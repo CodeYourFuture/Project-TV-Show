@@ -7,6 +7,7 @@
   <body>
     <h1>Level 100 checks</h1>
     <p id="result">Running checks...</p>
+    <script src="browser-check-utils.js"></script>
     <script>
       const shows = [
         {
@@ -35,6 +36,14 @@
           season: 1,
           number: 2,
           image: null,
+          summary: "<p> </p>",
+        },
+        {
+          id: 12,
+          name: "Behind the Scenes",
+          season: 1,
+          number: null,
+          image: null,
           summary: null,
         },
       ];
@@ -43,38 +52,7 @@
         "https://api.tvmaze.com/shows/82/episodes": episodes,
       };
 
-      function waitFor(document, condition, description) {
-        return new Promise((resolve, reject) => {
-          const observer = new MutationObserver(check);
-          const timeout = setTimeout(() => {
-            observer.disconnect();
-            reject(new Error(`Timed out waiting for ${description}.`));
-          }, 5000);
-
-          function check() {
-            const value = condition();
-            if (value) {
-              clearTimeout(timeout);
-              observer.disconnect();
-              resolve(value);
-            }
-          }
-
-          observer.observe(document.documentElement, {
-            childList: true,
-            subtree: true,
-            attributes: true,
-            characterData: true,
-          });
-          check();
-        });
-      }
-
-      function requireCheck(condition, message) {
-        if (!condition) {
-          throw new Error(message);
-        }
-      }
+      const {waitFor, requireCheck} = window.BrowserCheckUtils;
 
       async function runChecks() {
         const result = document.getElementById("result");
@@ -133,6 +111,9 @@
             page,
             () => {
               const status = page.getElementById("app-status");
+              if (!status) {
+                return null;
+              }
               if (status.textContent.includes("Loading episodes")) {
                 return null;
               }
@@ -149,7 +130,9 @@
 
           for (const [index, episode] of episodes.entries()) {
             const card = cards[index];
-            const code = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+            const code = episode.number == null
+              ? `S${String(episode.season).padStart(2, "0")}ESpecial-${episode.id}`
+              : `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
             const title = card.querySelector("h2");
             requireCheck(title && title.textContent === episode.name, `Episode ${index + 1} is missing the expected name.`);
 
@@ -164,9 +147,10 @@
               requireCheck(card.textContent.includes("Image not available"), `Episode ${index + 1} is missing its image fallback.`);
             }
 
-            const expectedSummary = episode.summary
-              ? new DOMParser().parseFromString(episode.summary, "text/html").body.textContent
-              : "Summary not available";
+            const parsedSummary = episode.summary
+              ? new DOMParser().parseFromString(episode.summary, "text/html").body.textContent.trim()
+              : "";
+            const expectedSummary = parsedSummary || "Summary not available";
             const summary = card.querySelector(".episode-summary");
             requireCheck(summary && summary.textContent === expectedSummary, `Episode ${index + 1} has an incorrect summary.`);
           }
