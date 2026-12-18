@@ -7,9 +7,9 @@
 }
 #root {
   display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 15px;
-  padding: 40px;
+  padding: 20px;
   margin: 0 auto;
   background-color: rgb(24, 24, 24);
 }
@@ -17,11 +17,10 @@
   box-sizing: border-box;
 }
 .episode-card {
-  max-width: 100%;
-  border: 1px solid rgb(57, 55, 55);
-  border-style: ridge;
+  width: 100%;
+  border: 1px ridge rgb(57, 55, 55);
   border-radius: 5px;
-  padding: 0 20px 20px 20px;
+  padding: 0 20px 20px;
   text-align: center;
   margin: 20px;
   background-color: rgb(40, 53, 53);
@@ -44,9 +43,11 @@ h3 {
   font-size: 25px;
 }
 img {
+  display: block;
   width: 100%;
   max-width: 250px;
-  margin: 20px 20px 0px 20px;
+  height: auto;
+  margin: 20px auto 0;
 }
 #status-popup {
   display: none;
@@ -58,20 +59,10 @@ img {
   color: rgb(21, 240, 35);
   font-size: 35px;
   border-radius: 8px;
-}
-#status-popup.loading {
-  display: block;
   background: rgb(85, 85, 85);
 }
-#status-popup.success {
-  display: block;
-  background: rgb(85, 85, 85);
-}
-#status-popup.error {
-  display: block;
-  background: rgb(85, 85, 85);
-}
-#episode-selector {
+
+#episode-select {
   width: 300px;
   height: 50px;
   font-size: 15px;
@@ -87,7 +78,7 @@ img {
   background-color: rgb(83, 82, 82);
   color: white;
 }
-#show-selector {
+#show-select {
   width: 300px;
   height: 50px;
   font-size: 15px;
@@ -124,8 +115,11 @@ label {
 
 .show-info {
   display: grid;
-  grid-template-columns: 300px 1fr 300px;
-  gap: 30px;
+  grid-template-columns: minmax(180px, 1fr) minmax(250px, 2fr) minmax(
+      180px,
+      1fr
+    );
+  gap: 20px;
   align-items: start;
 }
 .show-name {
@@ -133,22 +127,23 @@ label {
 }
 .show-image {
   width: 100%;
+  max-width: 250px;
+  height: auto;
 }
 .show-summary {
   margin: 0;
 }
 .show-details {
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 10px;
   background: rgb(45, 45, 45);
-  border: 1px solid rgb(54, 54, 54);
+  border: 1px ridge rgb(54, 54, 54);
   border-radius: 8px;
-  padding: 12px;
   color: white;
   font-size: 18px;
   font-style: italic;
-}
-#back-to-shows {
-  float: right;
 }
 #search-show {
   display: inline-block;
@@ -161,7 +156,7 @@ label {
   background-color: rgb(83, 82, 82);
   border-radius: 8px;
 }
-#home-show-selector {
+#home-show-select {
   width: 250px;
   height: 50px;
   font-size: 20px;
@@ -178,6 +173,7 @@ label {
 #back-to-shows {
   font-size: 1.25em;
   color: white;
+  float: right;
 }
 #search-item::placeholder {
   color: #c1c6cf;
@@ -186,4 +182,48 @@ label {
 #search-show::placeholder {
   color: white;
   font-style: italic;
+}
+@media (max-width: 600px) {
+  #episode-select,
+  #search-item,
+  #show-select {
+    width: 100px;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  #root {
+    grid-template-columns: 1fr;
+  }
+  #home-show-select {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+  }
+  #home-page {
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+  }
+  .show-info {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+  .show-image {
+    max-width: 100px;
+  }
+  #show-card {
+    padding: 10px;
+  }
+  #home-page span,
+  label {
+    font-size: 16px;
+  }
+  #top-section {
+    padding: 10px;
+  }
+  #show-detail {
+    font-size: 15px;
+    padding: 10px;
+    overflow-wrap: break-word;
+  }
 }
