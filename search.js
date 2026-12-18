@@ -1,7 +1,11 @@
+function stripTags(html) {
+  return html.replace(/<[^>]+>/g, "");
+}
+
 function matchesSearchTerm(episode, searchTerm) {
   const episodeName = (episode.name || "").toLowerCase();
 
-  const episodeSummary = (episode.summary || "").toLowerCase();
+  const episodeSummary = stripTags(episode.summary || "").toLowerCase();
   return (
     episodeName.includes(searchTerm) || episodeSummary.includes(searchTerm)
   );
@@ -16,7 +20,7 @@ export function filterEpisodes(episodes, searchTerm) {
 
 function matchesShowSearch(show, searchTerm) {
   const showName = (show.name || "").toLowerCase();
-  const showSummary = (show.summary || "").toLowerCase();
+  const showSummary = stripTags(show.summary || "").toLowerCase();
   const showGenres = (show.genres || []).join(" ").toLowerCase();
 
   return (

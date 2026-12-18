@@ -23,6 +23,9 @@ let allEpisodes = [];
 let currentShowId = null;
 let allShows = [];
 
+function stripTags(html) {
+  return html.replace(/<[^>]+>/g, "");
+}
 function showShowsView() {
   episodesView.hidden = true;
   showsView.hidden = false;
