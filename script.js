@@ -4,6 +4,7 @@ import { filterEpisodes } from "./search.js";
 import { getCountText } from "./count.js";
 import { getEpisodes, getShows } from "./api.js";
 import { sortShows } from "./sortShows.js";
+import { createShowCard } from "./showCard.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
@@ -14,6 +15,7 @@ const statusLine = document.getElementById("status");
 const showsView = document.querySelector("#shows-view");
 const episodesView = document.querySelector("#episodes-view");
 const backButton = document.querySelector("#back-button");
+const showsContainer = document.getElementById("shows-container");
 
 let allEpisodes = [];
 let currentShowId = null;
@@ -30,6 +32,14 @@ function showEpisodesView() {
 
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
+}
+
+function renderShows(shows) {
+  const showCards = shows.map((show) =>
+    createShowCard(show, () => openShow(String(show.id))),
+  );
+
+  showsContainer.replaceChildren(...showCards);
 }
 
 function setCount(text) {
@@ -120,8 +130,10 @@ async function setup() {
   setStatus("Loading shows...");
 
   try {
-    const shows = await getShows();
-    populateShowSelector(sortShows(shows), showSelector);
+    const shows = sortShows(await getShows());
+
+    populateShowSelector(shows, showSelector);
+    renderShows(shows);
   } catch (error) {
     setStatus("Couldn't load shows. Please refresh the page and try again.");
     console.error(error);

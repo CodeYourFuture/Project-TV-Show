@@ -19,7 +19,24 @@
             <select id="show-select" disabled></select>
           </div>
         </div>
+
+        <div id="shows-container"></div>
       </section>
+
+      <template id="show-card">
+        <section class="show-card" role="button" tabindex="0">
+          <h3 class="name"></h3>
+
+          <img class="image" src="" alt="Show poster" />
+
+          <div class="summary"></div>
+
+          <p class="genres"></p>
+          <p class="status"></p>
+          <p class="rating"></p>
+          <p class="runtime"></p>
+        </section>
+      </template>
 
       <section id="episodes-view" hidden>
         <button type="button" id="back-button">← Back to all shows</button>

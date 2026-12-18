@@ -103,3 +103,44 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+#shows-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+
+#shows-container .show-card {
+  box-sizing: border-box;
+  border: 1px solid black;
+  background: #f7efe6;
+  flex: 1 1 250px;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+#shows-container .show-card:focus {
+  outline: 3px solid #555;
+  outline-offset: 3px;
+}
+
+#shows-container .image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#shows-container .name,
+#shows-container .summary {
+  text-align: center;
+}
+
+#shows-container .genres,
+#shows-container .status,
+#shows-container .rating,
+#shows-container .runtime {
+  margin: 0.5rem 0;
+}
