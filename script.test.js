@@ -171,7 +171,7 @@ test("sorts show cards and selector options alphabetically without case sensitiv
 	await page.setup();
 	assert.deepEqual(
 		find((element) => element.classList.contains("show-card")).map(
-			(card) => card.children[0].textContent,
+			(card) => card.children.find((element) => element.tagName === "h3").textContent,
 		),
 		["bravo", "Zulu"],
 	);
@@ -179,6 +179,40 @@ test("sorts show cards and selector options alphabetically without case sensitiv
 		document.getElementById("show-selector").children.map((option) => option.textContent),
 		["bravo", "Zulu"],
 	);
+});
+
+test("clears the loading status after the show list loads", async () => {
+	const {page, appStatus} = createPage(async () => response(shows));
+	await page.setup();
+	assert.equal(appStatus.textContent, "");
+	assert.equal(appStatus.attributes.role, "status");
+	assert.equal(appStatus.attributes["aria-live"], "polite");
+});
+
+test("handles empty summaries and TVmaze specials", async () => {
+	const emptySummary = {
+		...shows[0],
+		id: 3,
+		name: "Empty",
+		summary: "<p> </p>",
+	};
+	const {page, root, document, find, fire} = createPage(async (url) =>
+		response(url === showsUrl ? [emptySummary] : [
+			{...episodes[0], number: null, id: 12, name: "Behind the Scenes"},
+		]),
+	);
+	await page.setup();
+	const emptyCard = find((element) =>
+		element.classList.contains("show-card") &&
+		element.textContent.includes("Empty"),
+	)[0];
+	assert.equal(emptyCard.children.find((element) => element.tagName === "p").textContent, "Summary not available");
+
+	await fire(find((element) => element.tagName === "button" && element.textContent === "Empty")[0], "click");
+	const specialCard = document.getElementById("S01ESpecial-12");
+	assert.ok(specialCard);
+	assert.doesNotMatch(specialCard.textContent, /null/);
+	assert.match(root.textContent, /Summary not available/);
 });
 
 test("opens episodes, keeps episode controls working, and returns to shows without refetching", async () => {
@@ -257,6 +291,7 @@ test("shows an accessible error if the show list cannot load", async () => {
 	await page.setup();
 	assert.match(appStatus.textContent, /could not be loaded/i);
 	assert.equal(appStatus.attributes.role, "alert");
+	assert.equal(appStatus.attributes["aria-live"], "assertive");
 });
 
 test("shows an error and does not refetch a failed episode URL during the visit", async () => {

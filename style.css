@@ -39,29 +39,23 @@ h1 {
   max-height: 18rem;
 }
 
-.show-link {
+.show-link,
+.back-to-shows {
   padding: 0;
   border: 0;
   background: none;
   color: #004b91;
   font: inherit;
-  text-align: left;
   text-decoration: underline;
   cursor: pointer;
 }
 
-#back-to-shows {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: #004b91;
-  font: inherit;
-  text-decoration: underline;
-  cursor: pointer;
+.show-link {
+  text-align: left;
 }
 
 .show-link:focus-visible,
-#back-to-shows:focus-visible,
+.back-to-shows:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {

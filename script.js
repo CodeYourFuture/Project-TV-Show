@@ -11,6 +11,9 @@ function createStatusMessage(text, role) {
 
 function showMessage(text, role) {
 	const status = document.getElementById("app-status");
+	if (!status) {
+		return;
+	}
 	status.setAttribute("role", role);
 	status.setAttribute("aria-live", role === "alert" ? "assertive" : "polite");
 	status.textContent = text;
@@ -18,6 +21,9 @@ function showMessage(text, role) {
 
 function clearStatusMessage() {
 	const status = document.getElementById("app-status");
+	if (!status) {
+		return;
+	}
 	status.setAttribute("role", "status");
 	status.setAttribute("aria-live", "polite");
 	status.textContent = "";
@@ -68,6 +74,9 @@ async function fetchEpisodesForShow(showId) {
 
 function formatEpisodeCode(episode) {
 	const season = String(episode.season).padStart(2, "0");
+	if (episode.number == null) {
+		return `S${season}ESpecial-${episode.id}`;
+	}
 	const number = String(episode.number).padStart(2, "0");
 	return `S${season}E${number}`;
 }
@@ -77,7 +86,7 @@ function extractPlainText(htmlString) {
 		return "";
 	}
 	const parsed = new DOMParser().parseFromString(htmlString, "text/html");
-	return parsed.body.textContent || "";
+	return (parsed.body.textContent || "").trim();
 }
 
 function createShowCard(show, onSelect) {
@@ -243,14 +252,7 @@ function filterEpisodesByQuery(episodes, query) {
 	});
 }
 
-function initializePage(shows) {
-	const rootElem = document.getElementById("root");
-	rootElem.replaceChildren();
-	clearStatusMessage();
-
-	let currentShowEpisodes = [];
-	let activeRequest = 0;
-
+function createShowsView(shows, onSelect) {
 	const showsView = document.createElement("section");
 	showsView.id = "shows-view";
 	const showsHeading = document.createElement("h2");
@@ -270,21 +272,6 @@ function initializePage(shows) {
 	showsList.id = "shows-list";
 	showsList.className = "show-list";
 
-	const episodesView = document.createElement("section");
-	episodesView.id = "episodes-view";
-	episodesView.hidden = true;
-	const backButton = document.createElement("button");
-	backButton.type = "button";
-	backButton.id = "back-to-shows";
-	backButton.textContent = "Back to shows";
-	backButton.addEventListener("click", () => {
-		activeRequest += 1;
-		episodesView.hidden = true;
-		showsView.hidden = false;
-		clearStatusMessage();
-		showSearch.focus();
-	});
-
 	function renderShows(query) {
 		const matches = filterShowsByQuery(shows, query);
 		showCount.textContent = `Displaying ${matches.length}/${shows.length} show(s)`;
@@ -293,11 +280,43 @@ function initializePage(shows) {
 			return;
 		}
 		showsList.replaceChildren(
-			...matches.map((show) => createShowCard(show, handleShowChange)),
+			...matches.map((show) => createShowCard(show, onSelect)),
 		);
 	}
 	showSearch.addEventListener("input", (event) => renderShows(event.target.value));
 	showsView.append(showsHeading, showSearchLabel, showSearch, showCount, showsList);
+	renderShows("");
+	return {showsView, showSearch, renderShows};
+}
+
+function createEpisodesView(onBack) {
+	const episodesView = document.createElement("section");
+	episodesView.id = "episodes-view";
+	episodesView.hidden = true;
+	const backButton = document.createElement("button");
+	backButton.type = "button";
+	backButton.id = "back-to-shows";
+	backButton.className = "back-to-shows";
+	backButton.textContent = "Back to shows";
+	backButton.addEventListener("click", onBack);
+	return {episodesView, backButton};
+}
+
+function initializePage(shows) {
+	const rootElem = document.getElementById("root");
+	rootElem.replaceChildren();
+	clearStatusMessage();
+
+	let currentShowEpisodes = [];
+	let activeRequest = 0;
+
+	const {episodesView, backButton} = createEpisodesView(() => {
+		activeRequest += 1;
+		episodesView.hidden = true;
+		showsView.hidden = false;
+		clearStatusMessage();
+		showSearch.focus();
+	});
 
 	const controls = document.createElement("div");
 	controls.className = "controls";
@@ -403,8 +422,9 @@ function initializePage(shows) {
 	}
 	controls.append(count);
 	episodesView.append(backButton, controls, list);
+
+	const {showsView, showSearch} = createShowsView(shows, handleShowChange);
 	rootElem.append(showsView, episodesView);
-	renderShows("");
 }
 
 async function setup() {
