@@ -170,17 +170,24 @@ function createAttributionFooter() {
 	footer.append(text);
 	return footer;
 }
-
 function createShowsContainer() {
 	const template = document.createElement("template");
 	template.innerHTML = `
 		<section class="shows-view" aria-label="Shows listing">
 			<header>
 				<h1>TV Shows</h1>
-				<label>
-					Search shows
-					<input type="search" data-show-search />
-				</label>
+				<div class="show-controls">
+					<label>
+						Search shows
+						<input type="search" data-show-search />
+					</label>
+					<label>
+						Select a show
+						<select data-show-select>
+							<option value="">Choose a show</option>
+						</select>
+					</label>
+				</div>
 				<p role="status" data-shows-count></p>
 			</header>
 			<div data-shows-status></div>
@@ -189,9 +196,14 @@ function createShowsContainer() {
 	`;
 
 	const view = template.content.firstElementChild;
+	const select = view.querySelector("[data-show-select]");
+	const defaultOption = select.querySelector("option");
+
 	return {
 		view,
 		searchInput: view.querySelector("[data-show-search]"),
+		select,
+		defaultOption,
 		countDisplay: view.querySelector("[data-shows-count]"),
 		statusRoot: view.querySelector("[data-shows-status]"),
 		grid: view.querySelector("[data-shows-grid]"),
