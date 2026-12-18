@@ -59,16 +59,21 @@ async function loadEpisodes(showId) {
   setStatus("Loading episodes...");
   searchInput.value = "";
 
-  allEpisodes = await getEpisodes(showId);
+  try {
+    allEpisodes = await getEpisodes(showId);
+  } catch (error) {
+    setStatus("Couldn't load episodes. Please try again.");
+    console.error(error);
+    return;
+  }
+
   setStatus("");
   populateEpisodeSelector(allEpisodes, episodeSelector);
   updatePage(allEpisodes);
-
   setControlsDisabled(false);
 }
 
 function handleSearchInput() {
-  // rebuilding the options also puts the select back on "All episodes"
   const matches = filterEpisodes(allEpisodes, searchInput.value);
   populateEpisodeSelector(matches, episodeSelector);
   updatePage(matches);
@@ -80,41 +85,26 @@ function handleEpisodeChange() {
 }
 
 async function handleShowChange() {
-  try {
-    const showId = showSelector.value;
-    if (showId === "") {
-      return;
-    }
-    showSelector.disabled = true;
-
-    await loadEpisodes(showId);
-  } catch (error) {
-    setStatus("Couldn't load data. Please try again.");
-    console.error(error);
-  } finally {
-    showSelector.disabled = false;
-  }
+  showSelector.disabled = true;
+  await loadEpisodes(showSelector.value);
+  showSelector.disabled = false;
 }
 
 async function setup() {
   setStatus("Loading shows...");
+  setControlsDisabled(true);
 
   try {
-    setControlsDisabled(true);
-
     const shows = await getShows();
-    const sortedShows = sortShows(shows);
-    populateShowSelector(sortedShows, showSelector);
-    showSelector.value = "82";
-    try {
-      await loadEpisodes(showSelector.value);
-    } finally {
-      showSelector.disabled = false;
-    }
+    populateShowSelector(sortShows(shows), showSelector);
   } catch (error) {
-    setStatus("Couldn't load data. Please try again.");
+    setStatus("Couldn't load shows. Please refresh the page and try again.");
     console.error(error);
+    return;
   }
+
+  showSelector.value = "82";
+  await handleShowChange();
 }
 
 searchInput.addEventListener("input", handleSearchInput);
