@@ -63,10 +63,8 @@ function renderEpisodes(episodeList) {
   episodeCountElement.textContent = `Displaying ${episodeList.length} of ${allEpisodes.length} episodes`;
 }
 
-async function handleShowChange() {
-  const showId = showSelect.value;
+async function loadEpisodes(showId) {
   currentShowId = showId;
-
   searchInput.value = "";
   searchInput.disabled = true;
   jumpSelect.disabled = true;
@@ -74,7 +72,6 @@ async function handleShowChange() {
   renderEpisodes(allEpisodes);
   populateEpisodeSelect(allEpisodes, jumpSelect);
   episodeCountElement.textContent = "Loading episodes...";
-
   try {
     const episodes = await getEpisodes(showId);
     if (showId !== currentShowId) return;
@@ -92,6 +89,11 @@ async function handleShowChange() {
 
     console.error(error);
   }
+}
+
+function handleShowChange() {
+  const showId = showSelect.value;
+  loadEpisodes(showId);
 }
 
 setup();
