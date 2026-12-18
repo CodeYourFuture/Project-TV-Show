@@ -8,6 +8,7 @@ const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
 let allEpisodes = [];
 let shows = [];
+let currentShowId = null;
 
 async function setup() {
   const episodeCountElement = document.getElementById("episode-count");
@@ -65,6 +66,7 @@ function renderEpisodes(episodeList) {
 
 async function handleShowChange() {
   const showId = showSelect.value;
+  currentShowId = showId;
   const episodeCountElement = document.getElementById("episode-count");
 
   searchInput.value = "";
@@ -76,14 +78,17 @@ async function handleShowChange() {
   episodeCountElement.textContent = "Loading episodes...";
 
   try {
-    allEpisodes = await getAllEpisodes(showId);
+    const episodes = await getAllEpisodes(showId);
+    if (showId !== currentShowId) return;
 
+    allEpisodes = episodes;
     renderEpisodes(allEpisodes);
     populateSelect(allEpisodes, jumpSelect);
 
     searchInput.disabled = false;
     jumpSelect.disabled = false;
   } catch (error) {
+    if (showId !== currentShowId) return;
     episodeCountElement.textContent =
       "Unable to load episodes. Please refresh the page to try again.";
 
