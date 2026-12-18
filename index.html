@@ -15,15 +15,22 @@
           Back to all shows
         </button>
       </nav>
+      <label class="visually-hidden" for="search-input">
+        Search shows or episodes
+      </label>
       <input
         type="search"
         id="search-input"
         placeholder="Search shows by name, genre, or summary..."
       />
       <p id="search-count"></p>
+      <label class="visually-hidden" for="show-select">Filter by show</label>
       <select id="show-select">
         <option value="all">Show all shows</option>
       </select>
+      <label class="visually-hidden" for="episode-select">
+        Filter by episode
+      </label>
       <select id="episode-select">
         <option value="all">Show all episodes</option>
       </select>
