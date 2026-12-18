@@ -170,6 +170,7 @@ function createAttributionFooter() {
 	footer.append(text);
 	return footer;
 }
+
 function createShowsContainer() {
 	const template = document.createElement("template");
 	template.innerHTML = `
@@ -358,7 +359,18 @@ async function setup() {
 		}
 	}
 
+	function handleShowSelectChange() {
+		const selected = showItems.find(
+			({show}) => String(show.id) === showsUi.select.value,
+		);
+		if (!selected) return;
+
+		showsUi.select.value = "";
+		openShowEpisodes(selected.show);
+	}
+
 	showsUi.searchInput.addEventListener("input", updateShowSearch);
+	showsUi.select.addEventListener("change", handleShowSelectChange);
 	episodesUi.searchInput.addEventListener("input", updateEpisodeSearch);
 	episodesUi.select.addEventListener("change", handleEpisodeSelectChange);
 	episodesUi.backButton.addEventListener("click", showShowsListing);
@@ -373,11 +385,19 @@ async function setup() {
 
 		showsUi.statusRoot.replaceChildren();
 		showsUi.grid.replaceChildren();
+		showsUi.select.replaceChildren(showsUi.defaultOption);
+		showsUi.select.value = "";
 
 		showItems = sortedShows.map((show) => {
 			const plainSummary = getPlainSummary(show.summary);
 			const card = createShowCard(show, plainSummary, openShowEpisodes);
+			const option = document.createElement("option");
+			option.value = String(show.id);
+			option.textContent = show.name;
+
+			showsUi.select.append(option);
 			showsUi.grid.append(card);
+
 			return {
 				show,
 				card,
