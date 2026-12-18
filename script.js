@@ -230,6 +230,10 @@ function createMediaCard({
   imageClass,
   imageUrl,
   imageAlt,
+  imageWidth,
+  imageHeight,
+  imageLoading,
+  imageFetchPriority,
   summaryClass,
   summaryHtml,
   linkClass,
@@ -259,6 +263,11 @@ function createMediaCard({
     image.className = imageClass;
     image.src = imageUrl;
     image.alt = imageAlt;
+    image.width = imageWidth;
+    image.height = imageHeight;
+    image.loading = imageLoading;
+    image.decoding = "async";
+    image.fetchPriority = imageFetchPriority;
     card.append(image);
   }
 
@@ -301,7 +310,7 @@ function renderRootCards(containerClass, cards) {
 }
 
 function makePageForShows(showList) {
-  const cards = showList.map((show) => {
+  const cards = showList.map((show, index) => {
     const meta = document.createElement("p");
     meta.className = "show-meta";
     const genres = show.genres?.length ? show.genres.join(", ") : "N/A";
@@ -317,6 +326,10 @@ function makePageForShows(showList) {
       imageClass: "show-image",
       imageUrl: show.image?.medium || "",
       imageAlt: `${show.name} show image`,
+      imageWidth: 210,
+      imageHeight: 295,
+      imageLoading: index === 0 ? "eager" : "lazy",
+      imageFetchPriority: index === 0 ? "high" : "auto",
       summaryClass: "show-summary",
       summaryHtml: show.summary || "",
       linkClass: "show-link",
@@ -336,7 +349,7 @@ function renderShowView(showList) {
 }
 
 function makePageForEpisodes(episodeList) {
-  const cards = episodeList.map((episode) => {
+  const cards = episodeList.map((episode, index) => {
     const episodeCode = formatEpisodeCode(episode.season, episode.number);
 
     return createMediaCard({
@@ -346,6 +359,10 @@ function makePageForEpisodes(episodeList) {
       imageClass: "episode-image",
       imageUrl: episode.image?.medium || "",
       imageAlt: `${episode.name} episode image`,
+      imageWidth: 250,
+      imageHeight: 140,
+      imageLoading: index === 0 ? "eager" : "lazy",
+      imageFetchPriority: index === 0 ? "high" : "auto",
       summaryClass: "episode-summary",
       summaryHtml: episode.summary || "",
       linkClass: "episode-link",
