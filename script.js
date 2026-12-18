@@ -9,10 +9,24 @@ const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
 const episodeSelector = document.querySelector("#episode-select");
 const showSelector = document.querySelector("#show-select");
-const searchInput = document.querySelector("#episode-search");
+const episodesSearchInput = document.querySelector("#episode-search");
 const statusLine = document.getElementById("status");
+const showsView = document.querySelector("#shows-view");
+const episodesView = document.querySelector("#episodes-view");
+const backButton = document.querySelector("#back-button");
 
-let allEpisodes = []; //All episodes of the currently selected show
+let allEpisodes = [];
+let currentShowId = null;
+
+function showShowsView() {
+  episodesView.hidden = true;
+  showsView.hidden = false;
+}
+
+function showEpisodesView() {
+  showsView.hidden = true;
+  episodesView.hidden = false;
+}
 
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
@@ -27,7 +41,7 @@ function setStatus(text) {
 }
 
 function setControlsDisabled(disabled) {
-  searchInput.disabled = disabled;
+  episodesSearchInput.disabled = disabled;
   episodeSelector.disabled = disabled;
 }
 
@@ -44,55 +58,66 @@ function updatePage(matches) {
     getCountText(
       allEpisodes.length,
       matches.length,
-      searchInput.value,
+      episodesSearchInput.value,
       pickedId === "" ? undefined : visible.length,
     ),
   );
 }
 
 async function loadEpisodes(showId) {
+  currentShowId = showId;
   setControlsDisabled(true);
   renderEpisodes([]);
   allEpisodes = [];
   populateEpisodeSelector(allEpisodes, episodeSelector);
   setCount("");
   setStatus("Loading episodes...");
-  searchInput.value = "";
+  episodesSearchInput.value = "";
 
+  let episodes;
   try {
-    allEpisodes = await getEpisodes(showId);
+    episodes = await getEpisodes(showId);
   } catch (error) {
+    if (showId !== currentShowId) return;
     setStatus("Couldn't load episodes. Please try again.");
     console.error(error);
     return;
   }
 
+  if (showId !== currentShowId) return;
+
+  allEpisodes = episodes;
   setStatus("");
   populateEpisodeSelector(allEpisodes, episodeSelector);
   updatePage(allEpisodes);
   setControlsDisabled(false);
 }
 
+async function openShow(showId) {
+  showSelector.value = "";
+  showEpisodesView();
+  await loadEpisodes(showId);
+}
+
+function handleBack() {
+  currentShowId = null;
+  setStatus("");
+  showShowsView();
+}
+
 function handleSearchInput() {
-  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  const matches = filterEpisodes(allEpisodes, episodesSearchInput.value);
   populateEpisodeSelector(matches, episodeSelector);
   updatePage(matches);
 }
 
 function handleEpisodeChange() {
-  const matches = filterEpisodes(allEpisodes, searchInput.value);
+  const matches = filterEpisodes(allEpisodes, episodesSearchInput.value);
   updatePage(matches);
-}
-
-async function handleShowChange() {
-  showSelector.disabled = true;
-  await loadEpisodes(showSelector.value);
-  showSelector.disabled = false;
 }
 
 async function setup() {
   setStatus("Loading shows...");
-  setControlsDisabled(true);
 
   try {
     const shows = await getShows();
@@ -103,12 +128,13 @@ async function setup() {
     return;
   }
 
-  showSelector.value = "82";
-  await handleShowChange();
+  setStatus("");
+  showSelector.disabled = false;
 }
 
-searchInput.addEventListener("input", handleSearchInput);
+episodesSearchInput.addEventListener("input", handleSearchInput);
 episodeSelector.addEventListener("change", handleEpisodeChange);
-showSelector.addEventListener("change", handleShowChange);
+showSelector.addEventListener("change", () => openShow(showSelector.value));
+backButton.addEventListener("click", handleBack);
 
 window.onload = setup;

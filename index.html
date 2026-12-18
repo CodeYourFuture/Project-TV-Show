@@ -10,31 +10,40 @@
 
   <body>
     <main>
-      <div class="controls">
-        <div id="shows">
-          <label for="show-select">Select a show</label>
-          <select id="show-select" disabled></select>
-        </div>
-        <div id="search">
-          <label for="episode-search">Search for episodes</label>
-          <input
-            type="search"
-            id="episode-search"
-            placeholder="Name or summary"
-            disabled
-          />
-        </div>
-
-        <div id="select">
-          <label for="episode-select">Pick an episode</label>
-          <select id="episode-select" disabled></select>
-        </div>
-      </div>
-
       <p id="status"></p>
-      <p id="episode-count"></p>
 
-      <div id="episodes-container"></div>
+      <section id="shows-view">
+        <div class="controls">
+          <div id="shows">
+            <label for="show-select">Pick a show</label>
+            <select id="show-select" disabled></select>
+          </div>
+        </div>
+      </section>
+
+      <section id="episodes-view" hidden>
+        <button type="button" id="back-button">← Back to all shows</button>
+
+        <div class="controls">
+          <div id="search">
+            <label for="episode-search">Search for episodes</label>
+            <input
+              type="search"
+              id="episode-search"
+              placeholder="Name or summary"
+              disabled
+            />
+          </div>
+
+          <div id="select">
+            <label for="episode-select">Pick an episode</label>
+            <select id="episode-select" disabled></select>
+          </div>
+        </div>
+
+        <p id="episode-count"></p>
+        <div id="episodes-container"></div>
+      </section>
       <template id="episode-card">
         <section>
           <h3 class="name"></h3>
@@ -45,7 +54,7 @@
         </section>
       </template>
     </main>
-    <!-- Loads YOUR javascript code -->
+
     <script type="module" src="script.js"></script>
     <footer>
       Data originally provided by
