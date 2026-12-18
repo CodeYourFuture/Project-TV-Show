@@ -1,6 +1,6 @@
-import { selectShow } from "./selectShowFeature.js";
+import { setupShowSelector } from "./showSelectFeature.js";
 import { makePageForShows } from "./createShowCards.js";
-import { searchShow } from "./searchShowFeature.js";
+import { searchShow } from "./showSearchFeature.js";
 
 export async function setup() {
   const rootElm = document.getElementById("root");
@@ -15,7 +15,7 @@ export async function setup() {
 
     const allShows = await showResponse.json();
 
-    selectShow(allShows);
+    setupShowSelector(allShows);
     makePageForShows(allShows);
     searchShow(allShows);
   } catch (error) {

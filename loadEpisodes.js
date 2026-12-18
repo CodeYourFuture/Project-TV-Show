@@ -1,19 +1,23 @@
 import { makePageForEpisodes } from "./createFilmCard.js";
-import { searchEpisode } from "./searchEpisodeFeature.js";
-import { selectEpisode } from "./selectEpisodeFeature.js";
+import { searchEpisode } from "./episodeSearchFeature.js";
+import { selectEpisode } from "./episodeSelectFeature.js";
 
 const episodeCache = {};
 
 async function fetchEpisodes(showId) {
-  const response = await fetch(
-    `https://api.tvmaze.com/shows/${showId}/episodes`,
-  );
+  if (!episodeCache[showId]) {
+    episodeCache[showId] = fetch(
+      `https://api.tvmaze.com/shows/${showId}/episodes`,
+    ).then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status}`);
+      }
 
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
+      return response.json();
+    });
   }
 
-  return response.json();
+  return episodeCache[showId];
 }
 
 export async function loadEpisodes(showId) {
@@ -22,8 +26,8 @@ export async function loadEpisodes(showId) {
   document.getElementById("back-to-shows").hidden = false;
   document.getElementById("episode-controls").hidden = true;
 
-  document.getElementById("q").oninput = null;
-  document.getElementById("q").value = "";
+  document.getElementById("search-input").oninput = null;
+  document.getElementById("search-input").value = "";
 
   document.getElementById("episode-selector").onchange = null;
   document.getElementById("episode-count").textContent = "";
@@ -31,11 +35,7 @@ export async function loadEpisodes(showId) {
   rootElem.textContent = "Loading episodes...";
 
   try {
-    if (!episodeCache[showId]) {
-      episodeCache[showId] = fetchEpisodes(showId);
-    }
-
-    const allEpisodes = await episodeCache[showId];
+    const allEpisodes = await fetchEpisodes(showId);
 
     const selectedShow = document.getElementById("show-selector").value;
 

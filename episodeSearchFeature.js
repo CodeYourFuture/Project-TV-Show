@@ -1,7 +1,7 @@
 import { makePageForEpisodes } from "./createFilmCard.js";
 
 export function searchEpisode(episodeList) {
-  const inputSearchBar = document.getElementById("q");
+  const inputSearchBar = document.getElementById("search-input");
 
   inputSearchBar.value = "";
   inputSearchBar.placeholder = "Search episodes";

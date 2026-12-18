@@ -62,7 +62,7 @@ header p {
   display: none;
 }
 
-#q,
+#search-input,
 #show-selector,
 #episode-selector {
   background-color: var(--surface);
@@ -82,11 +82,11 @@ header p {
   cursor: pointer;
 }
 
-#q::placeholder {
+#search-input::placeholder {
   color: #75675b;
 }
 
-#q:focus,
+#search-input:focus,
 #show-selector:focus,
 #episode-selector:focus {
   outline: 2px solid var(--text-light);
@@ -254,7 +254,7 @@ header p {
 #back-to-shows:focus-visible,
 #show-selector:focus-visible,
 #episode-selector:focus-visible,
-#q:focus-visible,
+#search-input:focus-visible,
 footer a:focus-visible {
   outline: 3px solid var(--text-light);
   outline-offset: 4px;
@@ -290,7 +290,7 @@ footer a:hover {
     padding: 20px;
   }
 
-  #q,
+  #search-input,
   #show-selector,
   #episode-selector {
     width: 260px;
@@ -309,7 +309,7 @@ footer a:hover {
     width: 100%;
   }
 
-  #q,
+  #search-input,
   #show-selector,
   #episode-selector,
   #back-to-shows {
