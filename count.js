@@ -7,3 +7,11 @@ export function getCountText(total, matchCount, searchTerm, selectedCount) {
   }
   return `Matching episodes (${matchCount})`; // state 2
 }
+
+export function getShowCountText(total, matchCount, searchTerm) {
+  if (searchTerm.trim() === "") {
+    return `All shows (${total})`;
+  }
+
+  return `Matching shows (${matchCount})`;
+}

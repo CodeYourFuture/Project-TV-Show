@@ -1,11 +1,10 @@
 import { createEpisodeCard } from "./episodeCard.js";
 import { populateEpisodeSelector, populateShowSelector } from "./select.js";
-import { filterEpisodes } from "./search.js";
-import { getCountText } from "./count.js";
+import { filterEpisodes, filterShows } from "./search.js";
+import { getCountText, getShowCountText } from "./count.js";
 import { getEpisodes, getShows } from "./api.js";
 import { sortShows } from "./sortShows.js";
 import { createShowCard } from "./showCard.js";
-import { filterShows } from "./searchShows.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
@@ -18,6 +17,7 @@ const episodesView = document.querySelector("#episodes-view");
 const backButton = document.querySelector("#back-button");
 const showsContainer = document.getElementById("shows-container");
 const showSearchInput = document.querySelector("#show-search-input");
+const showCountLine = document.querySelector("#show-count");
 
 let allEpisodes = [];
 let currentShowId = null;
@@ -132,6 +132,12 @@ function handleEpisodeChange() {
 function handleShowSearch() {
   const matches = filterShows(allShows, showSearchInput.value);
   renderShows(matches);
+
+  showCountLine.textContent = getShowCountText(
+    allShows.length,
+    matches.length,
+    showSearchInput.value,
+  );
 }
 
 async function setup() {
@@ -144,6 +150,12 @@ async function setup() {
     renderShows(allShows);
 
     showSearchInput.disabled = false;
+
+    showCountLine.textContent = getShowCountText(
+      allShows.length,
+      allShows.length,
+      "",
+    );
   } catch (error) {
     setStatus("Couldn't load shows. Please refresh the page and try again.");
     console.error(error);
