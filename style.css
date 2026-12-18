@@ -18,5 +18,10 @@ section img {
 
 #searchbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 1rem;
+}
+
+#searchbar > * {
+  max-width: 100%;
 }
