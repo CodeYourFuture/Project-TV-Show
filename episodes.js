@@ -1,12 +1,21 @@
-export async function getAllEpisodes() {
-  const url = "https://api.tvmaze.com/shows/82/episodes";
+const cache = {};
 
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Response status: ${response.status}`);
+function fetchOnce(url) {
+  if (!cache[url]) {
+    cache[url] = fetch(url)
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json();
+      })
+      .catch((error) => {
+        delete cache[url]; // forget failures so they can be retried
+        throw error;
+      });
   }
+  return cache[url];
+}
 
-  const episodes = await response.json();
-  return episodes;
+export function getAllEpisodes(showId) {
+  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  return fetchOnce(url);
 }

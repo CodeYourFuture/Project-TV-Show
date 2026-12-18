@@ -15,7 +15,7 @@ async function setup() {
   jumpSelect.disabled = true;
 
   try {
-    allEpisodes = await getAllEpisodes();
+    allEpisodes = await getAllEpisodes(82);
 
     renderEpisodes(allEpisodes);
     populateSelect(allEpisodes, jumpSelect);
