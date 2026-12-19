@@ -8,7 +8,7 @@ function fetchOnce(url) {
         return response.json();
       })
       .catch((error) => {
-        delete cache[url]; // forget failures so they can be retried
+        delete cache[url];
         throw error;
       });
   }

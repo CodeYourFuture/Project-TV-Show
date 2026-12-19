@@ -54,6 +54,13 @@ function setCount(text) {
 
 function setStatus(text) {
   statusLine.textContent = text;
+  statusLine.classList.remove("loading", "error");
+
+  if (text.startsWith("Loading")) {
+    statusLine.classList.add("loading");
+  } else if (text) {
+    statusLine.classList.add("error");
+  }
 }
 
 function setControlsDisabled(disabled) {
@@ -62,7 +69,7 @@ function setControlsDisabled(disabled) {
 }
 
 function updatePage(matches) {
-  const pickedId = episodeSelector.value; // "" means "All episodes"
+  const pickedId = episodeSelector.value;
 
   const visible =
     pickedId === ""
