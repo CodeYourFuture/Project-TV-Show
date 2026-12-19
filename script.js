@@ -57,24 +57,7 @@ async function setup() {
   });
 
   // Episode selector
-  episodeSelect.addEventListener("change", () => {
-    searchInput.value = "";
-
-    const value = episodeSelect.value;
-
-    if (value === "all") {
-      makePageForEpisodes(allEpisodes);
-      updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
-      return;
-    }
-
-    const selected = allEpisodes.filter(
-      (episode) => `${episode.season}-${episode.number}` === value,
-    );
-
-    makePageForEpisodes(selected);
-    updateCount(selected.length, allEpisodes.length, countDisplay);
-  });
+  episodeSelect.addEventListener("change", handleEpisodeSelection);
 
   showSelect.addEventListener("change", () => {
     const selectedShow = allShows.find(
@@ -125,6 +108,29 @@ async function setup() {
       "Sorry, we couldn't load the TV shows. Please try again later.";
     console.error(error);
   }
+}
+
+function handleEpisodeSelection() {
+  const searchInput = document.getElementById("search-input");
+  const episodeSelect = document.getElementById("episode-select");
+  const countDisplay = document.getElementById("search-count");
+
+  searchInput.value = "";
+
+  const value = episodeSelect.value;
+
+  if (value === "all") {
+    makePageForEpisodes(allEpisodes);
+    updateCount(allEpisodes.length, allEpisodes.length, countDisplay);
+    return;
+  }
+
+  const selected = allEpisodes.filter(
+    (episode) => `${episode.season}-${episode.number}` === value,
+  );
+
+  makePageForEpisodes(selected);
+  updateCount(selected.length, allEpisodes.length, countDisplay);
 }
 
 function makePageForShows(showList) {
