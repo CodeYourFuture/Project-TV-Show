@@ -40,44 +40,14 @@ async function setup() {
   });
 
   // Live search
-  searchInput.addEventListener("input", () => {
-    episodeSelect.value = "all";
-
-    const term = searchInput.value.trim().toLowerCase();
-
-    const filtered = allEpisodes.filter((episode) => {
-      const name = (episode.name || "").toLowerCase();
-      const summary = (episode.summary || "").toLowerCase();
-
-      return name.includes(term) || summary.includes(term);
-    });
-
-    makePageForEpisodes(filtered);
-    updateCount(filtered.length, allEpisodes.length, countDisplay);
-  });
+  searchInput.addEventListener("input", handleEpisodeSearch);
 
   // Episode selector
   episodeSelect.addEventListener("change", handleEpisodeSelection);
 
-  showSelect.addEventListener("change", () => {
-    const selectedShow = allShows.find(
-      (show) => String(show.id) === showSelect.value,
-    );
+  showSelect.addEventListener("change", handleShowSelection);
 
-    if (selectedShow) {
-      openShow(selectedShow);
-    }
-  });
-
-  episodeShowSelect.addEventListener("change", () => {
-    const selectedShow = allShows.find(
-      (show) => String(show.id) === episodeShowSelect.value,
-    );
-
-    if (selectedShow) {
-      openShow(selectedShow);
-    }
-  });
+  episodeShowSelect.addEventListener("change", handleEpisodeShowSelection);
 
   try {
     // Fetch all available shows
@@ -108,6 +78,50 @@ async function setup() {
       "Sorry, we couldn't load the TV shows. Please try again later.";
     console.error(error);
   }
+}
+
+function handleEpisodeShowSelection() {
+  const episodeShowSelect = document.getElementById("episode-show-select");
+
+  const selectedShow = allShows.find(
+    (show) => String(show.id) === episodeShowSelect.value,
+  );
+
+  if (selectedShow) {
+    openShow(selectedShow);
+  }
+}
+
+function handleShowSelection() {
+  const showSelect = document.getElementById("show-select");
+
+  const selectedShow = allShows.find(
+    (show) => String(show.id) === showSelect.value,
+  );
+
+  if (selectedShow) {
+    openShow(selectedShow);
+  }
+}
+
+function handleEpisodeSearch() {
+  const searchInput = document.getElementById("search-input");
+  const episodeSelect = document.getElementById("episode-select");
+  const countDisplay = document.getElementById("search-count");
+
+  episodeSelect.value = "all";
+
+  const term = searchInput.value.trim().toLowerCase();
+
+  const filtered = allEpisodes.filter((episode) => {
+    const name = (episode.name || "").toLowerCase();
+    const summary = (episode.summary || "").toLowerCase();
+
+    return name.includes(term) || summary.includes(term);
+  });
+
+  makePageForEpisodes(filtered);
+  updateCount(filtered.length, allEpisodes.length, countDisplay);
 }
 
 function handleEpisodeSelection() {
