@@ -130,12 +130,12 @@ showSelect.addEventListener("change", async function () {
 episodeSelect.addEventListener("change", function () {
   clearSearch();
   render();
-  if (episodeSelect.value) return;
+  if (!episodeSelect.value) return;
   const selectedEpisode = document.getElementById(episodeSelect.value);
   if (selectedEpisode) {
     selectedEpisode.scrollIntoView({
       behavior: "smooth",
-      block: "nearest",
+      block: "start",
     });
   }
 });
