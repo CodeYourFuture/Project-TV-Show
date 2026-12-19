@@ -16,12 +16,24 @@ section img {
   height: auto;
 }
 
-#searchbar {
+.searchbar {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
 }
 
-#searchbar > * {
+.searchbar > * {
   max-width: 100%;
+}
+
+.show-button {
+  font: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
 }

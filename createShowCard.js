@@ -4,7 +4,7 @@ export function createShowCard(show, onShowSelect) {
     .content.cloneNode(true);
 
   const showButton = showCard.querySelector("button");
-  showButton.textContent = show.name;
+  showButton.querySelector("[data-show-name]").textContent = show.name;
   showButton.addEventListener("click", () => {
     onShowSelect(show.id);
   });
@@ -15,7 +15,6 @@ export function createShowCard(show, onShowSelect) {
   } else {
     image.hidden = true;
   }
-  image.alt = show.name;
 
   if (show.genres.length > 0) {
     showCard.querySelector("[data-show-genres]").textContent =

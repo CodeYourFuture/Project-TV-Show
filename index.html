@@ -11,12 +11,20 @@
   <body>
     <div id="show-view">
       <select id="show-select" aria-label="Pick a show" disabled></select>
+      <div class="searchbar">
+        <input
+          type="search"
+          id="show-search-input"
+          aria-label="Search for shows by name, genre or summary"
+          placeholder="Search for shows by name, genre or summary"
+        />
+      </div>
       <div id="show-count" aria-live="polite"></div>
       <div id="shows"></div>
     </div>
     <div id="episode-view" hidden>
       <button id="back-to-shows">Back to shows</button>
-      <div id="searchbar">
+      <div class="searchbar">
         <select id="jump-select" aria-label="Jump to an episode"></select>
         <input
           type="search"
@@ -39,9 +47,11 @@
     <template id="show-card-template">
       <article class="show-card">
         <h3>
-          <button type="button">Show name</button>
+          <button type="button" class="show-button">
+            <span data-show-name>Show name</span>
+            <img alt="" />
+          </button>
         </h3>
-        <img alt="" />
         <p data-show-genres>Show Genres</p>
         <p data-show-status>Show Status</p>
         <p data-show-rating>Show Rating</p>
