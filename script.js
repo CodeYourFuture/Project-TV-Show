@@ -6,6 +6,7 @@ const state = {
   searchTerm: "",
   showSearchTerm: "",
 };
+const PLACEHOLDER_IMAGE_URL = "https://placehold.co/300x200?text=No+Image";
 
 const episodeSelect = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
@@ -52,7 +53,7 @@ function makePageForEpisodes(episodeList) {
   if (episodeList.image && episodeList.image.medium) {
     episodeImage.src = episodeList.image.medium;
   } else {
-    episodeImage.src = "https://placehold.co/300x200?text=No+Image";
+    episodeImage.src = PLACEHOLDER_IMAGE_URL;
   }
 
   episodeImage.alt = episodeList.name;
