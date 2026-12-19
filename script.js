@@ -1,27 +1,30 @@
-// Store all episodes for the currently selected show
+// Store all shows and episodes, and track the latest episode request
 let allShows = [];
 let allEpisodes = [];
 let latestRequestId = 0;
-// Cache every API request so the same URL is never fetched twice
+
+// Cache API data so the same URL doesn't need to be fetched again
 const requestCache = new Map();
 const showsUrl = "https://api.tvmaze.com/shows";
 
-// Fetch JSON only once per URL during this page visit
+// Fetch data from a URL and reuse it if we have already fetched it
 async function fetchJsonOnce(url) {
+  // Check if we already have data for this URL
   if (requestCache.has(url)) {
     return requestCache.get(url);
   }
+  // Send a request to the API and wait for the response
   const response = await fetch(url);
-
+  // Check if the request was successful
   if (!response.ok) {
     throw new Error(`Failed to load data: ${response.status}`);
   }
-
+  // Convert the response into JavaScript data and save it in the cache
   const realData = await response.json();
   requestCache.set(url, realData);
   return realData;
 }
-
+// Set up the page, load all TV shows and connect the event listeners
 async function setup() {
   const showsContainer = document.getElementById("shows-container");
   const searchInput = document.getElementById("search-input");
@@ -40,12 +43,8 @@ async function setup() {
 
   // Live search
   searchInput.addEventListener("input", handleEpisodeSearch);
-
-  // Episode selector
   episodeSelect.addEventListener("change", handleEpisodeSelection);
-
   showSelect.addEventListener("change", handleShowSelection);
-
   episodeShowSelect.addEventListener("change", handleEpisodeShowSelection);
 
   try {
@@ -58,7 +57,6 @@ async function setup() {
 
     [showSelect, episodeShowSelect].forEach((select) => {
       select.innerHTML = "";
-
       allShows.forEach((show) => {
         const option = document.createElement("option");
         option.value = show.id;
@@ -78,7 +76,7 @@ async function setup() {
     console.error(error);
   }
 }
-
+// Find the selected show and open its episodes
 function handleEpisodeShowSelection() {
   const episodeShowSelect = document.getElementById("episode-show-select");
 
@@ -90,7 +88,7 @@ function handleEpisodeShowSelection() {
     openShow(selectedShow);
   }
 }
-
+// Find the selected show from the main dropdown and open its episodes
 function handleShowSelection() {
   const showSelect = document.getElementById("show-select");
 
@@ -102,7 +100,7 @@ function handleShowSelection() {
     openShow(selectedShow);
   }
 }
-
+// Filter episodes by their name or summary as the user types
 function handleEpisodeSearch() {
   const searchInput = document.getElementById("search-input");
   const episodeSelect = document.getElementById("episode-select");
@@ -122,7 +120,7 @@ function handleEpisodeSearch() {
   makePageForEpisodes(filtered);
   updateCount(filtered.length, allEpisodes.length, countDisplay);
 }
-
+// Display all episodes or filter by the selected episode
 function handleEpisodeSelection() {
   const searchInput = document.getElementById("search-input");
   const episodeSelect = document.getElementById("episode-select");
@@ -145,7 +143,7 @@ function handleEpisodeSelection() {
   makePageForEpisodes(selected);
   updateCount(selected.length, allEpisodes.length, countDisplay);
 }
-
+// Create and display a card for each TV show
 function makePageForShows(showList) {
   const showsContainer = document.getElementById("shows-container");
   showsContainer.innerHTML = "";
@@ -209,7 +207,7 @@ function makePageForShows(showList) {
     showsContainer.appendChild(card);
   });
 }
-
+// Open the selected show and display its episodes
 async function openShow(show) {
   const showsView = document.getElementById("shows-view");
   const episodesView = document.getElementById("episodes-view");
@@ -225,7 +223,7 @@ async function openShow(show) {
 
   await loadEpisodesForShow(show.id);
 }
-
+// Return to the TV shows list
 function backToShows() {
   const showsView = document.getElementById("shows-view");
   const episodesView = document.getElementById("episodes-view");
@@ -233,13 +231,13 @@ function backToShows() {
   episodesView.hidden = true;
   showsView.hidden = false;
 }
-
+// Connect the show search input to its event handler
 function setupShowSearch() {
   const showSearch = document.getElementById("show-search");
 
   showSearch.addEventListener("input", handleShowSearch);
 }
-
+// Filter shows by their name, genres or summary
 function handleShowSearch() {
   const showSearch = document.getElementById("show-search");
 
@@ -258,7 +256,7 @@ function handleShowSearch() {
   makePageForShows(filteredShows);
 }
 
-// Load episodes for the selected show
+// Fetch and display episodes for the selected show
 async function loadEpisodesForShow(showId) {
   const requestId = ++latestRequestId;
 
@@ -293,13 +291,13 @@ async function loadEpisodesForShow(showId) {
     console.error(error);
   }
 }
-
+// Create an episode code such as S01E02
 function getEpisodeCode(episode) {
   return `S${String(episode.season).padStart(2, "0")}E${String(
     episode.number,
   ).padStart(2, "0")}`;
 }
-
+// Fill the episode dropdown with all episodes
 function setupEpisodeSelector(selectEl) {
   selectEl.innerHTML = "";
 
@@ -310,7 +308,6 @@ function setupEpisodeSelector(selectEl) {
 
   allEpisodes.forEach((episode) => {
     const option = document.createElement("option");
-
     const code = getEpisodeCode(episode);
 
     option.value = `${episode.season}-${episode.number}`;
@@ -319,7 +316,7 @@ function setupEpisodeSelector(selectEl) {
     selectEl.appendChild(option);
   });
 }
-
+// Create and display a card for each episode
 function makePageForEpisodes(episodeList) {
   const root = document.getElementById("root");
   root.innerHTML = "";
@@ -362,11 +359,11 @@ function makePageForEpisodes(episodeList) {
     root.appendChild(card);
   });
 }
-
+// Update the number of episodes currently displayed
 function updateCount(showing, total, el) {
   el.textContent = `Displaying ${showing}/${total} episodes`;
 }
-
+// Create a detail paragraph for a TV show using an icon, label and value
 function createShowDetail(icon, label, value) {
   const detail = document.createElement("p");
 
@@ -374,5 +371,5 @@ function createShowDetail(icon, label, value) {
 
   return detail;
 }
-
+// Run the setup function when the page finishes loading
 window.onload = setup;
