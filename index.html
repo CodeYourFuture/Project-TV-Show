@@ -1,21 +1,93 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Russom Gebresmeskel russom-g</title>
     <link href="style.css" rel="stylesheet" />
-    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="icon" href="favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <p id="message">Loading shows, please wait...</p>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+    <main>
+      <div id="shows-view">
+        <div class="toolbar">
+          <label>
+            Select show
+            <select id="select-show"></select>
+          </label>
+          <label>
+            Search shows
+            <input type="search" id="show-search" placeholder="Search shows" />
+          </label>
+          <p id="show-count"></p>
+        </div>
+        <div id="shows"></div>
+      </div>
+      <section id="episodes-view" hidden>
+        <div class="toolbar">
+          <button type="button" id="back-to-shows">← Back to all shows</button>
+          <h2 id="show-title">Episodes</h2>
+          <label>
+            Select Episode
+            <select id="select-episode"></select>
+          </label>
+          <label>
+            Search Episodes
+            <input type="search" id="search" placeholder="Search episodes" />
+          </label>
+          <div id="ep-number-container">
+            <p>
+              Displaying: <span id="displayed-episode-count"></span>/<span
+                id="total-episode-count"
+              ></span>
+            </p>
+          </div>
+        </div>
+        <div id="episodes"></div>
+      </section>
+    </main>
 
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <footer>
+      Data from <a href="https://www.tvmaze.com/">TVmaze</a>, licensed under
+      <a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>.
+    </footer>
+
+    <template id="show-card">
+      <article class="show-card">
+        <h1><button type="button" class="show-name"></button></h1>
+        <div class="show-main">
+          <img class="show-image" alt="" />
+          <div class="show-summary"></div>
+        </div>
+        <ul class="card-info">
+          <li class="show-genres"></li>
+          <li class="show-status"></li>
+          <li class="show-rating"></li>
+          <li class="show-runtime"></li>
+          <li><a class="show-link"></a></li>
+        </ul>
+      </article>
+    </template>
+
+    <template id="episode-card">
+      <section class="episode-card">
+        <h2>Episode title</h2>
+        <div class="episode-main">
+          <img alt="" />
+          <p>Summary</p>
+        </div>
+        <ul class="card-info">
+          <li class="episode-aired"></li>
+          <li class="episode-runtime"></li>
+          <li class="episode-rating"></li>
+          <li><a class="show-link"></a></li>
+        </ul>
+      </section>
+    </template>
+
+    <script type="module" src="script.js"></script>
   </body>
 </html>
