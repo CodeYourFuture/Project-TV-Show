@@ -49,7 +49,10 @@ export function createShowCard(show, onSelect) {
   showCard.querySelector(".runtime").textContent =
     `Runtime: ${show.runtime ? `${show.runtime} minutes` : "Not available"}`;
 
-  card.addEventListener("click", onSelect);
+  card.addEventListener("click", () => {
+    console.log("Card clicked:", show.name);
+    onSelect();
+  });
 
   card.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {

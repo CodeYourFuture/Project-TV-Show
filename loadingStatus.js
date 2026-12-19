@@ -1,3 +1,5 @@
+const statusLine = document.getElementById("status");
+
 export function setStatus(text) {
   statusLine.textContent = text;
   statusLine.classList.remove("loading", "error");

@@ -17,32 +17,30 @@
   <body>
     <main>
       <p id="status" role="status" aria-live="polite"></p>
+      <section id="shows-view">
+        <div class="controls shows-controls">
+          <div class="site-brand">
+            <h1>Showfinder</h1>
+            <p>Find your next favourite.</p>
+          </div>
 
-      
-<div class="controls shows-controls">
-  <div class="site-brand">
-    <h1>Showfinder</h1>
-    <p>Find your next favourite.</p>
-  </div>
+          <div id="show-search">
+            <label for="show-search-input">Find a show</label>
+            <input
+              type="search"
+              id="show-search-input"
+              placeholder="Name, genre or description"
+              disabled
+            />
+          </div>
 
-  <div id="show-search">
-    <label for="show-search-input">Find a show</label>
-    <input
-      type="search"
-      id="show-search-input"
-      placeholder="Name, genre or description"
-      disabled
-    />
-  </div>
-
-  <div id="shows">
-    <label for="show-select">Browse shows</label>
-    <select id="show-select" disabled>
-      <option value="">Choose a show</option>
-    </select>
-  </div>
-</div>
-
+          <div id="shows">
+            <label for="show-select">Browse shows</label>
+            <select id="show-select" disabled>
+              <option value="">Choose a show</option>
+            </select>
+          </div>
+        </div>
 
         <p id="show-count"></p>
 

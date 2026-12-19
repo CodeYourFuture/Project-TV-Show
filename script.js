@@ -16,9 +16,6 @@ const episodeCountLine = document.getElementById("episode-count");
 const episodeSelector = document.querySelector("#episode-select");
 const showSelector = document.querySelector("#show-select");
 const episodesSearchInput = document.querySelector("#episode-search");
-export const statusLine = document.getElementById("status");
-export const showsView = document.querySelector("#shows-view");
-export const episodesView = document.querySelector("#episodes-view");
 const backButton = document.querySelector("#back-button");
 const showsContainer = document.getElementById("shows-container");
 const showSearchInput = document.querySelector("#show-search-input");
@@ -28,9 +25,6 @@ let allEpisodes = [];
 let currentShowId = null;
 let allShows = [];
 
-function stripTags(html) {
-  return html.replace(/<[^>]+>/g, "");
-}
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
 }
