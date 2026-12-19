@@ -16,13 +16,11 @@ export function createShowCard(show, onShowSelect) {
     image.hidden = true;
   }
 
-  if (show.genres.length > 0) {
-    showCard.querySelector("[data-show-genres]").textContent =
-      `Genres: ${show.genres.join(", ")}`;
-  } else {
-    showCard.querySelector("[data-show-genres]").textContent =
-      "No genres available";
-  }
+  showCard.querySelector("[data-show-genres]").textContent =
+    show.genres?.length > 0
+      ? `Genres: ${show.genres.join(", ")}`
+      : "No genres available";
+
   const averageRating = show.rating?.average;
   showCard.querySelector("[data-show-rating]").textContent =
     averageRating != null ? `Rating: ${averageRating}` : "No rating available";

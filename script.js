@@ -5,7 +5,7 @@ import { getEpisodes, getShows } from "./api.js";
 import { createShowCard } from "./createShowCard.js";
 import { filterShows } from "./filterShows.js";
 
-const searchInput = document.getElementById("search-input");
+const episodeSearchInput = document.getElementById("search-input");
 const showSearchInput = document.getElementById("show-search-input");
 const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
@@ -24,7 +24,7 @@ async function setup() {
   showSearchInput.value = "";
   showSelect.disabled = true;
   showSearchInput.disabled = true;
-  searchInput.disabled = true;
+  episodeSearchInput.disabled = true;
   jumpSelect.disabled = true;
 
   try {
@@ -34,7 +34,7 @@ async function setup() {
 
     showSelect.addEventListener("change", handleShowChange);
     showSearchInput.addEventListener("input", handleShowSearch);
-    searchInput.addEventListener("input", handleSearch);
+    episodeSearchInput.addEventListener("input", handleEpisodeSearch);
     jumpSelect.addEventListener("change", handleJump);
     backToShowsButton.addEventListener("click", showShowsView);
 
@@ -48,8 +48,8 @@ async function setup() {
   }
 }
 
-function handleSearch() {
-  const matches = filterEpisodes(allEpisodes, searchInput.value);
+function handleEpisodeSearch() {
+  const matches = filterEpisodes(allEpisodes, episodeSearchInput.value);
   renderEpisodes(matches);
   jumpSelect.value = "";
 }
@@ -63,10 +63,10 @@ function handleJump() {
   if (jumpSelect.value === "") return;
 
   const chosenId = jumpSelect.value;
-  if (searchInput.value.trim()) {
+  if (episodeSearchInput.value.trim()) {
     renderEpisodes(allEpisodes);
   }
-  searchInput.value = "";
+  episodeSearchInput.value = "";
 
   const target = document.getElementById(`episode-${chosenId}`);
   if (target) {
@@ -75,24 +75,24 @@ function handleJump() {
 }
 
 function renderEpisodes(episodeList) {
-  const cardElem = document.getElementById("cards");
+  const episodesContainer = document.getElementById("cards");
   const episodeCards = episodeList.map(createEpisodeCard);
-  cardElem.replaceChildren(...episodeCards);
+  episodesContainer.replaceChildren(...episodeCards);
   episodeCountElement.textContent = `Displaying ${episodeList.length} of ${allEpisodes.length} episodes`;
 }
 
 function renderShows(showList) {
-  const showElem = document.getElementById("shows");
+  const showsContainer = document.getElementById("shows");
   const showCards = showList.map((show) => createShowCard(show, loadEpisodes));
-  showElem.replaceChildren(...showCards);
+  showsContainer.replaceChildren(...showCards);
   showCountElement.textContent = `Displaying ${showList.length} of ${allShows.length} shows`;
 }
 
 async function loadEpisodes(showId) {
   showId = String(showId);
   currentShowId = showId;
-  searchInput.value = "";
-  searchInput.disabled = true;
+  episodeSearchInput.value = "";
+  episodeSearchInput.disabled = true;
   jumpSelect.disabled = true;
   allEpisodes = [];
   renderEpisodes(allEpisodes);
@@ -106,7 +106,7 @@ async function loadEpisodes(showId) {
     allEpisodes = episodes;
     renderEpisodes(allEpisodes);
     populateEpisodeSelect(allEpisodes, jumpSelect);
-    searchInput.disabled = false;
+    episodeSearchInput.disabled = false;
     jumpSelect.disabled = false;
   } catch (error) {
     if (showId !== currentShowId) return;
