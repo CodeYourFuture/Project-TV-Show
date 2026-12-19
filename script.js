@@ -2,17 +2,19 @@ import { createEpisodeCard } from "./createEpisodeCard.js";
 import { filterEpisodes } from "./filterEpisodes.js";
 import { populateEpisodeSelect, populateShowSelect } from "./select.js";
 import { getEpisodes, getShows } from "./api.js";
+import { createShowCard } from "./createShowCard.js";
 
 const searchInput = document.getElementById("search-input");
 const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
 const episodeCountElement = document.getElementById("episode-count");
+const showCountElement = document.getElementById("show-count");
 
 let allEpisodes = [];
 let currentShowId = null;
 
 async function setup() {
-  episodeCountElement.textContent = "Loading shows...";
+  showCountElement.textContent = "Loading shows...";
   showSelect.disabled = true;
   searchInput.disabled = true;
   jumpSelect.disabled = true;
@@ -20,6 +22,7 @@ async function setup() {
   try {
     const shows = await getShows();
     populateShowSelect(shows, showSelect);
+    renderShows(shows)
 
     showSelect.addEventListener("change", handleShowChange);
     searchInput.addEventListener("input", handleSearch);
@@ -28,7 +31,7 @@ async function setup() {
     showSelect.disabled = false;
     episodeCountElement.textContent = "Pick a show to see its episodes.";
   } catch (error) {
-    episodeCountElement.textContent =
+    showCountElement.textContent =
       "Unable to load shows. Please refresh the page to try again.";
 
     console.error(error);
@@ -61,6 +64,13 @@ function renderEpisodes(episodeList) {
   const episodeCards = episodeList.map(createEpisodeCard);
   cardElem.replaceChildren(...episodeCards);
   episodeCountElement.textContent = `Displaying ${episodeList.length} of ${allEpisodes.length} episodes`;
+}
+
+function renderShows(showList) {
+  const showElem = document.getElementById("shows");
+  const showCards = showList.map(createShowCard);
+  showElem.replaceChildren(...showCards);
+  showCountElement.textContent = `Displaying ${showList.length} shows`;
 }
 
 async function loadEpisodes(showId) {
