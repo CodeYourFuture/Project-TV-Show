@@ -21,6 +21,7 @@ let allShows = [];
 
 async function setup() {
   showCountElement.textContent = "Loading shows...";
+  showSearchInput.value = "";
   showSelect.disabled = true;
   showSearchInput.disabled = true;
   searchInput.disabled = true;
