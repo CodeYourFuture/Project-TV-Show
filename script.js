@@ -29,7 +29,7 @@ function clearStatusMessage() {
 	status.textContent = "";
 }
 
-function fetchJson(url, errorMessage) {
+function fetchJson(url, errorMessage, transform = (data) => data) {
 	if (!requestCache.has(url)) {
 		requestCache.set(
 			url,
@@ -38,38 +38,32 @@ function fetchJson(url, errorMessage) {
 					throw new Error(`${errorMessage} (HTTP ${response.status})`);
 				}
 				return response.json();
-			}),
+			}).then(transform),
 		);
 	}
 	return requestCache.get(url);
 }
 
 async function fetchAllShows() {
-	const shows = await fetchJson(SHOWS_URL, "Could not load shows list");
-	return [...shows]
-		.map((show) => ({
+	return fetchJson(SHOWS_URL, "Could not load shows list", (shows) =>
+		[...shows].map((show) => ({
 			...show,
 			summaryText: extractPlainText(show.summary),
 		}))
 		.sort((a, b) =>
 			a.name.localeCompare(b.name, undefined, {sensitivity: "base"}),
-		);
+		),
+	);
 }
 
 async function fetchEpisodesForShow(showId) {
 	const url = `${SHOWS_URL}/${showId}/episodes`;
-	if (!requestCache.has(url)) {
-		requestCache.set(
-			url,
-			fetchJson(url, "Could not load episodes for show").then((episodes) =>
-				episodes.map((episode) => ({
-					...episode,
-					summaryText: extractPlainText(episode.summary),
-				})),
-			),
-		);
-	}
-	return requestCache.get(url);
+	return fetchJson(url, "Could not load episodes for show", (episodes) =>
+		episodes.map((episode) => ({
+			...episode,
+			summaryText: extractPlainText(episode.summary),
+		})),
+	);
 }
 
 function formatEpisodeCode(episode) {
@@ -115,6 +109,7 @@ function createShowCard(show, onSelect) {
 	}
 
 	const summary = document.createElement("p");
+	summary.className = "show-summary";
 	summary.textContent = show.summaryText || "Summary not available";
 	const details = document.createElement("p");
 	const genres = show.genres && show.genres.length ? show.genres.join(", ") : "Not available";
@@ -310,6 +305,7 @@ function initializePage(shows) {
 	let currentShowEpisodes = [];
 	let activeRequest = 0;
 
+	const {showsView, showSearch} = createShowsView(shows, handleShowChange);
 	const {episodesView, backButton} = createEpisodesView(() => {
 		activeRequest += 1;
 		episodesView.hidden = true;
@@ -323,6 +319,8 @@ function initializePage(shows) {
 
 	const count = document.createElement("p");
 	count.id = "episode-count";
+	count.setAttribute("aria-live", "polite");
+	count.setAttribute("aria-atomic", "true");
 
 	const list = document.createElement("div");
 	list.className = "episode-list";
@@ -423,7 +421,6 @@ function initializePage(shows) {
 	controls.append(count);
 	episodesView.append(backButton, controls, list);
 
-	const {showsView, showSearch} = createShowsView(shows, handleShowChange);
 	rootElem.append(showsView, episodesView);
 }
 

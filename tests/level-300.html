@@ -43,49 +43,13 @@
 				let passed = false;
 
 				try {
-					const response = await fetch("../index.html");
-					if (!response.ok) {
-						throw new Error(`Could not load index.html (HTTP ${response.status}).`);
-					}
-					const html = await response.text();
-					if (!html.includes("<head>")) {
-						throw new Error("Could not find the page head to inject the fake fetch.");
-					}
-					if (!html.includes('href="style.css"') || !html.includes('src="script.js"')) {
-						throw new Error("Could not find the app stylesheet and script references.");
-					}
-					const appBase = new URL("../", window.location.href).href;
-					const pageHtml = html
-						.replace('href="style.css"', `href="${new URL("style.css", appBase).href}"`)
-						.replace('src="script.js"', `src="${new URL("script.js", appBase).href}"`);
-					const injected = pageHtml.replace(
-						"<head>",
-						`<head><base href="${appBase}" /><script>
-							window.fetch = ${scenario.fakeFetch};
-						<\/script>`,
-					);
-					if (injected === pageHtml) {
-						throw new Error("Fake fetch was not injected into index.html.");
-					}
-
-					frame = document.createElement("iframe");
-					frame.style.display = "none";
-					const loaded = new Promise((resolve, reject) => {
-						frame.addEventListener("load", resolve, {once: true});
-						frame.addEventListener(
-							"error",
-							() => reject(new Error("The app iframe failed to load.")),
-							{once: true},
-						);
-					});
-					frame.srcdoc = injected;
-					document.body.append(frame);
-					await loaded;
-
+					const app = window.BrowserCheckUtils.loadApp(scenario.fakeFetch, scenario.name);
+					frame = app.frame;
+					const page = await app.loaded;
 					const message = await window.BrowserCheckUtils.waitFor(
-						frame.contentDocument,
+						page,
 						() => {
-							const candidate = frame.contentDocument.querySelector(
+							const candidate = page.querySelector(
 								`#app-status[role="${scenario.role}"]`,
 							);
 							return candidate && candidate.textContent.includes(scenario.message)
@@ -102,8 +66,8 @@
 					if (frame) {
 						if (passed) {
 							frame.remove();
-						} else {
-							frame.style.display = "block";
+						} else if (frame.isConnected) {
+							frame.hidden = false;
 						}
 					}
 				}

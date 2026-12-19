@@ -52,54 +52,25 @@
         "https://api.tvmaze.com/shows/82/episodes": episodes,
       };
 
-      const {waitFor, requireCheck} = window.BrowserCheckUtils;
+      const {loadApp, waitFor, requireCheck} = window.BrowserCheckUtils;
 
       async function runChecks() {
         const result = document.getElementById("result");
         let frame;
+        let passed = false;
         try {
-          const response = await fetch("../index.html");
-          requireCheck(response.ok, `Could not load index.html (HTTP ${response.status}).`);
-          const html = await response.text();
-          requireCheck(html.includes("<head>"), "Could not find the page head to inject fixture data.");
-          requireCheck(
-            html.includes('href="style.css"') && html.includes('src="script.js"'),
-            "Could not find the app stylesheet and script references.",
-          );
-          const appBase = new URL("../", window.location.href).href;
-          const pageHtml = html
-            .replace('href="style.css"', `href="${new URL("style.css", appBase).href}"`)
-            .replace('src="script.js"', `src="${new URL("script.js", appBase).href}"`);
-
-          const injected = pageHtml.replace(
-            "<head>",
-            `<head><base href="${appBase}" /><script>
-              const responses = ${JSON.stringify(responses)};
-              window.fetch = (url) => {
-                if (!Object.prototype.hasOwnProperty.call(responses, url)) {
-                  return Promise.reject(new Error("Unexpected test URL: " + url));
-                }
-                return Promise.resolve({
-                  ok: true,
-                  json: () => Promise.resolve(responses[url]),
-                });
-              };
-            <\/script>`,
-          );
-          requireCheck(injected !== pageHtml, "Fixture fetch was not injected into index.html.");
-
-          frame = document.createElement("iframe");
-          frame.hidden = true;
-          frame.title = "TV Show Project test fixture";
-          const loaded = new Promise((resolve, reject) => {
-            frame.addEventListener("load", resolve, {once: true});
-            frame.addEventListener("error", () => reject(new Error("The app iframe failed to load.")), {once: true});
-          });
-          frame.srcdoc = injected;
-          document.body.append(frame);
-          await loaded;
-
-          const page = frame.contentDocument;
+          const fetchSource = `((responses) => (url) => {
+            if (!Object.prototype.hasOwnProperty.call(responses, url)) {
+              return Promise.reject(new Error("Unexpected test URL: " + url));
+            }
+            return Promise.resolve({
+              ok: true,
+              json: () => Promise.resolve(responses[url]),
+            });
+          })(${JSON.stringify(responses)})`;
+          const app = loadApp(fetchSource, "TV Show Project test fixture");
+          frame = app.frame;
+          const page = await app.loaded;
           const showButton = await waitFor(
             page,
             () => page.querySelector(".show-link"),
@@ -111,9 +82,7 @@
             page,
             () => {
               const status = page.getElementById("app-status");
-              if (!status) {
-                return null;
-              }
+              requireCheck(status, "The app status element is missing.");
               if (status.textContent.includes("Loading episodes")) {
                 return null;
               }
@@ -163,12 +132,17 @@
           );
           requireCheck(credit && credit.textContent.includes("TVMaze"), "TVMaze attribution link is missing.");
           result.textContent = `Passed: ${episodes.length} episodes, missing-data fallbacks, and TVMaze credit.`;
+          passed = true;
         } catch (error) {
           result.textContent = `Failed: ${error.message}`;
           console.error(error);
         } finally {
           if (frame) {
-            frame.remove();
+            if (passed) {
+              frame.remove();
+            } else if (frame.isConnected) {
+              frame.hidden = false;
+            }
           }
         }
       }

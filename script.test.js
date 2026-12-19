@@ -191,14 +191,14 @@ test("clears the loading status after the show list loads", async () => {
 
 test("handles empty summaries and TVmaze specials", async () => {
 	const emptySummary = {
-		...shows[0],
+		...shows[1],
 		id: 3,
 		name: "Empty",
 		summary: "<p> </p>",
 	};
-	const {page, root, document, find, fire} = createPage(async (url) =>
+	const {page, document, find, fire} = createPage(async (url) =>
 		response(url === showsUrl ? [emptySummary] : [
-			{...episodes[0], number: null, id: 12, name: "Behind the Scenes"},
+			{...episodes[0], number: null, id: 12, name: "Behind the Scenes", summary: null},
 		]),
 	);
 	await page.setup();
@@ -206,13 +206,31 @@ test("handles empty summaries and TVmaze specials", async () => {
 		element.classList.contains("show-card") &&
 		element.textContent.includes("Empty"),
 	)[0];
-	assert.equal(emptyCard.children.find((element) => element.tagName === "p").textContent, "Summary not available");
+	const summary = emptyCard.children.find((element) => element.classList.contains("show-summary"));
+	assert.ok(summary);
+	assert.equal(summary.textContent, "Summary not available");
 
 	await fire(find((element) => element.tagName === "button" && element.textContent === "Empty")[0], "click");
 	const specialCard = document.getElementById("S01ESpecial-12");
 	assert.ok(specialCard);
 	assert.doesNotMatch(specialCard.textContent, /null/);
-	assert.match(root.textContent, /Summary not available/);
+	assert.equal(specialCard.children.find((element) => element.classList.contains("episode-summary")).textContent, "Summary not available");
+});
+
+test("announces episode counts when they change", async () => {
+	const {page, document, find, fire} = createPage(async (url) =>
+		response(url === showsUrl ? shows : episodes),
+	);
+	await page.setup();
+	const count = document.getElementById("episode-count");
+	assert.equal(count.attributes["aria-live"], "polite");
+	assert.equal(count.attributes["aria-atomic"], "true");
+	await fire(find((element) => element.tagName === "button" && element.textContent === "Alpha")[0], "click");
+	assert.equal(count.textContent, "Displaying 2/2 episode(s)");
+	const search = document.getElementById("episode-search");
+	search.value = "ending";
+	fire(search, "input");
+	assert.equal(count.textContent, "Displaying 1/2 episode(s)");
 });
 
 test("opens episodes, keeps episode controls working, and returns to shows without refetching", async () => {
@@ -308,4 +326,99 @@ test("shows an error and does not refetch a failed episode URL during the visit"
 	fire(document.getElementById("back-to-shows"), "click");
 	await fire(button, "click");
 	assert.equal(requests.filter((url) => url === `${showsUrl}/1/episodes`).length, 1);
+});
+
+function createBrowserChecks(fetch) {
+	const observer = {};
+	const timers = new Set();
+	const frame = {
+		hidden: false,
+		listeners: {},
+		addEventListener(name, callback) {
+			this.listeners[name] = callback;
+		},
+	};
+	const document = {
+		documentElement: {},
+		body: {
+			append(element) {
+				assert.equal(element, frame);
+				element.contentDocument = {ready: true};
+				element.listeners.load();
+			},
+		},
+		createElement(tag) {
+			assert.equal(tag, "iframe");
+			return frame;
+		},
+	};
+	class MutationObserver {
+		constructor(callback) {
+			observer.callback = callback;
+		}
+		observe() {}
+		disconnect() { observer.disconnected = true; }
+	}
+	const context = {
+		window: {location: {href: "http://localhost/tests/level-100.html"}},
+		document,
+		MutationObserver,
+		URL,
+		fetch,
+		setTimeout(callback) { timers.add(callback); return callback; },
+		clearTimeout(callback) { timers.delete(callback); },
+	};
+	vm.runInNewContext(
+		readFileSync(path.join(__dirname, "tests", "browser-check-utils.js"), "utf8"),
+		context,
+	);
+	return {utils: context.window.BrowserCheckUtils, observer, timers, frame, document};
+}
+
+test("browser helper reports condition errors immediately and disconnects", async () => {
+	const {utils, observer, timers, document} = createBrowserChecks();
+	const error = new Error("The status element is missing");
+	await assert.rejects(utils.waitFor(document, () => { throw error; }, "the status"), (actual) => actual === error);
+	assert.equal(observer.disconnected, true);
+	assert.equal(timers.size, 0);
+});
+
+test("browser helper reports errors from later condition checks without throwing in the observer", async () => {
+	const {utils, observer, timers, document} = createBrowserChecks();
+	let ready = false;
+	const error = new Error("The status element is missing");
+	const waiting = utils.waitFor(document, () => {
+		if (ready) throw error;
+		return false;
+	}, "the status");
+	ready = true;
+	assert.doesNotThrow(() => observer.callback());
+	await assert.rejects(waiting, (actual) => actual === error);
+	assert.equal(observer.disconnected, true);
+	assert.equal(timers.size, 0);
+});
+
+test("browser helper loads a titled fixture with injected fetch and absolute app assets", async () => {
+	const {utils, frame} = createBrowserChecks(async (url) => {
+		assert.equal(url, "../index.html");
+		return {ok: true, text: async () => '<html><head><link href="style.css"><script src="script.js"></script></head></html>'};
+	});
+	const app = utils.loadApp("() => Promise.resolve({ok: true})", "Level 300: Network failure");
+	assert.equal(app.frame, frame);
+	assert.equal(frame.title, "Level 300: Network failure");
+	assert.equal(frame.hidden, true);
+	const page = await app.loaded;
+	assert.equal(page.ready, true);
+	assert.match(frame.srcdoc, /<base href="http:\/\/localhost\/" \/>/);
+	assert.match(frame.srcdoc, /href="http:\/\/localhost\/style\.css"/);
+	assert.match(frame.srcdoc, /src="http:\/\/localhost\/script\.js"/);
+	assert.match(frame.srcdoc, /window\.fetch = \(\) => Promise\.resolve\(\{ok: true\}\);/);
+});
+
+test("browser helper reports missing injection points instead of running the real fetch", async () => {
+	const {utils} = createBrowserChecks(async () => ({
+		ok: true, text: async () => '<html><body></body></html>',
+	}));
+	const app = utils.loadApp("() => Promise.resolve({ok: true})", "Fixture");
+	await assert.rejects(app.loaded, /Could not find the page head/);
 });

@@ -66,7 +66,7 @@ Run the automated unit tests from the repository root with:
 node --test script.test.js
 ```
 
-The browser checks are manual and are not run by Node's test runner. Start a local web server (for example, VS Code Live Server) from the repository root, then open `tests/level-100.html` and `tests/level-300.html`. Both pages use fixture data or a fake `fetch`, so they do not depend on a live TVmaze response.
+The browser checks are manual and are not run by Node's test runner. Start a local web server (for example, VS Code Live Server) from the repository root, then open `tests/level-100.html` and `tests/level-300.html`. Both pages use fixture data or a fake `fetch`, so they do not depend on a live TVmaze response. They share loading and assertion helpers in `tests/browser-check-utils.js`; failed checks leave their app iframe visible for debugging.
 
 ## Rules
 
