@@ -30,6 +30,7 @@ async function setup() {
   const countDisplay = document.getElementById("search-count");
   const backLink = document.getElementById("back-to-shows");
   const showSelect = document.getElementById("show-select");
+  const episodeShowSelect = document.getElementById("episode-show-select");
 
   showsContainer.textContent = "Loading TV shows, please wait...";
 
@@ -85,6 +86,16 @@ async function setup() {
     }
   });
 
+  episodeShowSelect.addEventListener("change", () => {
+    const selectedShow = allShows.find(
+      (show) => String(show.id) === episodeShowSelect.value,
+    );
+
+    if (selectedShow) {
+      openShow(selectedShow);
+    }
+  });
+
   try {
     // Fetch all available shows
     allShows = await fetchJsonOnce(showsUrl);
@@ -93,13 +104,16 @@ async function setup() {
     allShows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
     );
-    showSelect.innerHTML = "";
 
-    allShows.forEach((show) => {
-      const option = document.createElement("option");
-      option.value = show.id;
-      option.textContent = show.name;
-      showSelect.appendChild(option);
+    [showSelect, episodeShowSelect].forEach((select) => {
+      select.innerHTML = "";
+
+      allShows.forEach((show) => {
+        const option = document.createElement("option");
+        option.value = show.id;
+        option.textContent = show.name;
+        select.appendChild(option);
+      });
     });
 
     if (allShows.length === 0) {
@@ -182,8 +196,9 @@ async function openShow(show) {
   const showsView = document.getElementById("shows-view");
   const episodesView = document.getElementById("episodes-view");
   const selectedShowTitle = document.getElementById("selected-show-title");
-  const showSelect = document.getElementById("show-select");
-  showSelect.value = String(show.id);
+
+  document.getElementById("show-select").value = String(show.id);
+  document.getElementById("episode-show-select").value = String(show.id);
 
   showsView.hidden = true;
   episodesView.hidden = false;
