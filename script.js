@@ -99,7 +99,6 @@ async function setup() {
   try {
     // Fetch all available shows
     allShows = await fetchJsonOnce(showsUrl);
-    console.log(allShows);
     // Sort shows alphabetically, ignoring uppercase/lowercase
     allShows.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
@@ -272,6 +271,12 @@ async function loadEpisodesForShow(showId) {
   }
 }
 
+function getEpisodeCode(episode) {
+  return `S${String(episode.season).padStart(2, "0")}E${String(
+    episode.number,
+  ).padStart(2, "0")}`;
+}
+
 function setupEpisodeSelector(selectEl) {
   selectEl.innerHTML = "";
 
@@ -283,9 +288,7 @@ function setupEpisodeSelector(selectEl) {
   allEpisodes.forEach((episode) => {
     const option = document.createElement("option");
 
-    const code = `S${String(episode.season).padStart(2, "0")}E${String(
-      episode.number,
-    ).padStart(2, "0")}`;
+    const code = getEpisodeCode(episode);
 
     option.value = `${episode.season}-${episode.number}`;
     option.textContent = `${code} - ${episode.name}`;
@@ -304,11 +307,7 @@ function makePageForEpisodes(episodeList) {
 
     const title = document.createElement("h2");
     title.classList.add("episode-title");
-    title.textContent = `${episode.name} S${String(episode.season).padStart(
-      2,
-      "0",
-    )}E${String(episode.number).padStart(2, "0")}`;
-
+    title.textContent = getEpisodeCode(episode);
     const photo = document.createElement("img");
     photo.classList.add("episode-image");
 
