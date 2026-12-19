@@ -85,6 +85,7 @@ footer {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  align-self: end;
 }
 
 .controls label {
@@ -194,6 +195,10 @@ footer {
   color: #0a0a0a;
 }
 
+.shows-controls {
+  grid-template-columns: 1fr 2fr 1.5fr;
+}
+
 body {
   font-family: "IBM Plex Mono", monospace;
   font-size: 1rem;
@@ -224,6 +229,37 @@ h3 {
   font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.3;
+}
+
+.site-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  box-sizing: border-box;
+  min-height: 57px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #ded5ca;
+  border-left: 4px solid #526b57;
+  border-radius: 3px;
+}
+
+.site-brand h1 {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: #15350b;
+}
+
+.site-brand p {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #555;
 }
 
 #shows-container .name {

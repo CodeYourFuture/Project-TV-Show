@@ -102,7 +102,7 @@ async function loadEpisodes(showId) {
     episodes = await getEpisodes(showId);
   } catch (error) {
     if (showId !== currentShowId) return;
-    setStatus("Couldn't load episodes. Please try again.");
+    setStatus("Episodes couldn't be loaded. Try selecting the show again.");
     console.error(error);
     return;
   }
@@ -151,7 +151,7 @@ function handleShowSearch() {
 }
 
 async function setup() {
-  setStatus("Loading shows...");
+  setStatus("Loading the show catalogue...");
 
   try {
     allShows = sortShows(await getShows());

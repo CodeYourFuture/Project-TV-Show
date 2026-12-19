@@ -17,23 +17,32 @@
   <body>
     <main>
       <p id="status" role="status" aria-live="polite"></p>
-      <section id="shows-view">
-        <div class="controls">
-          <div id="show-search">
-            <label for="show-search-input">Search shows</label>
-            <input
-              type="search"
-              id="show-search-input"
-              placeholder="Search by name, genre or summary"
-              disabled
-            />
-          </div>
 
-          <div id="shows">
-            <label for="show-select">Pick a show</label>
-            <select id="show-select" disabled></select>
-          </div>
-        </div>
+      
+<div class="controls shows-controls">
+  <div class="site-brand">
+    <h1>Showfinder</h1>
+    <p>Find your next favourite.</p>
+  </div>
+
+  <div id="show-search">
+    <label for="show-search-input">Find a show</label>
+    <input
+      type="search"
+      id="show-search-input"
+      placeholder="Name, genre or description"
+      disabled
+    />
+  </div>
+
+  <div id="shows">
+    <label for="show-select">Browse shows</label>
+    <select id="show-select" disabled>
+      <option value="">Choose a show</option>
+    </select>
+  </div>
+</div>
+
 
         <p id="show-count"></p>
 
@@ -56,20 +65,20 @@
 
       <section id="episodes-view" hidden>
         <div class="controls">
-          <button type="button" id="back-button">← Back to all shows</button>
+          <button type="button" id="back-button">← All shows</button>
 
           <div id="search">
-            <label for="episode-search">Search for episodes</label>
+            <label for="episode-search">Find an episode</label>
             <input
               type="search"
               id="episode-search"
-              placeholder="Name or summary"
+              placeholder="Episode title or description"
               disabled
             />
           </div>
 
           <div id="select">
-            <label for="episode-select">Pick an episode</label>
+            <label for="episode-select">Browse episodes</label>
             <select id="episode-select" disabled></select>
           </div>
         </div>

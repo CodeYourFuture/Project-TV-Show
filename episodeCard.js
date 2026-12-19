@@ -24,7 +24,8 @@ export function createEpisodeCard(episode) {
   episodeImage.alt = episode.name;
 
   const summaryElement = episodeCard.querySelector(".summary");
-  summaryElement.innerHTML = episode.summary || "No summary available";
+  summaryElement.innerHTML =
+    episode.summary || "Episode description unavailable.";
 
   return episodeCard;
 }

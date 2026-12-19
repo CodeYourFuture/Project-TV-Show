@@ -18,7 +18,7 @@ export function createShowCard(show, onSelect) {
   imageElement.alt = `${show.name} poster`;
 
   const summaryElement = showCard.querySelector(".summary");
-  summaryElement.innerHTML = show.summary || "No summary available";
+  summaryElement.innerHTML = show.summary || "Description unavailable";
 
   const summaryButton = document.createElement("button");
   summaryButton.className = "summary-toggle";
@@ -31,7 +31,7 @@ export function createShowCard(show, onSelect) {
 
     const expanded = summaryElement.classList.toggle("expanded");
 
-    summaryButton.textContent = expanded ? "Read less" : "Read more";
+    summaryButton.textContent = expanded ? "Show less" : "Read more";
     summaryButton.setAttribute("aria-expanded", expanded);
   });
 
