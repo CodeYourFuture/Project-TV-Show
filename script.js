@@ -238,21 +238,25 @@ function backToShows() {
 function setupShowSearch() {
   const showSearch = document.getElementById("show-search");
 
-  showSearch.addEventListener("input", () => {
-    const term = showSearch.value.trim().toLowerCase();
+  showSearch.addEventListener("input", handleShowSearch);
+}
 
-    const filteredShows = allShows.filter((show) => {
-      const name = show.name.toLowerCase();
-      const genres = (show.genres || []).join(" ").toLowerCase();
-      const summary = (show.summary || "").toLowerCase();
+function handleShowSearch() {
+  const showSearch = document.getElementById("show-search");
 
-      return (
-        name.includes(term) || genres.includes(term) || summary.includes(term)
-      );
-    });
+  const term = showSearch.value.trim().toLowerCase();
 
-    makePageForShows(filteredShows);
+  const filteredShows = allShows.filter((show) => {
+    const name = show.name.toLowerCase();
+    const genres = (show.genres || []).join(" ").toLowerCase();
+    const summary = (show.summary || "").toLowerCase();
+
+    return (
+      name.includes(term) || genres.includes(term) || summary.includes(term)
+    );
   });
+
+  makePageForShows(filteredShows);
 }
 
 // Load episodes for the selected show
@@ -327,7 +331,7 @@ function makePageForEpisodes(episodeList) {
 
     const title = document.createElement("h2");
     title.classList.add("episode-title");
-    title.textContent = getEpisodeCode(episode);
+    title.textContent = `${episode.name} ${getEpisodeCode(episode)}`;
     const photo = document.createElement("img");
     photo.classList.add("episode-image");
 
