@@ -4,10 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TV Show Project | Diana (ausiejute)</title>
-    <meta
-      name="Showfinder | Discover your next favourite TV show"
-      content="Discover your next favourite TV show with Showfinder. Explore show summaries, genres, ratings and episode guides, then search and browse episodes with ease."
-    />
+    <meta />
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,7 +43,7 @@
           </div>
         </div>
 
-        <p id="show-count"></p>
+        <p id="show-count" aria-live="polite"></p>
 
         <div id="shows-container"></div>
       </section>
@@ -69,6 +66,7 @@
       </template>
 
       <section id="episodes-view" hidden>
+        <h1 id="selected-show-title"></h1>
         <h2 id="title-episodes">Episodes</h2>
         <div class="controls">
           <button type="button" id="back-button">← All shows</button>
@@ -89,18 +87,17 @@
           </div>
         </div>
 
-        <p id="episode-count"></p>
+        <p id="episode-count" aria-live="polite"></p>
 
         <div id="episodes-container"></div>
       </section>
       <template id="episode-card">
-        <section>
+        <article>
           <h3 class="name"></h3>
           <p class="episode-code"></p>
-
           <img class="image" src="" alt="episode" />
           <div class="summary"></div>
-        </section>
+        </article>
       </template>
     </main>
 

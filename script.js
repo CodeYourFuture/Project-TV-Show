@@ -20,6 +20,7 @@ const backButton = document.querySelector("#back-button");
 const showsContainer = document.getElementById("shows-container");
 const showSearchInput = document.querySelector("#show-search-input");
 const showCountLine = document.querySelector("#show-count");
+const selectedShowTitle = document.querySelector("#selected-show-title");
 
 let allEpisodes = [];
 let currentShowId = null;
@@ -95,6 +96,10 @@ async function loadEpisodes(showId) {
 }
 
 async function openShow(showId) {
+  const selectedShow = allShows.find((show) => String(show.id) === showId);
+
+  selectedShowTitle.textContent = selectedShow.name;
+
   showSelector.value = "";
   showEpisodesView();
   await loadEpisodes(showId);
