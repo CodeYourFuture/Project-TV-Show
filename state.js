@@ -3,5 +3,4 @@ export const state = {
   allEpisodes: [],
   episodeSearchTerm: "",
   showSearchTerm: "",
-  episodesUrl: "",
 };

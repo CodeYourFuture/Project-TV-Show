@@ -79,19 +79,10 @@ function loadEpisodesForShow(showId) {
   displayEpisodesView(selectedShow);
   message.textContent = "Loading episodes, Please wait...";
 
-  if (showId in localStorage) {
-    state.allEpisodes = JSON.parse(localStorage.getItem(showId));
-    displayLoadedEpisodes();
-    return;
-  }
-
-  state.episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
-
-  fetchEpisodes()
+  fetchEpisodes(showId)
     .then(function (episodes) {
       state.allEpisodes = episodes;
       displayLoadedEpisodes();
-      localStorage[showId] = JSON.stringify(state.allEpisodes);
     })
     .catch(function () {
       message.textContent =

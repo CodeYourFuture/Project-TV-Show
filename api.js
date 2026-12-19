@@ -1,5 +1,3 @@
-import { state } from "./state.js";
-
 const showsUrl = "https://api.tvmaze.com/shows";
 
 export function fetchShows() {
@@ -11,11 +9,22 @@ export function fetchShows() {
   });
 }
 
-export function fetchEpisodes() {
-  return fetch(state.episodesUrl).then(function (response) {
-    if (!response.ok) {
-      throw new Error("Failed to fetch episodes");
-    }
-    return response.json();
-  });
+export function fetchEpisodes(showId) {
+  if (showId in localStorage) {
+    return Promise.resolve(JSON.parse(localStorage.getItem(showId)));
+  }
+
+  const episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
+  return fetch(episodesUrl)
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to fetch episodes");
+      }
+      return response.json();
+    })
+    .then(function (episodes) {
+      localStorage.setItem(showId, JSON.stringify(episodes));
+      return episodes;
+    });
 }
