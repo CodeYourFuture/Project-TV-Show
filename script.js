@@ -10,41 +10,7 @@ const showTitle = document.getElementById("show-title");
 const backLink = document.getElementById("back-to-shows");
 const showSearchBox = document.getElementById("show-search");
 
-function setup() {
-  message.textContent = "Loading shows, Please wait...";
-
-  fetchShows()
-    .then(function (shows) {
-      function compareByName(a, b) {
-        if (a.name.toUpperCase() < b.name.toUpperCase()) {
-          return -1;
-        }
-        if (a.name.toUpperCase() > b.name.toUpperCase()) {
-          return 1;
-        }
-        return 0;
-      }
-      shows.sort(compareByName);
-
-      state.allShows = shows;
-      renderShows(loadEpisodesForShow);
-
-      message.textContent = "";
-
-      showSelect.innerHTML = "<option value='shows'>Select a show</option>";
-
-      shows.forEach((show) => {
-        const option = document.createElement("option");
-        option.value = show.id;
-        option.textContent = show.name;
-        showSelect.append(option);
-      });
-    })
-    .catch(function () {
-      message.textContent =
-        "Sorry, we couldn't load the shows. Please try again later.";
-    });
-
+async function setup() {
   addShowSelectListener();
   addEpisodeListeners(state);
   backLink.addEventListener("click", function (event) {
@@ -56,6 +22,40 @@ function setup() {
     state.showSearchTerm = event.target.value;
     renderShows(loadEpisodesForShow);
   });
+
+  message.textContent = "Loading shows, Please wait...";
+
+  try {
+    const shows = await fetchShows();
+
+    function compareByName(a, b) {
+      if (a.name.toUpperCase() < b.name.toUpperCase()) {
+        return -1;
+      }
+      if (a.name.toUpperCase() > b.name.toUpperCase()) {
+        return 1;
+      }
+      return 0;
+    }
+    shows.sort(compareByName);
+
+    state.allShows = shows;
+    renderShows(loadEpisodesForShow);
+
+    message.textContent = "";
+
+    showSelect.innerHTML = "<option value='shows'>Select a show</option>";
+
+    shows.forEach((show) => {
+      const option = document.createElement("option");
+      option.value = show.id;
+      option.textContent = show.name;
+      showSelect.append(option);
+    });
+  } catch {
+    message.textContent =
+      "Sorry, we couldn't load the shows. Please try again later.";
+  }
 }
 
 function addShowSelectListener() {
@@ -66,7 +66,7 @@ function handleShowSelect(event) {
   loadEpisodesForShow(event.target.value);
 }
 
-function loadEpisodesForShow(showId) {
+async function loadEpisodesForShow(showId) {
   const selectedShow = state.allShows.find(
     (show) => String(show.id) === showId,
   );
@@ -79,15 +79,13 @@ function loadEpisodesForShow(showId) {
   displayEpisodesView(selectedShow);
   message.textContent = "Loading episodes, Please wait...";
 
-  fetchEpisodes(showId)
-    .then(function (episodes) {
-      state.allEpisodes = episodes;
-      displayLoadedEpisodes();
-    })
-    .catch(function () {
-      message.textContent =
-        "Sorry, we couldn't load the episodes. Please try again later.";
-    });
+  try {
+    state.allEpisodes = await fetchEpisodes(showId);
+    displayLoadedEpisodes();
+  } catch {
+    message.textContent =
+      "Sorry, we couldn't load the episodes. Please try again later.";
+  }
 }
 
 function displayShowsView() {
