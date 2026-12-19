@@ -52,6 +52,15 @@ function fetchJsonArray(url, errorLabel) {
   return requestsByUrl.get(url);
 }
 
+function fetchShows() {
+  return fetchJsonArray(showsEndpoint, "shows");
+}
+
+function fetchEpisodes(showId) {
+  const endpoint = `https://api.tvmaze.com/shows/${showId}/episodes`;
+  return fetchJsonArray(endpoint, "episodes");
+}
+
 async function loadJsonArray(url, errorLabel) {
   const response = await fetch(url);
 
@@ -91,32 +100,36 @@ function resetEpisodeControls({ disabled }) {
 async function initShows() {
   showStatus("Loading shows...");
 
-  try {
-    if (state.allShows.length === 0) {
-      const shows = await fetchJsonArray(showsEndpoint, "shows");
-      state.allShows = [...shows].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
-      );
+  if (state.allShows.length === 0) {
+    let shows;
+    try {
+      shows = await fetchShows();
+    } catch (error) {
+      console.error("Unable to fetch shows:", error);
+      showStatus("Unable to load shows. Please try again later.");
+      updateCountLabel("shows", 0, 0);
+      return;
     }
 
-    const selectShowElement = document.getElementById("show-select");
-    if (selectShowElement) {
-      populateShowSelect(selectShowElement, state.allShows);
-      selectShowElement.value = "all";
-      selectShowElement.disabled = false;
-    }
-
-    state.selectedShowId = "all";
-    state.searchTerm = "";
-    setShowSearchEnabled(true);
-    resetEpisodeControls({ disabled: true });
-
-    showStatus("");
-    renderShowView(state.allShows);
-  } catch (error) {
-    showStatus("Unable to load shows. Please try again later.");
-    updateCountLabel("shows", 0, 0);
+    state.allShows = [...shows].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
   }
+
+  const selectShowElement = document.getElementById("show-select");
+  if (selectShowElement) {
+    populateShowSelect(selectShowElement, state.allShows);
+    selectShowElement.value = "all";
+    selectShowElement.disabled = false;
+  }
+
+  state.selectedShowId = "all";
+  state.searchTerm = "";
+  setShowSearchEnabled(true);
+  resetEpisodeControls({ disabled: true });
+
+  showStatus("");
+  renderShowView(state.allShows);
 }
 
 function populateShowSelect(selectElement, shows) {
@@ -194,33 +207,34 @@ async function fetchEpisodesForShow(showId) {
   state.allEpisodes = [];
   resetEpisodeControls({ disabled: true });
 
-  try {
-    let episodes;
-
-    if (state.episodesByShowId.has(state.selectedShowId)) {
-      episodes = state.episodesByShowId.get(state.selectedShowId);
-    } else {
-      showStatus("Loading episodes...");
-      const endpoint = `https://api.tvmaze.com/shows/${state.selectedShowId}/episodes`;
-      episodes = await fetchJsonArray(endpoint, "episodes");
-      state.episodesByShowId.set(state.selectedShowId, episodes);
+  let episodes;
+  if (state.episodesByShowId.has(state.selectedShowId)) {
+    episodes = state.episodesByShowId.get(state.selectedShowId);
+  } else {
+    showStatus("Loading episodes...");
+    try {
+      episodes = await fetchEpisodes(state.selectedShowId);
+    } catch (error) {
+      console.error("Unable to fetch episodes:", error);
+      showStatus("Unable to load episodes. Please try again later.");
+      updateCountLabel("episodes", 0, 0);
+      return;
     }
 
-    state.allEpisodes = episodes;
-
-    const selectEpisodeElement = document.getElementById("episode-select");
-    if (selectEpisodeElement) {
-      populateEpisodeSelect(selectEpisodeElement, state.allEpisodes);
-      selectEpisodeElement.value = "all";
-      selectEpisodeElement.disabled = false;
-    }
-
-    showStatus("");
-    renderEpisodeView(state.allEpisodes);
-  } catch (error) {
-    showStatus("Unable to load episodes. Please try again later.");
-    updateCountLabel("episodes", 0, 0);
+    state.episodesByShowId.set(state.selectedShowId, episodes);
   }
+
+  state.allEpisodes = episodes;
+
+  const selectEpisodeElement = document.getElementById("episode-select");
+  if (selectEpisodeElement) {
+    populateEpisodeSelect(selectEpisodeElement, state.allEpisodes);
+    selectEpisodeElement.value = "all";
+    selectEpisodeElement.disabled = false;
+  }
+
+  showStatus("");
+  renderEpisodeView(state.allEpisodes);
 }
 
 function createMediaCard({
