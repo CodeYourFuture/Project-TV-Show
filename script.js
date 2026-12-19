@@ -71,12 +71,13 @@ function renderEpisodes(episodeList) {
 
 function renderShows(showList) {
   const showElem = document.getElementById("shows");
-  const showCards = showList.map(createShowCard);
+  const showCards = showList.map((show) => createShowCard(show, loadEpisodes));
   showElem.replaceChildren(...showCards);
   showCountElement.textContent = `Displaying ${showList.length} shows`;
 }
 
 async function loadEpisodes(showId) {
+  showId = String(showId);
   currentShowId = showId;
   searchInput.value = "";
   searchInput.disabled = true;

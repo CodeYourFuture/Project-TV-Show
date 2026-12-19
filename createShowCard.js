@@ -1,9 +1,14 @@
-export function createShowCard(show) {
+export function createShowCard(show, onShowSelect) {
   const showCard = document
     .getElementById("show-card-template")
     .content.cloneNode(true);
 
-  showCard.querySelector("button").textContent = show.name;
+  const showButton = showCard.querySelector("button");
+  showButton.textContent = show.name;
+  showButton.addEventListener("click", () => {
+    onShowSelect(show.id);
+  });
+
   const image = showCard.querySelector("img");
   if (show.image?.medium) {
     image.src = show.image.medium;
