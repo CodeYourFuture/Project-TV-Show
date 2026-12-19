@@ -4,8 +4,15 @@
   gap: 1em;
 }
 
+#shows {
+  display: grid;
+  gap: 2em;
+}
+
+
+
 section {
-  border: solid;
+  border: 1px solid #ccc;
   border-radius: 25px;
   padding: 1em;
   text-align: center;
@@ -20,10 +27,24 @@ section img {
   display: flex;
   flex-wrap: wrap;
   gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.searchbar input[type="search"] {
+  width: 350px;
+}
+
+#back-to-shows {
+  margin-bottom: 1rem;
+}
+
+#show-count,
+#episode-count {
+  margin-bottom: 0.75rem;
 }
 
 .searchbar > * {
-  max-width: 100%;
+  max-width: 1000%;
 }
 
 .show-button {
@@ -36,4 +57,17 @@ section img {
   border: none;
   cursor: pointer;
   background: transparent;
+}
+
+.show-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  padding: 1em;
+}
+
+.show-card h3 {
+  margin: 0;
 }
