@@ -1,3 +1,72 @@
-#root {
-  color: red;
+#cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1em;
+}
+
+#shows {
+  display: grid;
+  gap: 2em;
+}
+
+section,
+.show-card {
+  border: 1px solid #ccc;
+  border-radius: 25px;
+  padding: 1em;
+}
+
+section {
+  text-align: center;
+}
+
+section img {
+  max-width: 100%;
+  height: auto;
+}
+
+.searchbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.searchbar input[type="search"] {
+  width: 350px;
+}
+
+#back-to-shows {
+  margin-bottom: 1rem;
+}
+
+#show-count,
+#episode-count {
+  margin-bottom: 0.75rem;
+}
+
+.searchbar > * {
+  max-width: 100%;
+}
+
+.show-button {
+  font: inherit;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: none;
+  cursor: pointer;
+  background: transparent;
+}
+
+.show-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+.show-card h3 {
+  margin: 0;
 }
