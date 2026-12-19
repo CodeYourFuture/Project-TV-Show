@@ -29,7 +29,7 @@ async function setup() {
     const shows = await fetchShows();
 
     function compareByName({ name: nameA }, { name: nameB }) {
-      return nameA.localCompare(nameB);
+      return nameA.localeCompare(nameB);
     }
     shows.sort(compareByName);
 
