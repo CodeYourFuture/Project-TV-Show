@@ -1,5 +1,4 @@
-const showsEndpoint = "https://api.tvmaze.com/shows";
-const requestsByUrl = new Map();
+import { fetchEpisodes, fetchShows } from "./api.js";
 
 const state = {
   allShows: [],
@@ -41,33 +40,6 @@ function setup() {
   initShows();
 }
 
-function fetchJsonArray(url, errorLabel) {
-  if (!requestsByUrl.has(url)) {
-    const request = Promise.resolve().then(() =>
-      loadJsonArray(url, errorLabel),
-    );
-    requestsByUrl.set(url, request);
-  }
-
-  return requestsByUrl.get(url);
-}
-
-async function loadJsonArray(url, errorLabel) {
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error(`Unable to load ${errorLabel} (HTTP ${response.status})`);
-  }
-
-  const data = await response.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error(`The ${errorLabel} API returned invalid data`);
-  }
-
-  return data;
-}
-
 function setShowSearchEnabled(enabled) {
   const searchElement = document.getElementById("search-input");
   if (!searchElement) return;
@@ -91,32 +63,36 @@ function resetEpisodeControls({ disabled }) {
 async function initShows() {
   showStatus("Loading shows...");
 
-  try {
-    if (state.allShows.length === 0) {
-      const shows = await fetchJsonArray(showsEndpoint, "shows");
-      state.allShows = [...shows].sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
-      );
+  if (state.allShows.length === 0) {
+    let shows;
+    try {
+      shows = await fetchShows();
+    } catch (error) {
+      console.error("Unable to fetch shows:", error);
+      showStatus("Unable to load shows. Please try again later.");
+      updateCountLabel("shows", 0, 0);
+      return;
     }
 
-    const selectShowElement = document.getElementById("show-select");
-    if (selectShowElement) {
-      populateShowSelect(selectShowElement, state.allShows);
-      selectShowElement.value = "all";
-      selectShowElement.disabled = false;
-    }
-
-    state.selectedShowId = "all";
-    state.searchTerm = "";
-    setShowSearchEnabled(true);
-    resetEpisodeControls({ disabled: true });
-
-    showStatus("");
-    renderShowView(state.allShows);
-  } catch (error) {
-    showStatus("Unable to load shows. Please try again later.");
-    updateCountLabel("shows", 0, 0);
+    state.allShows = [...shows].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+    );
   }
+
+  const selectShowElement = document.getElementById("show-select");
+  if (selectShowElement) {
+    populateShowSelect(selectShowElement, state.allShows);
+    selectShowElement.value = "all";
+    selectShowElement.disabled = false;
+  }
+
+  state.selectedShowId = "all";
+  state.searchTerm = "";
+  setShowSearchEnabled(true);
+  resetEpisodeControls({ disabled: true });
+
+  showStatus("");
+  renderShowView(state.allShows);
 }
 
 function populateShowSelect(selectElement, shows) {
@@ -194,33 +170,34 @@ async function fetchEpisodesForShow(showId) {
   state.allEpisodes = [];
   resetEpisodeControls({ disabled: true });
 
-  try {
-    let episodes;
-
-    if (state.episodesByShowId.has(state.selectedShowId)) {
-      episodes = state.episodesByShowId.get(state.selectedShowId);
-    } else {
-      showStatus("Loading episodes...");
-      const endpoint = `https://api.tvmaze.com/shows/${state.selectedShowId}/episodes`;
-      episodes = await fetchJsonArray(endpoint, "episodes");
-      state.episodesByShowId.set(state.selectedShowId, episodes);
+  let episodes;
+  if (state.episodesByShowId.has(state.selectedShowId)) {
+    episodes = state.episodesByShowId.get(state.selectedShowId);
+  } else {
+    showStatus("Loading episodes...");
+    try {
+      episodes = await fetchEpisodes(state.selectedShowId);
+    } catch (error) {
+      console.error("Unable to fetch episodes:", error);
+      showStatus("Unable to load episodes. Please try again later.");
+      updateCountLabel("episodes", 0, 0);
+      return;
     }
 
-    state.allEpisodes = episodes;
-
-    const selectEpisodeElement = document.getElementById("episode-select");
-    if (selectEpisodeElement) {
-      populateEpisodeSelect(selectEpisodeElement, state.allEpisodes);
-      selectEpisodeElement.value = "all";
-      selectEpisodeElement.disabled = false;
-    }
-
-    showStatus("");
-    renderEpisodeView(state.allEpisodes);
-  } catch (error) {
-    showStatus("Unable to load episodes. Please try again later.");
-    updateCountLabel("episodes", 0, 0);
+    state.episodesByShowId.set(state.selectedShowId, episodes);
   }
+
+  state.allEpisodes = episodes;
+
+  const selectEpisodeElement = document.getElementById("episode-select");
+  if (selectEpisodeElement) {
+    populateEpisodeSelect(selectEpisodeElement, state.allEpisodes);
+    selectEpisodeElement.value = "all";
+    selectEpisodeElement.disabled = false;
+  }
+
+  showStatus("");
+  renderEpisodeView(state.allEpisodes);
 }
 
 function createMediaCard({
@@ -230,6 +207,10 @@ function createMediaCard({
   imageClass,
   imageUrl,
   imageAlt,
+  imageWidth,
+  imageHeight,
+  imageLoading,
+  imageFetchPriority,
   summaryClass,
   summaryHtml,
   linkClass,
@@ -259,6 +240,11 @@ function createMediaCard({
     image.className = imageClass;
     image.src = imageUrl;
     image.alt = imageAlt;
+    image.width = imageWidth;
+    image.height = imageHeight;
+    image.loading = imageLoading;
+    image.decoding = "async";
+    image.fetchPriority = imageFetchPriority;
     card.append(image);
   }
 
@@ -301,7 +287,7 @@ function renderRootCards(containerClass, cards) {
 }
 
 function makePageForShows(showList) {
-  const cards = showList.map((show) => {
+  const cards = showList.map((show, index) => {
     const meta = document.createElement("p");
     meta.className = "show-meta";
     const genres = show.genres?.length ? show.genres.join(", ") : "N/A";
@@ -317,6 +303,10 @@ function makePageForShows(showList) {
       imageClass: "show-image",
       imageUrl: show.image?.medium || "",
       imageAlt: `${show.name} show image`,
+      imageWidth: 210,
+      imageHeight: 295,
+      imageLoading: index === 0 ? "eager" : "lazy",
+      imageFetchPriority: index === 0 ? "high" : "auto",
       summaryClass: "show-summary",
       summaryHtml: show.summary || "",
       linkClass: "show-link",
@@ -336,7 +326,7 @@ function renderShowView(showList) {
 }
 
 function makePageForEpisodes(episodeList) {
-  const cards = episodeList.map((episode) => {
+  const cards = episodeList.map((episode, index) => {
     const episodeCode = formatEpisodeCode(episode.season, episode.number);
 
     return createMediaCard({
@@ -346,6 +336,10 @@ function makePageForEpisodes(episodeList) {
       imageClass: "episode-image",
       imageUrl: episode.image?.medium || "",
       imageAlt: `${episode.name} episode image`,
+      imageWidth: 250,
+      imageHeight: 140,
+      imageLoading: index === 0 ? "eager" : "lazy",
+      imageFetchPriority: index === 0 ? "high" : "auto",
       summaryClass: "episode-summary",
       summaryHtml: episode.summary || "",
       linkClass: "episode-link",
