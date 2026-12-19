@@ -9,6 +9,9 @@ const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
 const episodeCountElement = document.getElementById("episode-count");
 const showCountElement = document.getElementById("show-count");
+const showView = document.getElementById("show-view");
+const episodeView = document.getElementById("episode-view");
+const backToShowsButton = document.getElementById("back-to-shows");
 
 let allEpisodes = [];
 let currentShowId = null;
@@ -22,14 +25,14 @@ async function setup() {
   try {
     const shows = await getShows();
     populateShowSelect(shows, showSelect);
-    renderShows(shows)
+    renderShows(shows);
 
     showSelect.addEventListener("change", handleShowChange);
     searchInput.addEventListener("input", handleSearch);
     jumpSelect.addEventListener("change", handleJump);
+    backToShowsButton.addEventListener("click", showShowsView);
 
     showSelect.disabled = false;
-    episodeCountElement.textContent = "Pick a show to see its episodes.";
   } catch (error) {
     showCountElement.textContent =
       "Unable to load shows. Please refresh the page to try again.";
@@ -82,6 +85,7 @@ async function loadEpisodes(showId) {
   renderEpisodes(allEpisodes);
   populateEpisodeSelect(allEpisodes, jumpSelect);
   episodeCountElement.textContent = "Loading episodes...";
+  showEpisodeView();
   try {
     const episodes = await getEpisodes(showId);
     if (showId !== currentShowId) return;
@@ -89,7 +93,6 @@ async function loadEpisodes(showId) {
     allEpisodes = episodes;
     renderEpisodes(allEpisodes);
     populateEpisodeSelect(allEpisodes, jumpSelect);
-
     searchInput.disabled = false;
     jumpSelect.disabled = false;
   } catch (error) {
@@ -104,6 +107,18 @@ async function loadEpisodes(showId) {
 function handleShowChange() {
   const showId = showSelect.value;
   loadEpisodes(showId);
+}
+
+function showShowsView() {
+  showSelect.value = "";
+  currentShowId = null;
+  episodeView.hidden = true;
+  showView.hidden = false;
+}
+
+function showEpisodeView() {
+  showView.hidden = true;
+  episodeView.hidden = false;
 }
 
 setup();
