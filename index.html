@@ -56,7 +56,6 @@
 
     <main>
       <p id="status">Loading episodes, please wait...</p>
-
       <section class="shows-page">
         <div id="root">
           <template id="episode-template">
@@ -65,6 +64,20 @@
               <img class="episode-image" src="" alt="" />
               <p class="episode-summary"></p>
             </section>
+          </template>
+
+          <template id="show-template">
+            <article class="show-card">
+              <h2></h2>
+              <img src="" alt="" />
+              <p class="show-summary"></p>
+              <div class="show-details">
+                <p class="show-genres"></p>
+                <span class="show-status"></span>
+                <p class="show-rating"></p>
+                <p class="show-runtime"></p>
+              </div>
+            </article>
           </template>
         </div>
       </section>

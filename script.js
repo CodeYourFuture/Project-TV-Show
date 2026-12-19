@@ -11,6 +11,7 @@ const PLACEHOLDER_IMAGE_URL = "https://placehold.co/300x200?text=No+Image";
 const episodeSelect = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
 const searchInput = document.getElementById("search-item");
+const showTemplate = document.getElementById("show-template");
 const episodeTemplate = document.getElementById("episode-template");
 const filteredOutput = document.getElementById("filtered-output");
 const showSelect = document.getElementById("select-show");
@@ -69,39 +70,29 @@ function makePageForEpisodes(episodeList) {
 
 // Create a card for each show
 function createShowCard(show) {
-  const card = document.createElement("article");
-  card.className = "show-card";
+  const cloneTemplate = showTemplate.content.cloneNode(true);
 
-  const details = document.createElement("div");
-  details.className = "show-details";
-
-  const title = document.createElement("h2");
+  const title = cloneTemplate.querySelector("h2");
   title.textContent = show.name;
-  card.appendChild(title);
 
-  const image = document.createElement("img");
-  image.src = show.image.medium;
+  const image = cloneTemplate.querySelector("img");
+  image.src = show.image?.medium || PLACEHOLDER_IMAGE_URL;
   image.alt = `${show.name} poster`;
-  card.appendChild(image);
 
-  const summary = document.createElement("p");
+  const summary = cloneTemplate.querySelector(".show-summary");
   summary.innerHTML = show.summary || "No summary available";
-  card.appendChild(summary);
 
-  const genres = document.createElement("p");
+  const genres = cloneTemplate.querySelector(".show-genres");
   genres.textContent = (show.genres || []).join(", ");
 
-  const status = document.createElement("span");
+  const status = cloneTemplate.querySelector(".show-status");
   status.textContent = show.status || "No status available";
 
-  const rating = document.createElement("p");
+  const rating = cloneTemplate.querySelector(".show-rating");
   rating.textContent = show.rating?.average ?? "N/A";
 
-  const runTime = document.createElement("p");
-  runTime.textContent = show?.runtime ?? "N/A";
-
-  details.append(genres, status, rating, runTime);
-  card.appendChild(details);
+  const runTime = cloneTemplate.querySelector(".show-runtime");
+  runTime.textContent = show.runtime ?? "N/A";
 
   title.addEventListener("click", () => {
     const showId = show.id;
@@ -109,7 +100,7 @@ function createShowCard(show) {
     fetchEpisodes();
   });
 
-  return card;
+  return cloneTemplate;
 }
 
 // Populate show dropdown
