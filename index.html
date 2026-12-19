@@ -12,7 +12,7 @@
     <p id="message">Loading shows, please wait...</p>
 
     <main>
-      <section id="shows-view">
+      <div id="shows-view">
         <div class="toolbar">
           <label>
             Select show
@@ -25,11 +25,11 @@
           <p id="show-count"></p>
         </div>
         <div id="shows"></div>
-      </section>
+      </div>
       <section id="episodes-view" hidden>
         <div class="toolbar">
           <button type="button" id="back-to-shows">← Back to all shows</button>
-          <h2 id="show-title"></h2>
+          <h2 id="show-title">Episodes</h2>
           <label>
             Select Episode
             <select id="select-episode"></select>
@@ -57,7 +57,7 @@
 
     <template id="show-card">
       <article class="show-card">
-        <h2><button type="button" class="show-name"></button></h2>
+        <h1><button type="button" class="show-name"></button></h1>
         <div class="show-main">
           <img class="show-image" alt="" />
           <div class="show-summary"></div>
