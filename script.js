@@ -28,14 +28,8 @@ async function setup() {
   try {
     const shows = await fetchShows();
 
-    function compareByName(a, b) {
-      if (a.name.toUpperCase() < b.name.toUpperCase()) {
-        return -1;
-      }
-      if (a.name.toUpperCase() > b.name.toUpperCase()) {
-        return 1;
-      }
-      return 0;
+    function compareByName({ name: nameA }, { name: nameB }) {
+      return nameA.localCompare(nameB);
     }
     shows.sort(compareByName);
 
