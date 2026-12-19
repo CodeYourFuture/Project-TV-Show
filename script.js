@@ -1,11 +1,11 @@
+import { getAllShows, getEpisodes } from "./api.js";
+
 const state = {
   allShows: [],
   allEpisodes: [],
   searchTerm: "",
   showSearchTerm: "",
 };
-
-const cache = {};
 
 const episodeSelect = document.getElementById("select-item");
 const rootElem = document.getElementById("root");
@@ -20,44 +20,6 @@ const showFilteredOutput = document.getElementById("show-filtered-output");
 const episodeSearchContainer = document.getElementById(
   "episode-search-container",
 );
-
-// Fetch data and save it in cache
-function fetchWithCache(url) {
-  if (!cache[url]) {
-    cache[url] = (async () => {
-      try {
-        const response = await fetch(url);
-
-        if (!response.ok) {
-          throw new Error(
-            `Request to ${url} failed with status ${response.status}`,
-          );
-        }
-
-        const result = await response.json();
-
-        return result;
-      } catch (error) {
-        delete cache[url];
-        throw error;
-      }
-    })();
-  }
-
-  return cache[url];
-}
-
-// Get all Shows
-async function getAllShows() {
-  const url = "https://api.tvmaze.com/shows";
-  return await fetchWithCache(url);
-}
-
-// Get episodes for a selected Show
-async function getEpisodes(showId) {
-  const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
-  return await fetchWithCache(url);
-}
 
 // Format episode code
 function formatEpisodeCode(episode) {
