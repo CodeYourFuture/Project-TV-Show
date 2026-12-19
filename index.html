@@ -14,7 +14,10 @@
     <main>
       <section id="shows-view">
         <div class="toolbar">
-          <h1>All shows</h1>
+          <label>
+            Select show
+            <select id="select-show"></select>
+          </label>
           <label>
             Search shows
             <input type="search" id="show-search" placeholder="Search shows" />
@@ -23,15 +26,10 @@
         </div>
         <div id="shows"></div>
       </section>
-
       <section id="episodes-view" hidden>
-        <h1 id="show-title"></h1>
         <div class="toolbar">
           <button type="button" id="back-to-shows">← Back to all shows</button>
-          <label>
-            Select Show
-            <select id="select-show"></select>
-          </label>
+          <h2 id="show-title"></h2>
           <label>
             Select Episode
             <select id="select-episode"></select>
