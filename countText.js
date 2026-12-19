@@ -1,4 +1,9 @@
-export function getCountText(total, matchCount, searchTerm, selectedCount) {
+export function getEpisodeCountText(
+  total,
+  matchCount,
+  searchTerm,
+  selectedCount,
+) {
   if (selectedCount !== undefined) {
     return `Showing ${selectedCount} of ${total} episodes`; // state 3
   }

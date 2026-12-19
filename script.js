@@ -1,7 +1,10 @@
 import { createEpisodeCard } from "./episodeCard.js";
-import { populateEpisodeSelector, populateShowSelector } from "./select.js";
+import {
+  populateEpisodeSelector,
+  populateShowSelector,
+} from "./populateSelectors.js";
 import { filterEpisodes, filterShows } from "./search.js";
-import { getCountText, getShowCountText } from "./count.js";
+import { getEpisodeCountText, getShowCountText } from "./countText.js";
 import { getEpisodes, getShows } from "./api.js";
 import { sortShows } from "./sortShows.js";
 import { createShowCard } from "./showCard.js";
@@ -78,7 +81,7 @@ function updatePage(matches) {
 
   renderEpisodes(visible);
   setCount(
-    getCountText(
+    getEpisodeCountText(
       allEpisodes.length,
       matches.length,
       episodesSearchInput.value,
