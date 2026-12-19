@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Level 100 checks</title>
+  </head>
+  <body>
+    <h1>Level 100 checks</h1>
+    <p id="result">Running checks...</p>
+    <script src="browser-check-utils.js"></script>
+    <script>
+      const shows = [
+        {
+          id: 82,
+          name: "Fixture Show",
+          image: null,
+          summary: "<p>Fixture summary</p>",
+          genres: ["Drama"],
+          status: "Running",
+          rating: {average: 8},
+          runtime: 45,
+        },
+      ];
+      const episodes = [
+        {
+          id: 1,
+          name: "Pilot",
+          season: 1,
+          number: 1,
+          image: {medium: "data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="},
+          summary: "<p>A <strong>pilot</strong> episode.</p>",
+        },
+        {
+          id: 2,
+          name: "Missing details",
+          season: 1,
+          number: 2,
+          image: null,
+          summary: "<p> </p>",
+        },
+        {
+          id: 12,
+          name: "Behind the Scenes",
+          season: 1,
+          number: null,
+          image: null,
+          summary: null,
+        },
+      ];
+      const responses = {
+        "https://api.tvmaze.com/shows": shows,
+        "https://api.tvmaze.com/shows/82/episodes": episodes,
+      };
+
+      const {loadApp, waitFor, requireCheck} = window.BrowserCheckUtils;
+
+      async function runChecks() {
+        const result = document.getElementById("result");
+        let frame;
+        let passed = false;
+        try {
+          const fetchSource = `((responses) => (url) => {
+            if (!Object.prototype.hasOwnProperty.call(responses, url)) {
+              return Promise.reject(new Error("Unexpected test URL: " + url));
+            }
+            return Promise.resolve({
+              ok: true,
+              json: () => Promise.resolve(responses[url]),
+            });
+          })(${JSON.stringify(responses)})`;
+          const app = loadApp(fetchSource, "TV Show Project test fixture");
+          frame = app.frame;
+          const page = await app.loaded;
+          const showButton = await waitFor(
+            page,
+            () => page.querySelector(".show-link"),
+            "the fixture show",
+          );
+          showButton.click();
+
+          const episodeResult = await waitFor(
+            page,
+            () => {
+              const status = page.getElementById("app-status");
+              requireCheck(status, "The app status element is missing.");
+              if (status.textContent.includes("Loading episodes")) {
+                return null;
+              }
+              return {
+                error: status.getAttribute("role") === "alert" ? status.textContent : "",
+                cards: [...page.querySelectorAll(".episode-list article")],
+              };
+            },
+            "the episode request to finish",
+          );
+          requireCheck(!episodeResult.error, `Episode request failed: ${episodeResult.error}`);
+          const cards = episodeResult.cards;
+          requireCheck(cards.length === episodes.length, `Expected ${episodes.length} episodes, found ${cards.length}.`);
+
+          for (const [index, episode] of episodes.entries()) {
+            const card = cards[index];
+            const code = episode.number == null
+              ? `S${String(episode.season).padStart(2, "0")}ESpecial-${episode.id}`
+              : `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+            const title = card.querySelector("h2");
+            requireCheck(title && title.textContent === episode.name, `Episode ${index + 1} is missing the expected name.`);
+
+            const codeElement = card.querySelector(".episode-code");
+            requireCheck(codeElement && codeElement.textContent === code, `Episode ${index + 1} is missing code ${code}.`);
+
+            if (episode.image && episode.image.medium) {
+              const expectedImage = episode.image.medium.replace(/^http:/, "https:");
+              const image = card.querySelector("img");
+              requireCheck(image && image.src === expectedImage, `Episode ${index + 1} is missing its medium image.`);
+            } else {
+              requireCheck(card.textContent.includes("Image not available"), `Episode ${index + 1} is missing its image fallback.`);
+            }
+
+            const parsedSummary = episode.summary
+              ? new DOMParser().parseFromString(episode.summary, "text/html").body.textContent.trim()
+              : "";
+            const expectedSummary = parsedSummary || "Summary not available";
+            const summary = card.querySelector(".episode-summary");
+            requireCheck(summary && summary.textContent === expectedSummary, `Episode ${index + 1} has an incorrect summary.`);
+          }
+
+          const credit = [...page.querySelectorAll("a")].find(
+            (link) => {
+              const hostname = link.hostname.toLowerCase();
+              return hostname === "tvmaze.com" || hostname.endsWith(".tvmaze.com");
+            },
+          );
+          requireCheck(credit && credit.textContent.includes("TVMaze"), "TVMaze attribution link is missing.");
+          result.textContent = `Passed: ${episodes.length} episodes, missing-data fallbacks, and TVMaze credit.`;
+          passed = true;
+        } catch (error) {
+          result.textContent = `Failed: ${error.message}`;
+          console.error(error);
+        } finally {
+          if (frame) {
+            if (passed) {
+              frame.remove();
+            } else if (frame.isConnected) {
+              frame.hidden = false;
+            }
+          }
+        }
+      }
+
+      runChecks();
+    </script>
+  </body>
+</html>

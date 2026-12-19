@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<title>Level 300 checks: loading and error states</title>
+	</head>
+	<body>
+		<h1>Level 300 checks</h1>
+		<p>
+			Open this page through a local web server (e.g. Live Server), not
+			file://. Each check loads the real page with <code>fetch</code>
+			replaced by a fake that simulates a problem.
+		</p>
+		<ul id="results"></ul>
+		<script src="browser-check-utils.js"></script>
+		<script>
+			const scenarios = [
+				{
+					name: "Network failure shows an error message",
+					fakeFetch: "() => Promise.reject(new TypeError('Failed to fetch'))",
+					role: "alert",
+					message: "could not be loaded",
+				},
+				{
+					name: "Server error (500) shows an error message",
+					fakeFetch: "() => Promise.resolve({ok: false, status: 500})",
+					role: "alert",
+					message: "could not be loaded",
+				},
+				{
+					name: "Slow response shows a loading message",
+					fakeFetch: "() => new Promise(() => {})",
+					role: "status",
+					message: "Loading shows, please wait...",
+				},
+			];
+
+			async function runScenario(scenario) {
+				const item = document.createElement("li");
+				item.textContent = `RUNNING: ${scenario.name}`;
+				document.getElementById("results").append(item);
+				let frame;
+				let passed = false;
+
+				try {
+					const app = window.BrowserCheckUtils.loadApp(scenario.fakeFetch, scenario.name);
+					frame = app.frame;
+					const page = await app.loaded;
+					const message = await window.BrowserCheckUtils.waitFor(
+						page,
+						() => {
+							const candidate = page.querySelector(
+								`#app-status[role="${scenario.role}"]`,
+							);
+							return candidate && candidate.textContent.includes(scenario.message)
+								? candidate
+								: null;
+						},
+						scenario.name,
+					);
+					item.textContent = `PASS: ${scenario.name}: ${message.textContent}`;
+					passed = true;
+				} catch (error) {
+					item.textContent = `FAIL: ${scenario.name}: ${error.message}`;
+				} finally {
+					if (frame) {
+						if (passed) {
+							frame.remove();
+						} else if (frame.isConnected) {
+							frame.hidden = false;
+						}
+					}
+				}
+			}
+
+			(async () => {
+				for (const scenario of scenarios) {
+					await runScenario(scenario);
+				}
+			})();
+		</script>
+	</body>
+</html>
