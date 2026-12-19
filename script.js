@@ -35,6 +35,8 @@ async function setup() {
       showMessage("Show successfully loaded", "success");
     }
   } catch (error) {
+    state.allShows = [];
+    if (showsContainer) showsContainer.replaceChildren();
     showMessage("An error occurred while loading.Please try again", "error");
     console.error(error);
   }
@@ -128,11 +130,12 @@ showSelect.addEventListener("change", async function () {
 episodeSelect.addEventListener("change", function () {
   clearSearch();
   render();
+  if (episodeSelect.value) return;
   const selectedEpisode = document.getElementById(episodeSelect.value);
   if (selectedEpisode) {
     selectedEpisode.scrollIntoView({
       behavior: "smooth",
-      block: "center",
+      block: "nearest",
     });
   }
 });
@@ -146,6 +149,7 @@ showSearch.addEventListener("input", function () {
 async function loadEpisode(showId) {
   const stringShowId = String(showId);
   const currentSeq = ++requestSequence;
+  clearEpisodeDisplay();
   try {
     if (!state.episodeCache[stringShowId]) {
       const response = await fetch(
@@ -165,9 +169,7 @@ async function loadEpisode(showId) {
 
     state.allEpisodes = state.episodeCache[stringShowId];
     if (state.allEpisodes.length === 0) {
-      state.allEpisodes = [];
-      episodeSelect.replaceChildren();
-      showMessage("No episodes available for this show.", "error");
+      clearEpisodeDisplay();
       render();
     } else {
       populateEpisodeSelect();
@@ -176,12 +178,20 @@ async function loadEpisode(showId) {
     if (currentSeq !== requestSequence) {
       return;
     }
+    clearEpisodeDisplay();
     showMessage(
       "An error occurred while loading episodes. Please try again.",
       "error",
     );
     console.error(error);
   }
+}
+
+function clearEpisodeDisplay() {
+  state.allEpisodes = [];
+  episodeSelect.replaceChildren();
+  rootElem.replaceChildren();
+  episodesCount.textContent = "Displaying 0/0 episodes";
 }
 
 function getShowsSorted(shows) {

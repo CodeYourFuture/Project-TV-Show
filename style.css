@@ -26,6 +26,7 @@
   text-align: center;
   margin: 20px;
   background-color: rgb(40, 53, 53);
+  scroll-margin-top: 150px;
 }
 p {
   font-size: 1.1em;
