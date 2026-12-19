@@ -45,6 +45,16 @@ footer {
   height: auto;
 }
 
+#shows-view .controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  align-items: end;
+  gap: 1.5rem;
+  max-width: 1000px;
+  margin: 2.5rem auto 1rem;
+  padding: 0 1rem;
+}
+
 .controls input,
 .controls select {
   box-sizing: border-box;
@@ -60,7 +70,8 @@ footer {
 
 .controls {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: end;
   gap: 1.5rem;
   max-width: 1000px;
   margin: 2.5rem auto 1rem;
@@ -143,4 +154,27 @@ footer {
 #shows-container .rating,
 #shows-container .runtime {
   margin: 0.5rem 0;
+}
+
+#back-button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 12px;
+  font-size: 1rem;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#back-button:hover,
+#back-button:focus {
+  outline: none;
+  border-color: #1a1a1a;
+  background: #fff;
+}
+
+#show-count {
+  margin-left: 1rem;
 }
