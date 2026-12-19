@@ -1,12 +1,295 @@
-//You can edit ALL of the code here
-function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
+import { getAllShows, getEpisodes } from "./api.js";
+
+const state = {
+  allShows: [],
+  allEpisodes: [],
+  searchTerm: "",
+  showSearchTerm: "",
+};
+const PLACEHOLDER_IMAGE_URL = "https://placehold.co/300x200?text=No+Image";
+
+const episodeSelect = document.getElementById("select-item");
+const rootElem = document.getElementById("root");
+const searchInput = document.getElementById("search-item");
+const showTemplate = document.getElementById("show-template");
+const episodeTemplate = document.getElementById("episode-template");
+const filteredOutput = document.getElementById("filtered-output");
+const showSelect = document.getElementById("select-show");
+const statusEl = document.getElementById("status");
+const backToShows = document.getElementById("back-to-shows");
+const searchShowInput = document.getElementById("search-show");
+const showFilteredOutput = document.getElementById("show-filtered-output");
+const episodeSearchContainer = document.getElementById(
+  "episode-search-container",
+);
+
+// Format episode code
+function formatEpisodeCode(episode) {
+  const season = String(episode.season).padStart(2, "0");
+  const number = String(episode.number).padStart(2, "0");
+
+  return `S${season}E${number}`;
 }
 
+// Empty episode search
+function emptySearch() {
+  searchInput.value = "";
+  state.searchTerm = "";
+}
+
+// Display cards
+function displayCards(cards) {
+  rootElem.append(...cards);
+}
+
+// Create an episode card
 function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
+  const cloneTemplate = episodeTemplate.content.cloneNode(true);
+
+  cloneTemplate.querySelector("h2").textContent =
+    `${formatEpisodeCode(episodeList)} - ${episodeList.name}`;
+
+  const episodeImage = cloneTemplate.querySelector("img");
+
+  if (episodeList.image && episodeList.image.medium) {
+    episodeImage.src = episodeList.image.medium;
+  } else {
+    episodeImage.src = PLACEHOLDER_IMAGE_URL;
+  }
+
+  episodeImage.alt = episodeList.name;
+
+  cloneTemplate.querySelector("p").innerHTML =
+    episodeList.summary || "No summary available.";
+
+  const section = cloneTemplate.querySelector("section");
+  section.id = episodeList.id;
+
+  return cloneTemplate;
 }
 
+// Create a card for each show
+function createShowCard(show) {
+  const cloneTemplate = showTemplate.content.cloneNode(true);
+
+  const title = cloneTemplate.querySelector("h2");
+  title.textContent = show.name;
+
+  const image = cloneTemplate.querySelector("img");
+  image.src = show.image?.medium || PLACEHOLDER_IMAGE_URL;
+  image.alt = `${show.name} poster`;
+
+  const summary = cloneTemplate.querySelector(".show-summary");
+  summary.innerHTML = show.summary || "No summary available";
+
+  const genres = cloneTemplate.querySelector(".show-genres");
+  genres.textContent = (show.genres || []).join(", ");
+
+  const status = cloneTemplate.querySelector(".show-status");
+  status.textContent = show.status || "No status available";
+
+  const rating = cloneTemplate.querySelector(".show-rating");
+  rating.textContent = show.rating?.average ?? "N/A";
+
+  const runTime = cloneTemplate.querySelector(".show-runtime");
+  runTime.textContent = show.runtime ?? "N/A";
+
+  title.addEventListener("click", () => {
+    const showId = show.id;
+    showSelect.value = showId;
+    fetchEpisodes();
+  });
+
+  return cloneTemplate;
+}
+
+// Populate show dropdown
+function populateShowSelect() {
+  showSelect.replaceChildren();
+
+  state.allShows.sort((a, b) => a.name.localeCompare(b.name));
+
+  state.allShows.forEach((show) => {
+    const option = document.createElement("option");
+
+    option.value = show.id;
+    option.textContent = show.name;
+
+    showSelect.appendChild(option);
+  });
+}
+
+// Populate episode dropdown
+function populateEpisodeSelect() {
+  episodeSelect.replaceChildren();
+
+  state.allEpisodes.forEach((episode) => {
+    const option = document.createElement("option");
+
+    option.value = episode.id;
+    option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
+
+    episodeSelect.appendChild(option);
+  });
+}
+
+// Render episodes
+function render() {
+  rootElem.replaceChildren();
+
+  episodeSearchContainer.style.display = "block";
+  episodeSelect.style.display = "block";
+  searchShowInput.style.display = "none";
+
+  filteredOutput.style.display = "inline";
+  showFilteredOutput.style.display = "none";
+
+  const filteredFilms = state.allEpisodes.filter((episode) => {
+    const name = (episode.name || "").toLowerCase();
+    const summary = (episode.summary || "").toLowerCase();
+
+    return (
+      name.includes(state.searchTerm) || summary.includes(state.searchTerm)
+    );
+  });
+
+  filteredOutput.textContent = `Displaying ${filteredFilms.length} of ${state.allEpisodes.length}`;
+
+  const filmCards = filteredFilms.map(makePageForEpisodes);
+
+  displayCards(filmCards);
+}
+
+// Render shows
+function renderShow() {
+  rootElem.replaceChildren();
+
+  episodeSearchContainer.style.display = "none";
+  episodeSelect.style.display = "none";
+
+  searchShowInput.style.display = "block";
+
+  showFilteredOutput.style.display = "inline";
+  filteredOutput.style.display = "none";
+
+  episodeSelect.replaceChildren();
+
+  emptySearch();
+
+  const filteredShow = state.allShows.filter((show) => {
+    const title = (show.name || "").toLowerCase();
+    const genres = (show.genres || []).join(" ").toLowerCase();
+    const summary = (show.summary || "").toLowerCase();
+
+    return (
+      title.includes(state.showSearchTerm) ||
+      genres.includes(state.showSearchTerm) ||
+      summary.includes(state.showSearchTerm)
+    );
+  });
+
+  showFilteredOutput.textContent = `Displaying ${filteredShow.length} of ${state.allShows.length}`;
+
+  const showCards = filteredShow.map(createShowCard);
+
+  displayCards(showCards);
+}
+
+// Display episodes
+function displayEpisodes() {
+  populateEpisodeSelect();
+  render();
+  backToShows.style.display = "block";
+}
+
+// Fetch episodes
+async function fetchEpisodes() {
+  emptySearch();
+
+  const showId = showSelect.value;
+  if (!showId) return;
+
+  try {
+    statusEl.style.display = "block";
+    statusEl.textContent = "Loading episodes...";
+
+    state.allEpisodes = await getEpisodes(showId);
+
+    displayEpisodes();
+
+    statusEl.style.display = "none";
+  } catch (error) {
+    statusEl.style.display = "block";
+    statusEl.textContent = "Unable to load episodes. Please try again.";
+    console.error("Episode loading error:", error);
+  }
+}
+
+// Select an episode from dropdown
+function selectedFilm() {
+  emptySearch();
+
+  render();
+
+  const selectedId = episodeSelect.value;
+  const filmCard = document.getElementById(selectedId);
+
+  filmCard?.scrollIntoView({
+    behavior: "smooth",
+    block: "center",
+  });
+}
+
+// Search episodes
+function searchEpisodes() {
+  state.searchTerm = searchInput.value.toLowerCase().trim();
+  render();
+}
+
+// Search shows
+function searchShows() {
+  state.showSearchTerm = searchShowInput.value.toLowerCase().trim();
+  renderShow();
+}
+
+// Back to shows
+function goBackToShows(event) {
+  event.preventDefault();
+
+  searchShowInput.value = "";
+  state.showSearchTerm = "";
+
+  renderShow();
+
+  backToShows.style.display = "none";
+}
+
+// Setup the application
+async function setup() {
+  try {
+    statusEl.textContent = "Loading movies...";
+
+    state.allShows = await getAllShows();
+    renderShow();
+
+    populateShowSelect();
+
+    statusEl.style.display = "none";
+  } catch (error) {
+    statusEl.style.display = "block";
+    statusEl.textContent =
+      "Oops! Something went wrong. Please try again later.";
+
+    console.error("Setup error:", error);
+  }
+}
+
+// Event listeners
+showSelect.addEventListener("change", fetchEpisodes);
+episodeSelect.addEventListener("change", selectedFilm);
+searchInput.addEventListener("input", searchEpisodes);
+searchShowInput.addEventListener("input", searchShows);
+backToShows.addEventListener("click", goBackToShows);
+
+// Start application
 window.onload = setup;
