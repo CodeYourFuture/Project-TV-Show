@@ -8,15 +8,17 @@ import { getEpisodeCountText, getShowCountText } from "./countText.js";
 import { getEpisodes, getShows } from "./api.js";
 import { sortShows } from "./sortShows.js";
 import { createShowCard } from "./showCard.js";
+import { showEpisodesView, showShowsView } from "./view.js";
+import { setStatus } from "./loadingStatus.js";
 
 const episodesContainer = document.getElementById("episodes-container");
 const episodeCountLine = document.getElementById("episode-count");
 const episodeSelector = document.querySelector("#episode-select");
 const showSelector = document.querySelector("#show-select");
 const episodesSearchInput = document.querySelector("#episode-search");
-const statusLine = document.getElementById("status");
-const showsView = document.querySelector("#shows-view");
-const episodesView = document.querySelector("#episodes-view");
+export const statusLine = document.getElementById("status");
+export const showsView = document.querySelector("#shows-view");
+export const episodesView = document.querySelector("#episodes-view");
 const backButton = document.querySelector("#back-button");
 const showsContainer = document.getElementById("shows-container");
 const showSearchInput = document.querySelector("#show-search-input");
@@ -29,16 +31,6 @@ let allShows = [];
 function stripTags(html) {
   return html.replace(/<[^>]+>/g, "");
 }
-function showShowsView() {
-  episodesView.hidden = true;
-  showsView.hidden = false;
-}
-
-function showEpisodesView() {
-  showsView.hidden = true;
-  episodesView.hidden = false;
-}
-
 function renderEpisodes(episodes) {
   episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
 }
@@ -55,18 +47,7 @@ function setCount(text) {
   episodeCountLine.textContent = text;
 }
 
-function setStatus(text) {
-  statusLine.textContent = text;
-  statusLine.classList.remove("loading", "error");
-
-  if (text.startsWith("Loading")) {
-    statusLine.classList.add("loading");
-  } else if (text) {
-    statusLine.classList.add("error");
-  }
-}
-
-function setControlsDisabled(disabled) {
+function setEpisodeControlsDisabled(disabled) {
   episodesSearchInput.disabled = disabled;
   episodeSelector.disabled = disabled;
 }
@@ -92,7 +73,7 @@ function updatePage(matches) {
 
 async function loadEpisodes(showId) {
   currentShowId = showId;
-  setControlsDisabled(true);
+  setEpisodeControlsDisabled(true);
   renderEpisodes([]);
   allEpisodes = [];
   populateEpisodeSelector(allEpisodes, episodeSelector);
@@ -116,7 +97,7 @@ async function loadEpisodes(showId) {
   setStatus("");
   populateEpisodeSelector(allEpisodes, episodeSelector);
   updatePage(allEpisodes);
-  setControlsDisabled(false);
+  setEpisodeControlsDisabled(false);
 }
 
 async function openShow(showId) {
