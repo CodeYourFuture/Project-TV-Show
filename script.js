@@ -3,8 +3,10 @@ import { filterEpisodes } from "./filterEpisodes.js";
 import { populateEpisodeSelect, populateShowSelect } from "./select.js";
 import { getEpisodes, getShows } from "./api.js";
 import { createShowCard } from "./createShowCard.js";
+import { filterShows } from "./filterShows.js";
 
 const searchInput = document.getElementById("search-input");
+const showSearchInput = document.getElementById("show-search-input");
 const jumpSelect = document.getElementById("jump-select");
 const showSelect = document.getElementById("show-select");
 const episodeCountElement = document.getElementById("episode-count");
@@ -15,24 +17,28 @@ const backToShowsButton = document.getElementById("back-to-shows");
 
 let allEpisodes = [];
 let currentShowId = null;
+let allShows = [];
 
 async function setup() {
   showCountElement.textContent = "Loading shows...";
   showSelect.disabled = true;
+  showSearchInput.disabled = true;
   searchInput.disabled = true;
   jumpSelect.disabled = true;
 
   try {
-    const shows = await getShows();
-    populateShowSelect(shows, showSelect);
-    renderShows(shows);
+    allShows = await getShows();
+    populateShowSelect(allShows, showSelect);
+    renderShows(allShows);
 
     showSelect.addEventListener("change", handleShowChange);
+    showSearchInput.addEventListener("input", handleShowSearch);
     searchInput.addEventListener("input", handleSearch);
     jumpSelect.addEventListener("change", handleJump);
     backToShowsButton.addEventListener("click", showShowsView);
 
     showSelect.disabled = false;
+    showSearchInput.disabled = false;
   } catch (error) {
     showCountElement.textContent =
       "Unable to load shows. Please refresh the page to try again.";
@@ -45,6 +51,11 @@ function handleSearch() {
   const matches = filterEpisodes(allEpisodes, searchInput.value);
   renderEpisodes(matches);
   jumpSelect.value = "";
+}
+
+function handleShowSearch() {
+  const matches = filterShows(allShows, showSearchInput.value);
+  renderShows(matches);
 }
 
 function handleJump() {
@@ -73,7 +84,7 @@ function renderShows(showList) {
   const showElem = document.getElementById("shows");
   const showCards = showList.map((show) => createShowCard(show, loadEpisodes));
   showElem.replaceChildren(...showCards);
-  showCountElement.textContent = `Displaying ${showList.length} shows`;
+  showCountElement.textContent = `Displaying ${showList.length} of ${allShows.length} shows`;
 }
 
 async function loadEpisodes(showId) {
