@@ -24,14 +24,24 @@ const episodeSearchContainer = document.getElementById(
 // Fetch data and save it in cache
 function fetchWithCache(url) {
   if (!cache[url]) {
-    cache[url] = fetch(url).then((response) => {
-      if (!response.ok) {
-        throw new Error(
-          `Request to ${url} failed with status ${response.status}`,
-        );
+    cache[url] = (async () => {
+      try {
+        const response = await fetch(url);
+
+        if (!response.ok) {
+          throw new Error(
+            `Request to ${url} failed with status ${response.status}`,
+          );
+        }
+
+        const result = await response.json();
+
+        return result;
+      } catch (error) {
+        delete cache[url];
+        throw error;
       }
-      return response.json();
-    });
+    })();
   }
 
   return cache[url];
