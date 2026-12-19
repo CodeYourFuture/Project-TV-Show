@@ -8,19 +8,18 @@ const showsUrl = "https://api.tvmaze.com/shows";
 
 // Fetch JSON only once per URL during this page visit
 async function fetchJsonOnce(url) {
-  if (!requestCache.has(url)) {
-    const request = fetch(url).then((response) => {
-      if (!response.ok) {
-        throw new Error(`Failed to load data: ${response.status}`);
-      }
+  if (requestCache.has(url)) {
+    return requestCache.get(url);
+  }
+  const response = await fetch(url);
 
-      return response.json();
-    });
-
-    requestCache.set(url, request);
+  if (!response.ok) {
+    throw new Error(`Failed to load data: ${response.status}`);
   }
 
-  return requestCache.get(url);
+  const realData = await response.json();
+  requestCache.set(url, realData);
+  return realData;
 }
 
 async function setup() {
