@@ -2,10 +2,15 @@ export function createShowCard(show, onSelect) {
   const template = document.querySelector("#show-card");
   const showCard = template.content.cloneNode(true);
 
-  const card = showCard.querySelector(".show-card");
-
   const nameElement = showCard.querySelector(".name");
-  nameElement.textContent = show.name;
+
+  const nameButton = document.createElement("button");
+  nameButton.type = "button";
+  nameButton.className = "show-name";
+  nameButton.textContent = show.name;
+  nameButton.addEventListener("click", onSelect);
+
+  nameElement.replaceChildren(nameButton);
 
   const imageElement = showCard.querySelector(".image");
 
@@ -26,9 +31,7 @@ export function createShowCard(show, onSelect) {
   summaryButton.textContent = "Read more";
   summaryButton.setAttribute("aria-expanded", "false");
 
-  summaryButton.addEventListener("click", (event) => {
-    event.stopPropagation();
-
+  summaryButton.addEventListener("click", () => {
     const expanded = summaryElement.classList.toggle("expanded");
 
     summaryButton.textContent = expanded ? "Show less" : "Read more";
@@ -48,18 +51,6 @@ export function createShowCard(show, onSelect) {
 
   showCard.querySelector(".runtime").textContent =
     `Runtime: ${show.runtime ? `${show.runtime} minutes` : "Not available"}`;
-
-  card.addEventListener("click", () => {
-    console.log("Card clicked:", show.name);
-    onSelect();
-  });
-
-  card.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      onSelect();
-    }
-  });
 
   return showCard;
 }

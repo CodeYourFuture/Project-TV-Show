@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TV Show Project | Diana (ausiejute)</title>
+    <title>Showfinder | Discover your next favourite TV show</title>
+    <meta
+      name="description"
+      content="Discover your next favourite TV show with Showfinder. Explore show summaries, genres, ratings and episode guides, then search and browse episodes with ease."
+    />
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -46,9 +51,12 @@
 
         <div id="shows-container"></div>
       </section>
+
       <template id="show-card">
-        <section class="show-card" role="button" tabindex="0">
-          <h3 class="name"></h3>
+        <section class="show-card">
+          <h2 class="name">
+            <button class="show-name" type="button">Show title</button>
+          </h2>
 
           <img class="image" src="" alt="Show poster" />
 
