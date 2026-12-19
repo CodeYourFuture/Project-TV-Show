@@ -6,15 +6,17 @@ const episodeCache = {};
 
 async function fetchEpisodes(showId) {
   if (!episodeCache[showId]) {
-    episodeCache[showId] = fetch(
+    const response = await fetch(
       `https://api.tvmaze.com/shows/${showId}/episodes`,
-    ).then((response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error: ${response.status}`);
-      }
+    );
 
-      return response.json();
-    });
+    if (!response.ok) {
+      throw new Error(`HTTP error: ${response.status}`);
+    }
+
+    const episodes = await response.json();
+
+    episodeCache[showId] = episodes;
   }
 
   return episodeCache[showId];
