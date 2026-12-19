@@ -1,21 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Alan Mak (AlanGit-debug2604)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <section>
+      <nav id="view-navigation" aria-label="Show navigation">
+        <button id="shows-home-button" type="button" hidden>
+          Back to all shows
+        </button>
+      </nav>
+      <label class="visually-hidden" for="search-input">
+        Search shows or episodes
+      </label>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="Search shows by name, genre, or summary..."
+      />
+      <p id="search-count"></p>
+      <label class="visually-hidden" for="show-select">Filter by show</label>
+      <select id="show-select">
+        <option value="all">Show all shows</option>
+      </select>
+      <label class="visually-hidden" for="episode-select">
+        Filter by episode
+      </label>
+      <select id="episode-select">
+        <option value="all">Show all episodes</option>
+      </select>
+    </section>
+    <p id="status-message" role="status" aria-live="polite">
+      Loading episodes...
+    </p>
+    <div id="root"></div>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
-
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
   </body>
 </html>
