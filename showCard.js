@@ -20,6 +20,23 @@ export function createShowCard(show, onSelect) {
   const summaryElement = showCard.querySelector(".summary");
   summaryElement.innerHTML = show.summary || "No summary available";
 
+  const summaryButton = document.createElement("button");
+  summaryButton.className = "summary-toggle";
+  summaryButton.type = "button";
+  summaryButton.textContent = "Read more";
+  summaryButton.setAttribute("aria-expanded", "false");
+
+  summaryButton.addEventListener("click", (event) => {
+    event.stopPropagation();
+
+    const expanded = summaryElement.classList.toggle("expanded");
+
+    summaryButton.textContent = expanded ? "Read less" : "Read more";
+    summaryButton.setAttribute("aria-expanded", expanded);
+  });
+
+  summaryElement.after(summaryButton);
+
   showCard.querySelector(".genres").textContent =
     `Genres: ${show.genres?.join(", ") || "Not available"}`;
 
