@@ -32,7 +32,15 @@ function displayEpisodes(episodeList) {
 
   episodeList.forEach(function (episode) {
     const episodeElement = document.createElement("div");
-    episodeElement.textContent = episode.name;
+
+    const episodeTitle = document.createElement("h3");
+    const episodeSummary = document.createElement("p");
+
+    episodeTitle.textContent = episode.name;
+    episodeSummary.innerHTML = episode.summary;
+
+    episodeElement.appendChild(episodeTitle);
+    episodeElement.appendChild(episodeSummary);
 
     episodeContainer.appendChild(episodeElement);
   });
