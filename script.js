@@ -46,6 +46,11 @@ function setup() {
       });
       displayEpisodeCount(allEpisodes);
       displayEpisodes(allEpisodes);
+    })
+    .catch(function (error) {
+      const episodeCount = document.getElementById("episode-count");
+      episodeCount.textContent =
+        "Sorry, we couldn't load the episodes. Please try again.";
     });
 }
 
