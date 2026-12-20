@@ -1,21 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <meta
+      name="description"
+      content="Browse TV shows, discover episodes, and find your next favourite show"
+    />
+    <title>TV Show Project | Maharit (MaharitB)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <header id="header">
+      <label for="show-select">
+        <select id="show-select"></select>
+      </label>
+      <label for="episode-select">
+        <select id="episode-select"></select>
+      </label>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
-
+      <label for="search-item">
+        <input
+          type="search"
+          id="search-item"
+          name="q"
+          placeholder="Search term"
+        />
+        🔍
+        <span id="episode-count"></span>
+      </label>
+      <a href="#" id="back-to-shows">Back to Shows</a>
+    </header>
+    <main>
+      <section id="home-page">
+        <div id="top-section">
+          <label for="search-show">
+            Filtering for :
+            <input type="search" id="search-show" placeholder="Search shows" />
+            <span id="show-count"></span>
+          </label>
+          <label for="show-filter-select">
+            <select id="show-filter-select">
+              <option value="" selected disabled>Select a show</option>
+            </select>
+          </label>
+          <h1>Discover Your Next Show...</h1>
+        </div>
+        <div id="shows-container">
+          <template id="shows-template">
+            <div id="show-card">
+              <h2 class="show-name"></h2>
+              <div class="show-info">
+                <img class="show-image" alt="" />
+                <p class="show-summary"></p>
+                <div class="show-details">
+                  <p class="show-genres"></p>
+                  <p class="show-status"></p>
+                  <p class="show-rating"></p>
+                  <p class="show-runtime"></p>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+      <div id="root">
+        <template id="episodes-template">
+          <section class="episode-card">
+            <h3 class="episode-title">Episode Title</h3>
+            <img class="episode-image" src="" alt=" " />
+            <p class="episode-summary">Episode Summary</p>
+          </section>
+        </template>
+      </div>
+      <div id="status-popup"></div>
+      <a href="https://www.tvmaze.com/api#licensing"
+        >Data Provided by TVmaze.com</a
+      >
+    </main>
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
   </body>
 </html>
