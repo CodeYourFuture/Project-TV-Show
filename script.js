@@ -64,7 +64,7 @@ function displayEpisodes(episodeList) {
    <h2>${episode.name}</h2>
    <h3>${episodeCode}</h3>
    <img src="${episode.image.medium}" alt="${episode.name}" />
-   <p>${episode.summary}</p>
+   ${episode.summary}
    <a href="${episode.url}" target="_blank">View on TVMaze</a>
    `;
 
