@@ -60,13 +60,30 @@ function displayEpisodes(episodeList) {
 
     const episodeElement = document.createElement("div");
 
-    episodeElement.innerHTML = `
-   <h2>${episode.name}</h2>
-   <h3>${episodeCode}</h3>
-   <img src="${episode.image.medium}" alt="${episode.name}" />
-   ${episode.summary}
-   <a href="${episode.url}" target="_blank">View on TVMaze</a>
-   `;
+    const episodeTitle = document.createElement("h2");
+    const episodeSummary = document.createElement("p");
+
+    episodeTitle.textContent = episode.name;
+    episodeSummary.innerHTML = episode.summary;
+
+    episodeElement.appendChild(episodeTitle);
+
+    const codeElement = document.createElement("h3");
+    codeElement.textContent = episodeCode;
+    episodeElement.appendChild(codeElement);
+
+    const imageElement = document.createElement("img");
+    imageElement.src = episode.image.medium;
+    imageElement.alt = episode.name;
+    episodeElement.appendChild(imageElement);
+
+    episodeElement.appendChild(episodeSummary);
+
+    const linkElement = document.createElement("a");
+    linkElement.href = episode.url;
+    linkElement.target = "_blank";
+    linkElement.textContent = "View on TVMaze";
+    episodeElement.appendChild(linkElement);
 
     episodeContainer.appendChild(episodeElement);
   });
