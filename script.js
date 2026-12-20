@@ -2,6 +2,15 @@
 function setup() {
   const allEpisodes = getAllEpisodes();
   const searchInput = document.getElementById("search-input");
+  const episodeSelector = document.getElementById("episode-selector");
+
+  allEpisodes.forEach(function (episode) {
+    const option = document.createElement("option");
+    option.value = episode.id;
+    option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
+
+    episodeSelector.appendChild(option);
+  });
 
   searchInput.addEventListener("input", function () {
     const searchTerm = searchInput.value.toLowerCase();
