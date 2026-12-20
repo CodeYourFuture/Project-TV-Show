@@ -1,11 +1,8 @@
 const showsUrl = "https://api.tvmaze.com/shows";
 
-async function fetchJson(url, errorMessage) {
-  const response = await fetch(url);
-  if (!response.ok) {
-    throw new Error(errorMessage);
-  }
-  return response.json();
+async function fetchJson(url) {
+  if (url in localStorage) {
+  return JSON.parse(localStorage.getItem(url));
 }
 
 export async function fetchShows() {
