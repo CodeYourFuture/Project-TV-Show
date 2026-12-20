@@ -87,7 +87,7 @@ body {
   cursor: pointer;
 }
 
-.show-card h2 {
+.show-card h1 {
   grid-column: 1 / -1;
   margin: 0;
   font-size: 1.2rem;
