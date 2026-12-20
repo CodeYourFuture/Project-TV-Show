@@ -5,6 +5,9 @@ function setup() {
 
   searchInput.addEventListener("input", function () {
     const searchTerm = searchInput.value.toLowerCase();
+    const filteredEpisodes = allEpisodes.filter(function (episode) {
+      return episode.name.toLowerCase().include(searchTerm);
+    });
   });
   displayEpisodeCount(allEpisodes);
 }
