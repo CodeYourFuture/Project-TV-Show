@@ -5,6 +5,9 @@ function setup() {
 
   fetch("https://api.tvmaze.com/shows/82/episodes")
     .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to load episodes");
+      }
       return response.json();
     })
     .then(function (allEpisodes) {
