@@ -6,21 +6,29 @@ const state = {
   allEpisodes: [],
   searchTerm: "",
   episodeCache: {},
+  showsCache: [],
 };
 
 let requestSequence = 0;
 let popupTimer = null;
 
-async function setup() {
-  const url = "https://api.tvmaze.com/shows";
-  try {
-    showMessage("Please wait while we load...", "loading");
+async function fetchShow() {
+  if (state.showsCache.length === 0) {
+    const url = "https://api.tvmaze.com/shows";
     const response = await fetch(url);
     if (!response.ok) {
-      throw new Error("failed to fetch data");
+      throw new Error("Failed to fetch shows");
     }
-    const shows = await response.json();
-    state.allShows = shows;
+    state.showsCache = await response.json();
+  }
+  state.allShows = state.showsCache;
+}
+
+async function setup() {
+  try {
+    showMessage("Please wait while we load...", "loading");
+    await fetchShow();
+
     if (state.allShows.length === 0) {
       showMessage("No shows available. Please try again.", "error");
     } else {
@@ -73,32 +81,12 @@ function makePageForEpisodes(episodeList) {
 
 function render() {
   if (homePage && homePage.style.display !== "none") {
-    const sortedShows = getShowsSorted(state.allShows);
-    const filterShows = sortedShows.filter(function (show) {
-      return (
-        String(show.name).toLowerCase().includes(state.searchTerm) ||
-        show.genres.some(function (genre) {
-          return genre.toLowerCase().includes(state.searchTerm);
-        }) ||
-        String(show.summary).toLowerCase().includes(state.searchTerm)
-      );
-    });
-    if (filterShows.length === 0 && state.searchTerm) {
-      showMessage(" No shows found. Please try again.", "error");
-    }
-    showsCount.textContent = `Found ${state.searchTerm ? filterShows.length : 0} shows`;
-    populateHomeShowSelect(filterShows);
-    const showCards = filterShows.map(makePageForShows);
-    showsContainer.replaceChildren(...showCards);
+    homePageRender();
   } else {
     const filterEpisodes = state.allEpisodes.filter(function (episode) {
       return (
-        String(episode.name)
-          .toLowerCase()
-          .includes(state.searchTerm.toLowerCase()) ||
-        String(episode.summary)
-          .toLowerCase()
-          .includes(state.searchTerm.toLowerCase())
+        String(episode.name).toLowerCase().includes(state.searchTerm) ||
+        String(episode.summary).toLowerCase().includes(state.searchTerm)
       );
     });
     if (filterEpisodes.length === 0 && state.searchTerm) {
@@ -111,9 +99,33 @@ function render() {
   }
 }
 
+function homePageRender() {
+  const sortedShows = getShowsSorted(state.allShows);
+  const filterShows = sortedShows.filter(function (show) {
+    return (
+      String(show.name).toLowerCase().includes(state.searchTerm) ||
+      show.genres.some(function (genre) {
+        return genre.toLowerCase().includes(state.searchTerm);
+      }) ||
+      String(show.summary).toLowerCase().includes(state.searchTerm)
+    );
+  });
+  if (filterShows.length === 0 && state.searchTerm) {
+    showMessage(" No shows found. Please try again.", "error");
+  }
+  showsCount.textContent = `Found ${state.searchTerm ? filterShows.length : 0} shows`;
+  populateHomeShowSelect(filterShows);
+  const showCards = filterShows.map(makePageForShows);
+  showsContainer.replaceChildren(...showCards);
+}
+
 searchInput.addEventListener("input", function () {
-  state.searchTerm = searchInput.value.toLowerCase();
+  state.searchTerm = searchInput.value.toLowerCase().trim();
   render();
+  window.scrollTo({
+    top: 0,
+    behavior: "instant",
+  });
 });
 
 showSelect.addEventListener("change", async function () {
@@ -146,39 +158,46 @@ showSearch.addEventListener("input", function () {
   render();
 });
 
-async function loadEpisode(showId) {
+async function getEpisode(showId) {
   const stringShowId = String(showId);
+  if (state.episodeCache[stringShowId]) {
+    return state.episodeCache[stringShowId];
+  }
+  const response = await fetch(
+    `https://api.tvmaze.com/shows/${stringShowId}/episodes`,
+  );
+  if (!response.ok) {
+    throw new Error("Failed to fetch episodes ");
+  }
+  const episodes = await response.json();
+  state.episodeCache[stringShowId] = episodes;
+  return episodes;
+}
+
+async function loadEpisode(showId) {
   const currentSeq = ++requestSequence;
   clearEpisodeDisplay();
+  showMessage("Please wait while we load...", "loading");
+
   try {
-    if (!state.episodeCache[stringShowId]) {
-      const response = await fetch(
-        `https://api.tvmaze.com/shows/${stringShowId}/episodes`,
-      );
-
-      if (!response.ok) {
-        throw new Error("failed to fetch episodes");
-      }
-
-      const episodes = await response.json();
-      state.episodeCache[stringShowId] = episodes;
-    }
+    const episodes = await getEpisode(showId);
     if (currentSeq !== requestSequence) {
       return;
     }
+    state.allEpisodes = episodes;
 
-    state.allEpisodes = state.episodeCache[stringShowId];
     if (state.allEpisodes.length === 0) {
       clearEpisodeDisplay();
-      render();
+      showMessage("No episodes are available", "error");
     } else {
       populateEpisodeSelect();
+      render();
+      showMessage("Episodes Loaded succesfully", "success");
     }
   } catch (error) {
-    if (currentSeq !== requestSequence) {
-      return;
-    }
+    if (currentSeq !== requestSequence) return;
     clearEpisodeDisplay();
+    showSelect.replaceChildren();
     showMessage(
       "An error occurred while loading episodes. Please try again.",
       "error",
@@ -225,7 +244,6 @@ function populateEpisodeSelect() {
     const option = document.createElement("option");
     option.value = episode.id;
     option.textContent = `${formatEpisodeCode(episode)} - ${episode.name}`;
-
     return option;
   });
 
@@ -235,14 +253,12 @@ function populateEpisodeSelect() {
 function formatEpisodeCode({ season, number }) {
   const paddedSeason = String(season).padStart(2, "0");
   const paddedNumber = String(number).padStart(2, "0");
-
   return `S${paddedSeason}E${paddedNumber}`;
 }
 
 function showMessage(message, type) {
   const popUp = document.getElementById("status-popup");
   if (!popUp) return;
-
   clearTimeout(popupTimer);
   popUp.className = type;
   popUp.textContent = message;
@@ -270,7 +286,6 @@ function makePageForShows(movieList) {
     imgMedium.alt = `${movieList.name} (no image available)`;
     imgMedium.style.display = "none";
   }
-
   showCard.querySelector(".show-name").textContent = movieList.name;
   showCard.querySelector(".show-name").dataset.showId = movieList.id;
   showCard.querySelector(".show-summary").innerHTML = movieList.summary ?? "";
@@ -303,14 +318,14 @@ showsContainer.addEventListener("click", async function (event) {
   });
 });
 
-const homeShowSelect = document.getElementById("home-show-select");
+const showFilterSelect = document.getElementById("show-filter-select");
 function populateHomeShowSelect(filterShows) {
   const placeholder = document.createElement("option");
   placeholder.value = "";
-  placeholder.textContent = "Select a show";
+  placeholder.textContent = "Select show";
   placeholder.disabled = true;
   placeholder.selected = true;
-  homeShowSelect.replaceChildren();
+  showFilterSelect.replaceChildren();
   const options = filterShows.map((show) => {
     const option = document.createElement("option");
     option.value = show.id;
@@ -318,12 +333,13 @@ function populateHomeShowSelect(filterShows) {
     return option;
   });
 
-  homeShowSelect.replaceChildren(placeholder, ...options);
+  showFilterSelect.replaceChildren(placeholder, ...options);
 }
 
-homeShowSelect.addEventListener("change", async function () {
+const homePage = document.getElementById("home-page");
+showFilterSelect.addEventListener("change", async function () {
   clearSearch();
-  const showId = homeShowSelect.value;
+  const showId = showFilterSelect.value;
   showSelect.value = showId;
   homePage.style.display = "none";
   rootElem.style.display = "grid";
@@ -337,7 +353,6 @@ homeShowSelect.addEventListener("change", async function () {
 });
 
 const backToShows = document.getElementById("back-to-shows");
-const homePage = document.getElementById("home-page");
 backToShows.addEventListener("click", function () {
   rootElem.style.display = "none";
   header.style.display = "none";
