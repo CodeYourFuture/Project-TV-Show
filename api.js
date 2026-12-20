@@ -5,6 +5,13 @@ async function fetchJson(url) {
   return JSON.parse(localStorage.getItem(url));
 }
 
+
+const response = await fetch(url) {
+  if (!response.ok) {
+    throw new Error(`Request failed with status ${response.status}`);
+  }
+}
+
 export async function fetchShows() {
   return fetchJson(showsUrl, "Failed to fetch shows");
 }
