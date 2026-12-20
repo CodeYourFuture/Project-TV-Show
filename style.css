@@ -1,3 +1,491 @@
-#root {
-  color: red;
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1;
+}
+
+footer {
+  padding: 1.5rem 1rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #666;
+  border-top: 1px solid #e6e6e6;
+}
+
+/* Selected show name */
+#episodes-view #selected-show-title {
+  text-align: center;
+  font-family: "Archivo", sans-serif;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 2rem 1rem 0.5rem;
+}
+
+/* Episodes subheading */
+#episodes-view #title-episodes {
+  text-align: center;
+  font-family: "Archivo", sans-serif;
+  font-size: 1.4rem;
+  font-weight: 600;
+  margin: 0 1rem 1.5rem;
+}
+
+#episodes-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2rem auto;
+  padding: 0 2rem;
+}
+
+#episodes-container article {
+  border: 1px solid black;
+  background: #f7efe6;
+  flex-grow: 1;
+  flex-basis: 250px;
+  padding: 1rem;
+}
+
+#episodes-container .name,
+#episodes-container .episode-code,
+#episodes-container .summary {
+  text-align: center;
+}
+
+#episodes-container .image {
+  width: 100%;
+  height: auto;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: end;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2.5rem auto 1rem;
+  padding: 0 2rem;
+}
+
+.controls input,
+.controls select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 18px;
+  font-size: 1.1rem;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+  transition: all 0.25s ease;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: end;
+  gap: 1.5rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2.5rem auto 1rem;
+  padding: 0 2rem;
+}
+
+.controls > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-self: end;
+}
+
+.controls label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #555;
+}
+
+.controls input:focus,
+.controls select:focus {
+  outline: none;
+  border-color: #1a1a1a;
+  background: #fff;
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 600px) {
+  .controls {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0 1rem;
+  }
+
+  #shows-container,
+  #episodes-container {
+    padding: 0 1rem;
+    gap: 1rem;
+  }
+
+  #episode-count,
+  #show-count {
+    padding: 0 1rem;
+  }
+}
+
+#shows-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 340px));
+  justify-content: center;
+  gap: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 2rem auto;
+  padding: 0 2rem;
+}
+
+#shows-container .show-card {
+  box-sizing: border-box;
+  border: 1px solid black;
+  background: #f7efe6;
+  padding: 1.25rem;
+  min-width: 0;
+}
+
+#shows-container .image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+#shows-container .name,
+#shows-container .summary {
+  text-align: center;
+}
+
+#shows-container .genres,
+#shows-container .status,
+#shows-container .rating,
+#shows-container .runtime {
+  margin: 0.5rem 0;
+}
+
+#shows-container .summary-toggle {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.5rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+#back-button {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 16px 12px;
+  font-size: 1rem;
+  color: #1a1a1a;
+  background: #f9f9f9;
+  border: 1px solid #e6e6e6;
+  border-radius: 3px;
+  cursor: pointer;
+}
+
+#back-button:hover,
+#back-button:focus {
+  outline: none;
+  border-color: #1a1a1a;
+  background: #fff;
+}
+
+#episode-count,
+#show-count {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 auto 1.5rem;
+  padding: 0 2rem;
+  color: #0a0a0a;
+}
+
+.shows-controls {
+  grid-template-columns: 1fr 2fr 1.5fr;
+}
+
+body {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h2,
+.controls label,
+#back-button {
+  font-family: "Archivo", sans-serif;
+}
+
+h1 {
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.site-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  box-sizing: border-box;
+  min-height: 57px;
+  padding: 0.5rem 1rem;
+  border: 1px solid #ded5ca;
+  border-left: 4px solid #526b57;
+  border-radius: 3px;
+}
+
+.site-brand h1 {
+  margin: 0;
+  font-family: "Archivo", sans-serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  color: #15350b;
+}
+
+.site-brand p {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #555;
+}
+
+#title-episodes {
+  margin-left: 25px;
+}
+#shows-container .name {
+  font-family: "Archivo", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+}
+
+#shows-container .summary {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.875rem;
+  line-height: 1.7;
+
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+#shows-container .summary p {
+  margin: 0;
+}
+
+#shows-container .summary.expanded {
+  display: block;
+  overflow: visible;
+}
+
+#shows-container .summary.expanded p + p {
+  margin-top: 0.75rem;
+}
+
+#shows-container .genres,
+#shows-container .status,
+#shows-container .rating,
+#shows-container .runtime {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.summary-toggle {
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0.5rem 0.75rem;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+#episodes-container .name {
+  font-family: "Archivo", sans-serif;
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+
+#episodes-container .episode-code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.9375rem;
+}
+
+#episodes-container .summary {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.controls label {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.controls input,
+.controls select {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1rem;
+}
+
+#back-button {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+#shows-container .show-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  border: 1px solid #ded5ca;
+  background: #f7efe6;
+  border-radius: 6px;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+#shows-container .show-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 20px rgba(40, 35, 25, 0.12);
+}
+
+#shows-container .show-card:focus-visible {
+  outline: 3px solid #526b57;
+  outline-offset: 3px;
+}
+
+#shows-container .name {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-family: "Archivo", sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+#shows-container .show-name {
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  width: 100%;
+  padding: 0.5rem 1rem;
+  border: 1px dotted #534d46;
+  border-radius: 3px;
+  background: #fbf7f3;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+
+#shows-container .show-name:hover {
+  text-decoration: underline;
+}
+
+#shows-container .show-name:focus-visible {
+  outline: 3px solid #526b57;
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+#shows-container .image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+}
+
+#shows-container .show-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding: 1rem;
+  background: #15350b;
+  border-radius: 4px;
+  box-shadow: inset 4px 0 0 #829782;
+}
+
+#shows-container .show-meta p {
+  margin: 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: #283b2d;
+}
+
+#shows-container .genres {
+  grid-column: 1 / -1;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #c5d1c3;
+}
+
+#status {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1.5rem auto;
+  padding: 0 2rem;
+  font-family: "IBM Plex Mono", monospace;
+  text-align: center;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.6;
+  color: #333;
+}
+
+#status.loading {
+  color: #555;
+}
+
+#status.error {
+  color: #a12622;
+  font-weight: 600;
 }

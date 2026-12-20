@@ -1,12 +1,168 @@
-//You can edit ALL of the code here
-function setup() {
-  const allEpisodes = getAllEpisodes();
-  makePageForEpisodes(allEpisodes);
+import { createEpisodeCard } from "./episodeCard.js";
+import {
+  populateEpisodeSelector,
+  populateShowSelector,
+} from "./populateSelectors.js";
+import { filterEpisodes, filterShows } from "./search.js";
+import { getEpisodeCountText, getShowCountText } from "./countText.js";
+import { getEpisodes, getShows } from "./api.js";
+import { sortShows } from "./sortShows.js";
+import { createShowCard } from "./showCard.js";
+import { showEpisodesView, showShowsView } from "./view.js";
+import { setStatus } from "./loadingStatus.js";
+
+const episodesContainer = document.getElementById("episodes-container");
+const episodeCountLine = document.getElementById("episode-count");
+const episodeSelector = document.querySelector("#episode-select");
+const showSelector = document.querySelector("#show-select");
+const episodesSearchInput = document.querySelector("#episode-search");
+const backButton = document.querySelector("#back-button");
+const showsContainer = document.getElementById("shows-container");
+const showSearchInput = document.querySelector("#show-search-input");
+const showCountLine = document.querySelector("#show-count");
+const selectedShowTitle = document.querySelector("#selected-show-title");
+
+let allEpisodes = [];
+let currentShowId = null;
+let allShows = [];
+
+function renderEpisodes(episodes) {
+  episodesContainer.replaceChildren(...episodes.map(createEpisodeCard));
 }
 
-function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
+function renderShows(shows) {
+  const showCards = shows.map((show) =>
+    createShowCard(show, () => openShow(String(show.id))),
+  );
+
+  showsContainer.replaceChildren(...showCards);
 }
+
+function setCount(text) {
+  episodeCountLine.textContent = text;
+}
+
+function setEpisodeControlsDisabled(disabled) {
+  episodesSearchInput.disabled = disabled;
+  episodeSelector.disabled = disabled;
+}
+
+function updatePage(matches) {
+  const pickedId = episodeSelector.value;
+
+  const visible =
+    pickedId === ""
+      ? matches
+      : matches.filter((episode) => String(episode.id) === pickedId);
+
+  renderEpisodes(visible);
+  setCount(
+    getEpisodeCountText(
+      allEpisodes.length,
+      matches.length,
+      episodesSearchInput.value,
+      pickedId === "" ? undefined : visible.length,
+    ),
+  );
+}
+
+async function loadEpisodes(showId) {
+  currentShowId = showId;
+  setEpisodeControlsDisabled(true);
+  renderEpisodes([]);
+  allEpisodes = [];
+  populateEpisodeSelector(allEpisodes, episodeSelector);
+  setCount("");
+  setStatus("Loading episodes...");
+  episodesSearchInput.value = "";
+
+  let episodes;
+  try {
+    episodes = await getEpisodes(showId);
+  } catch (error) {
+    if (showId !== currentShowId) return;
+    setStatus("Episodes couldn't be loaded. Try selecting the show again.");
+    console.error(error);
+    return;
+  }
+
+  if (showId !== currentShowId) return;
+
+  allEpisodes = episodes;
+  setStatus("");
+  populateEpisodeSelector(allEpisodes, episodeSelector);
+  updatePage(allEpisodes);
+  setEpisodeControlsDisabled(false);
+}
+
+async function openShow(showId) {
+  const selectedShow = allShows.find((show) => String(show.id) === showId);
+
+  selectedShowTitle.textContent = selectedShow.name;
+
+  showSelector.value = "";
+  showEpisodesView();
+  await loadEpisodes(showId);
+}
+
+function handleBack() {
+  currentShowId = null;
+  setStatus("");
+  showShowsView();
+}
+
+function handleSearchInput() {
+  const matches = filterEpisodes(allEpisodes, episodesSearchInput.value);
+  populateEpisodeSelector(matches, episodeSelector);
+  updatePage(matches);
+}
+
+function handleEpisodeChange() {
+  const matches = filterEpisodes(allEpisodes, episodesSearchInput.value);
+  updatePage(matches);
+}
+
+function handleShowSearch() {
+  const matches = filterShows(allShows, showSearchInput.value);
+  renderShows(matches);
+
+  showCountLine.textContent = getShowCountText(
+    allShows.length,
+    matches.length,
+    showSearchInput.value,
+  );
+}
+
+async function setup() {
+  setStatus("Loading the show catalogue...");
+
+  try {
+    allShows = sortShows(await getShows());
+
+    populateShowSelector(allShows, showSelector);
+    renderShows(allShows);
+
+    showSearchInput.disabled = false;
+
+    showCountLine.textContent = getShowCountText(
+      allShows.length,
+      allShows.length,
+      "",
+    );
+  } catch (error) {
+    setStatus("Couldn't load shows. Please refresh the page and try again.");
+    console.error(error);
+    return;
+  }
+
+  setStatus("");
+  showSelector.disabled = false;
+}
+
+episodesSearchInput.addEventListener("input", handleSearchInput);
+episodeSelector.addEventListener("change", handleEpisodeChange);
+showSelector.addEventListener("change", () => openShow(showSelector.value));
+backButton.addEventListener("click", handleBack);
+showSearchInput.addEventListener("input", handleShowSearch);
 
 window.onload = setup;

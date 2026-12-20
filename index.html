@@ -1,21 +1,112 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>TV Show Project | My Name (My GitHub username)</title>
+    <title>TV Show Project | Diana (ausiejute)</title>
+    <meta />
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
   </head>
 
   <body>
-    <div id="root">
-    </div>
+    <main>
+      <p id="status" role="status" aria-live="polite"></p>
+      <section id="shows-view">
+        <div class="controls shows-controls">
+          <div class="site-brand">
+            <h1>Showfinder</h1>
+            <p>Find your next favourite.</p>
+          </div>
 
-    <!-- Loads a provided function called getAllEpisodes() which returns all episodes -->
-    <script src="episodes.js"></script>
+          <div id="show-search">
+            <label for="show-search-input">Find a show</label>
+            <input
+              type="search"
+              id="show-search-input"
+              placeholder="Name, genre or description"
+              disabled
+            />
+          </div>
 
-    <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+          <div id="shows">
+            <label for="show-select">Browse shows</label>
+            <select id="show-select" disabled>
+              <option value="">Choose a show</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="show-count" aria-live="polite"></p>
+
+        <div id="shows-container"></div>
+      </section>
+
+      <template id="show-card">
+        <section class="show-card">
+          <h2 class="name">
+            <button class="show-name" type="button">Show title</button>
+          </h2>
+
+          <img class="image" src="" alt="Show poster" />
+
+          <div class="summary"></div>
+
+          <p class="genres"></p>
+          <p class="status"></p>
+          <p class="rating"></p>
+          <p class="runtime"></p>
+        </section>
+      </template>
+
+      <section id="episodes-view" hidden>
+        <h1 id="selected-show-title"></h1>
+        <h2 id="title-episodes">Episodes</h2>
+        <div class="controls">
+          <button type="button" id="back-button">← All shows</button>
+
+          <div id="search">
+            <label for="episode-search">Find an episode</label>
+            <input
+              type="search"
+              id="episode-search"
+              placeholder="Episode title or description"
+              disabled
+            />
+          </div>
+
+          <div id="select">
+            <label for="episode-select">Browse episodes</label>
+            <select id="episode-select" disabled></select>
+          </div>
+        </div>
+
+        <p id="episode-count" aria-live="polite"></p>
+
+        <div id="episodes-container"></div>
+      </section>
+      <template id="episode-card">
+        <article>
+          <h3 class="name"></h3>
+          <p class="episode-code"></p>
+          <img class="image" src="" alt="episode" />
+          <div class="summary"></div>
+        </article>
+      </template>
+    </main>
+
+    <script type="module" src="script.js"></script>
+    <footer>
+      Data originally provided by
+      <a href="https://www.tvmaze.com/" target="_blank" rel="noopener"
+        >TVMaze.com</a
+      >
+    </footer>
   </body>
 </html>
