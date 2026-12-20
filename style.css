@@ -1,3 +1,161 @@
-#root {
-  color: red;
+body {
+  font-family: sans-serif;
+  padding-bottom: 4rem;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: white;
+  padding: 0.5rem 0;
+}
+
+.toolbar label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 100%;
+}
+
+.toolbar select {
+  max-width: 200px;
+}
+
+.toolbar h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.toolbar p {
+  margin: 0;
+}
+
+#message {
+  margin: 0;
+}
+
+#back-to-shows,
+.toolbar select,
+.toolbar input {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  font: inherit;
+}
+
+#back-to-shows {
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: #1e7a46;
+  cursor: pointer;
+}
+
+.show-card,
+.episode-card {
+  display: grid;
+  grid-template-columns: 1fr 250px;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #ccc;
+  margin-bottom: 1rem;
+}
+
+#show-title {
+  font-size: 1.1rem;
+  color: #1e7a46;
+  margin: 0;
+}
+
+.show-name {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #1e7a46;
+  cursor: pointer;
+}
+
+.show-card h1 {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.show-image {
+  float: left;
+  margin-right: 1rem;
+}
+
+.show-summary p {
+  margin-top: 0;
+}
+
+.card-info::before {
+  content: "Show Info";
+  font-weight: bold;
+}
+
+.card-info {
+  background: #faf7f7;
+  padding: 1rem;
+  list-style: none;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-self: start;
+}
+
+.card-info a {
+  font-weight: bold;
+  color: #1e7a46;
+}
+
+.episode-card .card-info::before {
+  content: "Episode Info";
+}
+
+.episode-card h2 {
+  color: #1e7a46;
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.episode-card p {
+  margin-top: 0;
+}
+
+.episode-card img {
+  float: left;
+  margin-right: 1rem;
+}
+
+footer {
+  padding: 1rem;
+  border-top: 1px solid #ccc;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #555;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+}
+
+footer a {
+  color: #1e7a46;
 }
