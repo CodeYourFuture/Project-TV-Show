@@ -13,13 +13,18 @@ function setup() {
   });
 
   episodeSelector.addEventListener("change", function () {
-    const selectedEpisodeId = Number(episodeSelector.value);
-    const selectedEpisode = allEpisodes.find(function (episode) {
-      return episode.id === selectedEpisodeId;
-    });
+    if (episodeSelector.value === "") {
+      displayEpisodes(allEpisodes);
+      displayEpisodeCount(allEpisodes);
+    } else {
+      const selectedEpisodeId = Number(episodeSelector.value);
+      const selectedEpisode = allEpisodes.find(function (episode) {
+        return episode.id === selectedEpisodeId;
+      });
 
-    displayEpisodes([selectedEpisode]);
-    displayEpisodeCount([selectedEpisode]);
+      displayEpisodes([selectedEpisode]);
+      displayEpisodeCount([selectedEpisode]);
+    }
   });
 
   searchInput.addEventListener("input", function () {
