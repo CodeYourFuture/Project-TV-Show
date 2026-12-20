@@ -157,7 +157,7 @@ label {
   background-color: rgb(83, 82, 82);
   border-radius: 8px;
 }
-#home-show-select {
+#show-filter-select {
   width: 250px;
   height: 50px;
   font-size: 20px;
@@ -196,7 +196,7 @@ label {
   #root {
     grid-template-columns: 1fr;
   }
-  #home-show-select {
+  #show-filter-select {
     width: 100%;
     max-width: 100%;
     margin-left: 0;
