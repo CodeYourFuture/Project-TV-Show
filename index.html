@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Browse TV shows, discover episodes, and find your next favourite show"
+    />
     <title>TV Show Project | Maharit (MaharitB)</title>
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
@@ -37,9 +41,11 @@
             <input type="search" id="search-show" placeholder="Search shows" />
             <span id="show-count"></span>
           </label>
-          <select id="home-show-select">
-            <option value="" selected disabled>Select a show</option>
-          </select>
+          <label for="show-filter-select">
+            <select id="show-filter-select">
+              <option value="" selected disabled>Select a show</option>
+            </select>
+          </label>
           <h1>Discover Your Next Show...</h1>
         </div>
         <div id="shows-container">
