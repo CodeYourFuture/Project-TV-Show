@@ -13,7 +13,7 @@ function setup() {
   });
 
   episodeSelector.addEventListener("change", function () {
-    if (episodeSelector.value === "") {
+    if (episodeSelector.value === "all" || episodeSelector.value === "") {
       displayEpisodes(allEpisodes);
       displayEpisodeCount(allEpisodes);
     } else {
