@@ -5,8 +5,8 @@ function setup() {
 }
 
 function makePageForEpisodes(episodeList) {
-  const rootElem = document.getElementById("root");
-  rootElem.textContent = `Got ${episodeList.length} episode(s)`;
+  const rootElement = document.getElementById("root");
+  rootElement.textContent = `Got ${episodeList.length} episode(s)`;
 }
 
 window.onload = setup;
