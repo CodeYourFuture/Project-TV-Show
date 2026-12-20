@@ -17,6 +17,7 @@ function setup() {
       displayEpisodes(allEpisodes);
       displayEpisodeCount(allEpisodes);
     } else {
+      searchInput.value = "";
       const selectedEpisodeId = Number(episodeSelector.value);
       const selectedEpisode = allEpisodes.find(function (episode) {
         return episode.id === selectedEpisodeId;
