@@ -12,6 +12,16 @@ function setup() {
     episodeSelector.appendChild(option);
   });
 
+  episodeSelector.addEventListener("change", function () {
+    const selectedEpisodeId = Number(episodeSelector.value);
+    const selectedEpisode = allEpisodes.find(function (episode) {
+      return episode.id === selectedEpisodeId;
+    });
+
+    displayEpisodes([selectedEpisode]);
+    displayEpisodeCount([selectedEpisode]);
+  });
+
   searchInput.addEventListener("input", function () {
     const searchTerm = searchInput.value.toLowerCase();
     const filteredEpisodes = allEpisodes.filter(function (episode) {
