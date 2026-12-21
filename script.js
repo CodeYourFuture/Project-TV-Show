@@ -5,8 +5,13 @@ function setup() {
   const showSelector = document.getElementById("show-selector");
   const episodeCache = new Map();
 
+  const showSearch = document.getElementById("show-search");
+  const showCount = document.getElementById("show-count");
+  const showsContainer = document.getElementById("shows-container");
+
   let currentEpisodes = [];
   let selectedShowId = null;
+  let allShows = [];
 
   fetch("https://api.tvmaze.com/shows")
     .then(function (response) {
@@ -17,6 +22,8 @@ function setup() {
       return response.json();
     })
     .then(function (shows) {
+      allShows = shows;
+
       shows.sort(function (a, b) {
         return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
       });
@@ -28,6 +35,8 @@ function setup() {
 
         showSelector.appendChild(option);
       });
+
+      displayShows(allShows);
 
       showSelector.addEventListener("change", function () {
         selectedShowId = showSelector.value;
@@ -93,6 +102,20 @@ function setup() {
           });
       });
 
+      showSearch.addEventListener("input", function () {
+        const searchTerm = showSearch.value.toLowerCase();
+
+        const filteredShows = allShows.filter(function (show) {
+          return (
+            show.name.toLowerCase().includes(searchTerm) ||
+            show.genres.join(" ").toLowerCase().includes(searchTerm) ||
+            (show.summary || "").toLowerCase().includes(searchTerm)
+          );
+        });
+
+        displayShows(filteredShows);
+      });
+
       function loadEpisodes(episodes) {
         episodes.forEach(function (episode) {
           const option = document.createElement("option");
@@ -139,6 +162,51 @@ function setup() {
       document.getElementById("episode-count").textContent =
         "Sorry, we couldn't load the TV shows. Please try again.";
     });
+}
+
+function displayShows(showList) {
+  const showsContainer = document.getElementById("shows-container");
+
+  showsContainer.textContent = "";
+
+  showList.forEach(function (show) {
+    const showElement = document.createElement("article");
+
+    const showTitle = document.createElement("h3");
+    showTitle.textContent = show.name;
+
+    const showImage = document.createElement("img");
+    showImage.alt = show.name;
+
+    if (show.image && show.image.medium) {
+      showImage.src = show.image.medium;
+    }
+
+    const showSummary = document.createElement("p");
+    showSummary.innerHTML = show.summary || "No summary available.";
+
+    const showGenres = document.createElement("p");
+    showGenres.textContent = `Genres: ${show.genres.join(", ") || "Unknown"}`;
+
+    const showStatus = document.createElement("p");
+    showStatus.textContent = `Status: ${show.status}`;
+
+    const showRating = document.createElement("p");
+    showRating.textContent = `Rating: ${show.rating.average || "Not available"}`;
+
+    const showRuntime = document.createElement("p");
+    showRuntime.textContent = `Runtime: ${show.runtime || "Unknown"} minutes`;
+
+    showElement.appendChild(showTitle);
+    showElement.appendChild(showImage);
+    showElement.appendChild(showSummary);
+    showElement.appendChild(showGenres);
+    showElement.appendChild(showStatus);
+    showElement.appendChild(showRating);
+    showElement.appendChild(showRuntime);
+
+    showsContainer.appendChild(showElement);
+  });
 }
 
 function displayEpisodeCount(episodeList) {
