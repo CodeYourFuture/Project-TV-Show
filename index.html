@@ -12,24 +12,25 @@
     <header class="container">
       <h1>TV Show Project</h1>
 
-      <!-- Show search -->
-      <div id="show-controls">
-        <label for="show-search">Search Shows:</label>
-        <input
-          type="search"
-          id="show-search"
-          placeholder="Search by name, genre or summary"
-        />
+      <!-- Show select: always visible, so a show can be chosen from any view -->
+      <div class="controls">
+        <div id="show-select-container">
+          <label for="show-select">Select a Show</label>
+          <select id="show-select" name="show-select"></select>
+        </div>
+
+        <!-- Show search -->
+        <div id="show-controls">
+          <label for="show-search">Search Shows:</label>
+          <input
+            type="search"
+            id="show-search"
+            placeholder="Search by name, genre or summary"
+          />
+        </div>
       </div>
-
-      <!-- Navigation -->
-      <a href="#" id="back-to-shows" hidden> Back to all shows </a>
-
       <!-- Episode controls -->
       <form id="episode-controls" hidden>
-        <label for="show-select">Select a Show</label>
-        <select id="show-select" name="show-select"></select>
-
         <label for="episode-search">Search Episodes</label>
         <input type="search" id="episode-search" />
 
@@ -42,6 +43,8 @@
           <option>Select an option</option>
         </template>
       </form>
+      <!-- Navigation -->
+      <a href="#" id="back-to-shows" hidden> Back to all shows </a>
     </header>
 
     <main class="container">

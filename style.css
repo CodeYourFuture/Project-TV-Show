@@ -43,7 +43,7 @@ h1 {
 }
 
 /* Search and selection controls */
-form {
+form, .controls  {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -147,7 +147,7 @@ label {
   object-fit: contain;
 }
 
-.show-card h3 {
+.show-card h2 {
   font-size: 22px;
 }
 
