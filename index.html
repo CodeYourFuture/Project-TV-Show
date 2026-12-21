@@ -27,17 +27,21 @@
 
         <div id="shows-container"></div>
       </section>
-      <select id="show-selector">
-        <option value="" selected disabled>Select a TV show</option>
-      </select>
-      <input type="text" id="search-input" placeholder="Search episodes..." />
-      <select id="episode-selector">
-        <option value="" selected disabled>Select an episode</option>
-        <option value="all">Show all episodes</option>
-      </select>
 
-      <p id="episode-count">Please select a TV show.</p>
-      <div id="episodes-container"></div>
+      <section id="episodes-view">
+        <button id="back-to-shows">back to all shows</button>
+        <select id="show-selector">
+          <option value="" selected disabled>Select a TV show</option>
+        </select>
+        <input type="text" id="search-input" placeholder="Search episodes..." />
+        <select id="episode-selector">
+          <option value="" selected disabled>Select an episode</option>
+          <option value="all">Show all episodes</option>
+        </select>
+
+        <p id="episode-count">Please select a TV show.</p>
+        <div id="episodes-container"></div>
+      </section>
     </div>
 
     <!-- Loads YOUR javascript code -->
