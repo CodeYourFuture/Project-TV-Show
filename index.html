@@ -10,13 +10,20 @@
 
   <body>
     <div id="root">
+      <header class="page-header">
+        <h1>Discover Your Next TV Favourite Show</h1>
+        <p>Explore TV shows and find your next episode to watch</p>
+      </header>
+      <select id="show-selector">
+        <option value="" selected disabled>Select a TV show</option>
+      </select>
       <input type="text" id="search-input" placeholder="Search episodes..." />
       <select id="episode-selector">
         <option value="" selected disabled>Select an episode</option>
         <option value="all">Show all episodes</option>
       </select>
 
-      <p id="episode-count">Loading episodes, please wait...</p>
+      <p id="episode-count">Please select a TV show.</p>
       <div id="episodes-container"></div>
     </div>
 
