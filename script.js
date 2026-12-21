@@ -3,6 +3,9 @@ function setup() {
   const searchInput = document.getElementById("search-input");
   const episodeSelector = document.getElementById("episode-selector");
 
+  const showSelector = document.getElementById("show-selector");
+  const episodeCache = new Map();
+
   fetch("https://api.tvmaze.com/shows/82/episodes")
     .then(function (response) {
       if (!response.ok) {
