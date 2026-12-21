@@ -44,3 +44,76 @@ input {
 select {
   cursor: pointer;
 }
+
+#episode-count {
+  color: #e50914;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 25px;
+}
+
+#episodes-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 20px;
+  margin-top: 25px;
+}
+
+#episodes-container > div {
+  background-color: #222222;
+  padding: 15px;
+  border-radius: 8px;
+}
+
+#episodes-container img {
+  width: 100%;
+  border-radius: 5px;
+}
+
+#episodes-container h2 {
+  color: white;
+  font-size: 20px;
+}
+
+#episodes-container h3 {
+  color: #e50914;
+  font-size: 14px;
+}
+
+#episodes-container p {
+  color: #cccccc;
+  line-height: 1.5;
+}
+
+#episodes-container a {
+  color: #e50914;
+  text-decoration: none;
+}
+
+#episodes-container > div:hover {
+  background-color: #444444;
+  border: 1px solid #e50914;
+}
+
+@media (max-width: 600px) {
+  #root {
+    padding: 15px;
+  }
+
+  .page-header h1 {
+    font-size: 26px;
+  }
+
+  input,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 5px 0;
+  }
+}
+
+#show-selector,
+#search-input,
+#episode-selector {
+  margin-bottom: 15px;
+}
