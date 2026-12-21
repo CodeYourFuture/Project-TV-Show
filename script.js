@@ -203,6 +203,8 @@ function displayShows(showList, showSelector, showsView, episodesView) {
 
     const showImage = document.createElement("img");
     showImage.alt = show.name;
+    showImage.loading = "lazy";
+    showImage.decoding = "async";
 
     if (show.image && show.image.medium) {
       showImage.src = show.image.medium;
