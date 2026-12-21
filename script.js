@@ -166,8 +166,10 @@ function setup() {
 
 function displayShows(showList) {
   const showsContainer = document.getElementById("shows-container");
+  const showCount = document.getElementById("show-count");
 
   showsContainer.textContent = "";
+  showCount.textContent = `Got ${showList.length} show(s)`;
 
   showList.forEach(function (show) {
     const showElement = document.createElement("article");
