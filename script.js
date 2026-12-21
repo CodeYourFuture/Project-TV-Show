@@ -170,7 +170,7 @@ function setup() {
       });
     })
     .catch(function () {
-      document.getElementById("episode-count").textContent =
+      showCount.textContent =
         "Sorry, we couldn't load the TV shows. Please try again.";
     });
 }
