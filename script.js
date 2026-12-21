@@ -246,28 +246,34 @@ function renderShows() {
   }
 }
 
-// Fetch episodes for a selected show
-async function loadEpisodes(showId) {
-  cardContainer.textContent = "Loading episodes...";
-  countContainer.textContent = "";
-
+// Fetch episodes and manage the episode cache
+async function fetchEpisodes(showId) {
   if (Object.hasOwn(episodeCache, showId)) {
-    episodes = episodeCache[showId];
-    populateEpisodeSelect();
-    renderEpisodes();
-    return;
+    return episodeCache[showId];
   }
 
   const url = `https://api.tvmaze.com/shows/${showId}/episodes`;
 
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`Failed to load episodes: ${response.status}`);
+  }
+
+  const data = await response.json();
+
+  episodeCache[showId] = data;
+
+  return data;
+}
+
+// Load and display episodes for a selected show
+async function loadEpisodes(showId) {
+  cardContainer.textContent = "Loading episodes...";
+  countContainer.textContent = "";
+
   try {
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      throw new Error(`Failed to load episodes: ${response.status}`);
-    }
-
-    const data = await response.json();
+    const data = await fetchEpisodes(showId);
 
     // Ignore stale responses if another show was selected
     if (String(selectedShowId) !== String(showId)) {
@@ -275,7 +281,6 @@ async function loadEpisodes(showId) {
     }
 
     episodes = data;
-    episodeCache[showId] = data;
 
     populateEpisodeSelect();
     renderEpisodes();
