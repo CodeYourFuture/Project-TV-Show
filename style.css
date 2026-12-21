@@ -25,3 +25,22 @@ body {
   color: #b3b3b3;
   font-size: 16px;
 }
+
+select,
+input {
+  background-color: #333333;
+  color: white;
+  border: 1px solid #555555;
+  padding: 12px;
+  border-radius: 5px;
+  font-size: 16px;
+  margin: 5px;
+}
+
+input {
+  width: 250px;
+}
+
+select {
+  cursor: pointer;
+}
