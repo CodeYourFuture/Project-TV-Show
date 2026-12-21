@@ -1,47 +1,60 @@
 //You can edit ALL of the code here
 function setup() {
-  const allEpisodes = getAllEpisodes();
   const searchInput = document.getElementById("search-input");
   const episodeSelector = document.getElementById("episode-selector");
 
-  allEpisodes.forEach(function (episode) {
-    const option = document.createElement("option");
-    option.value = episode.id;
-    option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
+  fetch("https://api.tvmaze.com/shows/82/episodes")
+    .then(function (response) {
+      if (!response.ok) {
+        throw new Error("Failed to load episodes");
+      }
+      return response.json();
+    })
+    .then(function (allEpisodes) {
+      allEpisodes.forEach(function (episode) {
+        const option = document.createElement("option");
+        option.value = episode.id;
+        option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
 
-    episodeSelector.appendChild(option);
-  });
-
-  episodeSelector.addEventListener("change", function () {
-    if (episodeSelector.value === "all" || episodeSelector.value === "") {
-      displayEpisodes(allEpisodes);
-      displayEpisodeCount(allEpisodes);
-    } else {
-      searchInput.value = "";
-      const selectedEpisodeId = Number(episodeSelector.value);
-      const selectedEpisode = allEpisodes.find(function (episode) {
-        return episode.id === selectedEpisodeId;
+        episodeSelector.appendChild(option);
       });
 
-      displayEpisodes([selectedEpisode]);
-      displayEpisodeCount([selectedEpisode]);
-    }
-  });
+      episodeSelector.addEventListener("change", function () {
+        if (episodeSelector.value === "all" || episodeSelector.value === "") {
+          displayEpisodes(allEpisodes);
+          displayEpisodeCount(allEpisodes);
+        } else {
+          searchInput.value = "";
+          const selectedEpisodeId = Number(episodeSelector.value);
+          const selectedEpisode = allEpisodes.find(function (episode) {
+            return episode.id === selectedEpisodeId;
+          });
 
-  searchInput.addEventListener("input", function () {
-    const searchTerm = searchInput.value.toLowerCase();
-    const filteredEpisodes = allEpisodes.filter(function (episode) {
-      return (
-        episode.name.toLowerCase().includes(searchTerm) ||
-        episode.summary.toLowerCase().includes(searchTerm)
-      );
+          displayEpisodes([selectedEpisode]);
+          displayEpisodeCount([selectedEpisode]);
+        }
+      });
+
+      searchInput.addEventListener("input", function () {
+        const searchTerm = searchInput.value.toLowerCase();
+        const filteredEpisodes = allEpisodes.filter(function (episode) {
+          return (
+            episode.name.toLowerCase().includes(searchTerm) ||
+            episode.summary.toLowerCase().includes(searchTerm)
+          );
+        });
+
+        displayEpisodes(filteredEpisodes);
+        displayEpisodeCount(filteredEpisodes);
+      });
+      displayEpisodeCount(allEpisodes);
+      displayEpisodes(allEpisodes);
+    })
+    .catch(function (error) {
+      const episodeCount = document.getElementById("episode-count");
+      episodeCount.textContent =
+        "Sorry, we couldn't load the episodes. Please try again.";
     });
-
-    displayEpisodes(filteredEpisodes);
-    displayEpisodeCount(filteredEpisodes);
-  });
-  displayEpisodeCount(allEpisodes);
-  displayEpisodes(allEpisodes);
 }
 
 function displayEpisodeCount(episodeList) {
