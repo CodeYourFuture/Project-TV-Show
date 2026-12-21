@@ -205,6 +205,8 @@ function displayShows(showList, showSelector, showsView, episodesView) {
     showImage.alt = show.name;
     showImage.loading = "lazy";
     showImage.decoding = "async";
+    showImage.width = 210;
+    showImage.height = 295;
 
     if (show.image && show.image.medium) {
       showImage.src = show.image.medium;
