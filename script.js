@@ -5,6 +5,17 @@ function setup() {
   const showSelector = document.getElementById("show-selector");
   const episodeCache = new Map();
 
+  const showsView = document.getElementById("shows-view");
+  const episodesView = document.getElementById("episodes-view");
+  const backToShows = document.getElementById("back-to-shows");
+
+  episodesView.style.display = "none";
+
+  backToShows.addEventListener("click", function () {
+    episodesView.style.display = "none";
+    showsView.style.display = "block";
+  });
+
   const showSearch = document.getElementById("show-search");
   const showCount = document.getElementById("show-count");
   const showsContainer = document.getElementById("shows-container");
@@ -36,7 +47,7 @@ function setup() {
         showSelector.appendChild(option);
       });
 
-      displayShows(allShows);
+      displayShows(allShows, showSelector, showsView, episodesView);
 
       showSelector.addEventListener("change", function () {
         selectedShowId = showSelector.value;
@@ -113,7 +124,7 @@ function setup() {
           );
         });
 
-        displayShows(filteredShows);
+        displayShows(filteredShows, showSelector, showsView, episodesView);
       });
 
       function loadEpisodes(episodes) {
@@ -164,7 +175,7 @@ function setup() {
     });
 }
 
-function displayShows(showList) {
+function displayShows(showList, showSelector, showsView, episodesView) {
   const showsContainer = document.getElementById("shows-container");
   const showCount = document.getElementById("show-count");
 
@@ -175,7 +186,20 @@ function displayShows(showList) {
     const showElement = document.createElement("article");
 
     const showTitle = document.createElement("h3");
-    showTitle.textContent = show.name;
+    const showLink = document.createElement("button");
+
+    showLink.textContent = show.name;
+    showLink.addEventListener("click", function () {
+      showSelector.value = show.id;
+
+      showSelector.dispatchEvent(new Event("change"));
+
+      showsView.style.display = "none";
+      episodesView.style.display = "block";
+    });
+    showTitle.appendChild(showLink);
+
+    showElement.appendChild(showTitle);
 
     const showImage = document.createElement("img");
     showImage.alt = show.name;
