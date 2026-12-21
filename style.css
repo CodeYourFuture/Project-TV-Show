@@ -61,8 +61,10 @@ select {
 
 #episodes-container > div {
   background-color: #222222;
-  padding: 15px;
+  padding: 18px;
   border-radius: 8px;
+  border: 1px solid #333333;
+  transition: background-color 0.2s ease;
 }
 
 #episodes-container img {
