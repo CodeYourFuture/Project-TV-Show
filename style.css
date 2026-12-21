@@ -117,5 +117,6 @@ select {
 #show-selector,
 #search-input,
 #episode-selector {
-  margin-bottom: 15px;
+  display: block;
+  margin: 10px auto 15px;
 }
