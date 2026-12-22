@@ -197,63 +197,74 @@ function displayShows(showList, showSelector, showsView, episodesView) {
   showCount.textContent = `Got ${showList.length} show(s)`;
 
   showList.forEach(function (show) {
-    const showElement = document.createElement("article");
-
-    const showTitle = document.createElement("h3");
-    const showLink = document.createElement("button");
-
-    showLink.textContent = show.name;
-    showLink.addEventListener("click", function () {
-      showSelector.value = show.id;
-
-      showSelector.dispatchEvent(new Event("change"));
-
-      showsView.style.display = "none";
-      episodesView.style.display = "block";
-    });
-    showTitle.appendChild(showLink);
-
-    showElement.appendChild(showTitle);
-
-    const showImage = document.createElement("img");
-    showImage.alt = show.name;
-    showImage.loading = "lazy";
-    showImage.decoding = "async";
-    showImage.width = 210;
-    showImage.height = 295;
-
-    if (show.image && show.image.medium) {
-      showImage.src = show.image.medium;
-    }
-
-    const showSummary = document.createElement("p");
-    showSummary.textContent = show.summary
-      ? new DOMParser().parseFromString(show.summary, "text/html").body
-          .textContent
-      : "No summary available.";
-
-    const showGenres = document.createElement("p");
-    showGenres.textContent = `Genres: ${show.genres.join(", ") || "Unknown"}`;
-
-    const showStatus = document.createElement("p");
-    showStatus.textContent = `Status: ${show.status}`;
-
-    const showRating = document.createElement("p");
-    showRating.textContent = `Rating: ${show.rating.average || "Not available"}`;
-
-    const showRuntime = document.createElement("p");
-    showRuntime.textContent = `Runtime: ${show.runtime || "Unknown"} minutes`;
-
-    showElement.appendChild(showTitle);
-    showElement.appendChild(showImage);
-    showElement.appendChild(showSummary);
-    showElement.appendChild(showGenres);
-    showElement.appendChild(showStatus);
-    showElement.appendChild(showRating);
-    showElement.appendChild(showRuntime);
-
+    const showElement = createShowElement(
+      show,
+      showSelector,
+      showsView,
+      episodesView,
+    );
     showsContainer.appendChild(showElement);
   });
+}
+
+function createShowElement(show, showSelector, showsView, episodesView) {
+  const showElement = document.createElement("article");
+
+  const showTitle = document.createElement("h3");
+  const showLink = document.createElement("button");
+
+  showLink.textContent = show.name;
+  showLink.addEventListener("click", function () {
+    showSelector.value = show.id;
+
+    showSelector.dispatchEvent(new Event("change"));
+
+    showsView.style.display = "none";
+    episodesView.style.display = "block";
+  });
+
+  showTitle.appendChild(showLink);
+
+  showElement.appendChild(showTitle);
+
+  const showImage = document.createElement("img");
+  showImage.alt = show.name;
+  showImage.loading = "lazy";
+  showImage.decoding = "async";
+  showImage.width = 210;
+  showImage.height = 295;
+
+  if (show.image && show.image.medium) {
+    showImage.src = show.image.medium;
+  }
+
+  const showSummary = document.createElement("p");
+  showSummary.textContent = show.summary
+    ? new DOMParser().parseFromString(show.summary, "text/html").body
+        .textContent
+    : "No summary available.";
+
+  const showGenres = document.createElement("p");
+  showGenres.textContent = `Genres: ${show.genres.join(", ") || "Unknown"}`;
+
+  const showStatus = document.createElement("p");
+  showStatus.textContent = `Status: ${show.status}`;
+
+  const showRating = document.createElement("p");
+  showRating.textContent = `Rating: ${show.rating.average || "Not available"}`;
+
+  const showRuntime = document.createElement("p");
+  showRuntime.textContent = `Runtime: ${show.runtime || "Unknown"} minutes`;
+
+  showElement.appendChild(showTitle);
+  showElement.appendChild(showImage);
+  showElement.appendChild(showSummary);
+  showElement.appendChild(showGenres);
+  showElement.appendChild(showStatus);
+  showElement.appendChild(showRating);
+  showElement.appendChild(showRuntime);
+
+  return showElement;
 }
 
 function displayEpisodeCount(episodeList) {
