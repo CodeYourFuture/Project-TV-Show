@@ -35,15 +35,16 @@
 
         <section id="episodes-view">
           <button id="back-to-shows">back to all shows</button>
-          <select id="show-selector">
+          <select id="show-selector" aria-label="Select a TV show">
             <option value="" selected disabled>Select a TV show</option>
           </select>
           <input
             type="text"
             id="search-input"
             placeholder="Search episodes..."
+            aria-label="Search episodes"
           />
-          <select id="episode-selector">
+          <select id="episode-selector" aria-label="Select an episode">
             <option value="" selected disabled>Select an episode</option>
             <option value="all">Show all episodes</option>
           </select>
