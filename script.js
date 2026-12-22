@@ -279,43 +279,48 @@ function displayEpisodes(episodeList) {
   episodeContainer.textContent = "";
 
   episodeList.forEach(function (episode) {
-    const episodeCode = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
-
-    const episodeElement = document.createElement("div");
-
-    const episodeTitle = document.createElement("h2");
-    const episodeSummary = document.createElement("p");
-
-    episodeTitle.textContent = episode.name;
-    episodeSummary.textContent = episode.summary
-      ? new DOMParser().parseFromString(episode.summary, "text/html").body
-          .textContent
-      : "No summary available.";
-
-    episodeElement.appendChild(episodeTitle);
-
-    const codeElement = document.createElement("h3");
-    codeElement.textContent = episodeCode;
-    episodeElement.appendChild(codeElement);
-
-    const imageElement = document.createElement("img");
-    imageElement.alt = episode.name;
-
-    if (episode.image && episode.image.medium) {
-      imageElement.src = episode.image.medium;
-      episodeElement.appendChild(imageElement);
-    }
-
-    episodeElement.appendChild(episodeSummary);
-
-    const linkElement = document.createElement("a");
-    linkElement.href = episode.url;
-    linkElement.target = "_blank";
-    linkElement.textContent = "View on TVMaze";
-    episodeElement.appendChild(linkElement);
-
+    const episodeElement = createEpisodeElement(episode);
     episodeContainer.appendChild(episodeElement);
   });
+}
+
+function createEpisodeElement(episode) {
+  const episodeCode = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+
+  const episodeElement = document.createElement("div");
+
+  const episodeTitle = document.createElement("h2");
+  const episodeSummary = document.createElement("p");
+
+  episodeTitle.textContent = episode.name;
+  episodeSummary.textContent = episode.summary
+    ? new DOMParser().parseFromString(episode.summary, "text/html").body
+        .textContent
+    : "No summary available.";
+
+  episodeElement.appendChild(episodeTitle);
+
+  const codeElement = document.createElement("h3");
+  codeElement.textContent = episodeCode;
+  episodeElement.appendChild(codeElement);
+
+  const imageElement = document.createElement("img");
+  imageElement.alt = episode.name;
+
+  if (episode.image && episode.image.medium) {
+    imageElement.src = episode.image.medium;
+    episodeElement.appendChild(imageElement);
+  }
+
+  episodeElement.appendChild(episodeSummary);
+
+  const linkElement = document.createElement("a");
+  linkElement.href = episode.url;
+  linkElement.target = "_blank";
+  linkElement.textContent = "View on TVMaze";
+  episodeElement.appendChild(linkElement);
+
+  return episodeElement;
 }
 
 window.onload = setup;
