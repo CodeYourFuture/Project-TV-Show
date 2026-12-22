@@ -12,8 +12,7 @@ function setup() {
   episodesView.style.display = "none";
 
   backToShows.addEventListener("click", function () {
-    episodesView.style.display = "none";
-    showsView.style.display = "block";
+    returnToShows(showsView, episodesView);
   });
 
   const showSearch = document.getElementById("show-search");
@@ -187,6 +186,11 @@ function setup() {
       showCount.textContent =
         "Sorry, we couldn't load the TV shows. Please try again.";
     });
+}
+
+function returnToShows(showsView, episodesView) {
+  episodesView.style.display = "none";
+  showsView.style.display = "block";
 }
 
 function displayShows(showList, showSelector, showsView, episodesView) {
