@@ -312,14 +312,21 @@ function createEpisodeElement(episode) {
 
   const episodeElement = document.createElement("div");
 
+
   const episodeTitle = document.createElement("h2");
   const episodeSummary = document.createElement("p");
+  
+    episodeTitle.textContent = episode.name;
 
-  episodeTitle.textContent = episode.name;
-  episodeSummary.textContent = episode.summary
-    ? new DOMParser().parseFromString(episode.summary, "text/html").body
-        .textContent
-    : "No summary available.";
+    const summaryParser = new DOMParser();
+    const parsedSummary = summaryParser.parseFromString(
+      episode.summary || "",
+      "text/html",
+    );
+    episodeSummary.textContent =
+      parsedSummary.body.textContent || "No summary available.";
+
+
 
   episodeElement.appendChild(episodeTitle);
 
