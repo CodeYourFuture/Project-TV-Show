@@ -143,7 +143,14 @@ function displayEpisodes(episodeList) {
     const episodeSummary = document.createElement("p");
 
     episodeTitle.textContent = episode.name;
-    episodeSummary.textContent = episode.summary || "No summary available.";
+
+    const summaryParser = new DOMParser();
+    const parsedSummary = summaryParser.parseFromString(
+      episode.summary || "",
+      "text/html",
+    );
+    episodeSummary.textContent =
+      parsedSummary.body.textContent || "No summary available.";
 
     episodeElement.appendChild(episodeTitle);
 
