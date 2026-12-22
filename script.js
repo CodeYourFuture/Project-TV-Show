@@ -213,7 +213,10 @@ function displayShows(showList, showSelector, showsView, episodesView) {
     }
 
     const showSummary = document.createElement("p");
-    showSummary.innerHTML = show.summary || "No summary available.";
+    showSummary.textContent = show.summary
+      ? new DOMParser().parseFromString(show.summary, "text/html").body
+          .textContent
+      : "No summary available.";
 
     const showGenres = document.createElement("p");
     showGenres.textContent = `Genres: ${show.genres.join(", ") || "Unknown"}`;
@@ -259,7 +262,10 @@ function displayEpisodes(episodeList) {
     const episodeSummary = document.createElement("p");
 
     episodeTitle.textContent = episode.name;
-    episodeSummary.innerHTML = episode.summary || "No summary available.";
+    episodeSummary.textContent = episode.summary
+      ? new DOMParser().parseFromString(episode.summary, "text/html").body
+          .textContent
+      : "No summary available.";
 
     episodeElement.appendChild(episodeTitle);
 
