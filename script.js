@@ -38,13 +38,7 @@ function setup() {
         return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
       });
 
-      shows.forEach(function (show) {
-        const option = document.createElement("option");
-        option.value = show.id;
-        option.textContent = show.name;
-
-        showSelector.appendChild(option);
-      });
+      populateShowSelector(shows, showSelector);
 
       displayShows(allShows, showSelector, showsView, episodesView);
 
@@ -191,6 +185,16 @@ function setup() {
 function returnToShows(showsView, episodesView) {
   episodesView.style.display = "none";
   showsView.style.display = "block";
+}
+
+function populateShowSelector(shows, showSelector) {
+  shows.forEach(function (show) {
+    const option = document.createElement("option");
+    option.value = show.id;
+    option.textContent = show.name;
+
+    showSelector.appendChild(option);
+  });
 }
 
 function displayShows(showList, showSelector, showsView, episodesView) {
