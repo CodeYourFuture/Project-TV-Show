@@ -17,7 +17,6 @@ function setup() {
 
   const showSearch = document.getElementById("show-search");
   const showCount = document.getElementById("show-count");
-  const showsContainer = document.getElementById("shows-container");
 
   let currentEpisodes = [];
   let selectedShowId = null;
@@ -121,17 +120,13 @@ function setup() {
       }
 
       showSearch.addEventListener("input", function () {
-        const searchTerm = showSearch.value.toLowerCase();
-
-        const filteredShows = allShows.filter(function (show) {
-          return (
-            show.name.toLowerCase().includes(searchTerm) ||
-            show.genres.join(" ").toLowerCase().includes(searchTerm) ||
-            (show.summary || "").toLowerCase().includes(searchTerm)
-          );
-        });
-
-        displayShows(filteredShows, showSelector, showsView, episodesView);
+        filterShows(
+          showSearch,
+          allShows,
+          showSelector,
+          showsView,
+          episodesView,
+        );
       });
 
       function loadEpisodes(episodes) {
@@ -195,6 +190,26 @@ function populateShowSelector(shows, showSelector) {
 
     showSelector.appendChild(option);
   });
+}
+
+function filterShows(
+  showSearch,
+  allShows,
+  showSelector,
+  showsView,
+  episodesView,
+) {
+  const searchTerm = showSearch.value.toLowerCase();
+
+  const filteredShows = allShows.filter(function (show) {
+    return (
+      show.name.toLowerCase().includes(searchTerm) ||
+      show.genres.join(" ").toLowerCase().includes(searchTerm) ||
+      (show.summary || "").toLowerCase().includes(searchTerm)
+    );
+  });
+
+  displayShows(filteredShows, showSelector, showsView, episodesView);
 }
 
 function displayShows(showList, showSelector, showsView, episodesView) {
