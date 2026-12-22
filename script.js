@@ -66,6 +66,20 @@ function setup() {
         document.getElementById("episode-count").textContent =
           "Loading episodes, please wait...";
 
+        handleEpisodeRequest(
+          episodesUrl,
+          episodeCache,
+          requestShowId,
+          loadEpisodes,
+        );
+      });
+
+      function handleEpisodeRequest(
+        episodesUrl,
+        episodeCache,
+        requestShowId,
+        loadEpisodes,
+      ) {
         if (episodeCache.has(episodesUrl)) {
           episodeCache
             .get(episodesUrl)
@@ -111,7 +125,7 @@ function setup() {
             document.getElementById("episode-count").textContent =
               "Sorry, we couldn't load the episodes. Please try again.";
           });
-      });
+      }
 
       showSearch.addEventListener("input", function () {
         const searchTerm = showSearch.value.toLowerCase();
