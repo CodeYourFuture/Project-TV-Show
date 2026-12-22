@@ -1,4 +1,23 @@
 //You can edit ALL of the code here
+function fetchData(url, errorMessage) {
+  return fetch(url).then(function (response) {
+    if (!response.ok) {
+      throw new Error(errorMessage);
+    }
+    return response.json();
+  });
+}
+
+function getEpisodes(showId, episodeCache) {
+  const episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
+
+  if (!episodeCache.has(episodesUrl)) {
+    const episodeRequest = fetchData(episodesUrl, "Failed to load episodes");
+    episodeCache.set(episodesUrl, episodeRequest);
+  }
+  return episodeCache.get(episodesUrl);
+}
+
 function setup() {
   const searchInput = document.getElementById("search-input");
   const episodeSelector = document.getElementById("episode-selector");
@@ -8,14 +27,7 @@ function setup() {
   let currentEpisodes = [];
   let selectedShowId = null;
 
-  fetch("https://api.tvmaze.com/shows")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Failed to load TV shows");
-      }
-
-      return response.json();
-    })
+  fetchData("https://api.tvmaze.com/shows", "Failed to load TV shows")
     .then(function (shows) {
       shows.sort(function (a, b) {
         return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
@@ -32,7 +44,6 @@ function setup() {
       showSelector.addEventListener("change", function () {
         selectedShowId = showSelector.value;
         const requestShowId = selectedShowId;
-        const episodesUrl = `https://api.tvmaze.com/shows/${selectedShowId}/episodes`;
 
         episodeSelector.innerHTML = `
   <option value="" selected disabled>Select an episode</option>
@@ -46,41 +57,12 @@ function setup() {
         document.getElementById("episode-count").textContent =
           "Loading episodes, please wait...";
 
-        if (episodeCache.has(episodesUrl)) {
-          episodeCache
-            .get(episodesUrl)
-            .then(function (episodes) {
-              if (requestShowId !== selectedShowId) {
-                return;
-              }
-              currentEpisodes = episodes;
-              loadEpisodes(episodes);
-            })
-            .catch(function () {
-              if (requestShowId !== selectedShowId) {
-                return;
-              }
-              document.getElementById("episode-count").textContent =
-                "Sorry, we couldn't load the episodes. Please try again.";
-            });
-
-          return;
-        }
-
-        const episodeRequest = fetch(episodesUrl).then(function (response) {
-          if (!response.ok) {
-            throw new Error("Failed to load episodes");
-          }
-          return response.json();
-        });
-
-        episodeCache.set(episodesUrl, episodeRequest);
-
-        episodeRequest
+        getEpisodes(selectedShowId, episodeCache)
           .then(function (episodes) {
             if (requestShowId !== selectedShowId) {
               return;
             }
+
             currentEpisodes = episodes;
             loadEpisodes(episodes);
           })
