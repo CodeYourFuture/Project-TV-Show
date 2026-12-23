@@ -4,6 +4,10 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TV Show Project | Sakiya Mayow (zakiaao-tech)</title>
+    <meta
+      name="description"
+      content="Explore TV shows, discover episodes, and search for your favourite series."
+    />
     <link href="style.css" rel="stylesheet" />
     <link rel="icon" href="/favicon.ico" type="image/x-icon" />
   </head>
@@ -37,9 +41,48 @@
         <p id="episode-count">Please select a TV show</p>
         <div id="episodes-container"></div>
       </section>
+      <main>
+        <header class="page-header">
+          <h1>Discover Your Next TV Favourite Show</h1>
+          <p>Explore TV shows and find your next episode to watch</p>
+        </header>
+        <section id="shows-view">
+          <h2>Browse TV Shows</h2>
+
+          <input
+            type="text"
+            id="show-search"
+            placeholder="Search TV shows..."
+            aria-label="Search TV shows"
+          />
+          <p id="show-count">Loading TV shows, please wait...</p>
+
+          <div id="shows-container"></div>
+        </section>
+
+        <section id="episodes-view">
+          <button id="back-to-shows">back to all shows</button>
+          <select id="show-selector" aria-label="Select a TV show">
+            <option value="" selected disabled>Select a TV show</option>
+          </select>
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Search episodes..."
+            aria-label="Search episodes"
+          />
+          <select id="episode-selector" aria-label="Select an episode">
+            <option value="" selected disabled>Select an episode</option>
+            <option value="all">Show all episodes</option>
+          </select>
+
+          <p id="episode-count">Please select a TV show.</p>
+          <div id="episodes-container"></div>
+        </section>
+      </main>
     </div>
 
     <!-- Loads YOUR javascript code -->
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
   </body>
 </html>
