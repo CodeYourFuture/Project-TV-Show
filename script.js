@@ -45,6 +45,48 @@ function loadEpisodes(episodes, episodeSelector) {
   displayEpisodes(episodes);
 }
 
+function handleShowChange(
+  showSelector,
+  episodeSelector,
+  searchInput,
+  episodeCache,
+  currentEpisodes,
+) {
+  showSelector.addEventListener("change", function () {
+    const selectedShowId = showSelector.value;
+    const requestShowId = selectedShowId;
+
+    episodeSelector.innerHTML = `
+  <option value="" selected disabled>Select an episode</option>
+  <option value="all">Show all episodes</option>
+  `;
+
+    searchInput.value = "";
+    currentEpisodes.length = 0;
+
+    document.getElementById("episodes-container").textContent = "";
+    document.getElementById("episode-count").textContent =
+      "Loading episodes, please wait...";
+
+    getEpisodes(selectedShowId, episodeCache)
+      .then(function (episodes) {
+        if (requestShowId !== showSelector.value) {
+          return;
+        }
+
+        currentEpisodes.push(...episodes);
+        loadEpisodes(episodes, episodeSelector);
+      })
+      .catch(function () {
+        if (requestShowId !== showSelector.value) {
+          return;
+        }
+        document.getElementById("episode-count").textContent =
+          "Sorry, we couldn't load the episodes. Please try again.";
+      });
+  });
+}
+
 function setup() {
   const searchInput = document.getElementById("search-input");
   const episodeSelector = document.getElementById("episode-selector");
@@ -73,39 +115,13 @@ function setup() {
           showSelector.dispatchEvent(new Event("change"));
         });
 
-      showSelector.addEventListener("change", function () {
-        selectedShowId = showSelector.value;
-        const requestShowId = selectedShowId;
-
-        episodeSelector.innerHTML = `
-  <option value="" selected disabled>Select an episode</option>
-  <option value="all">Show all episodes</option>
-  `;
-
-        searchInput.value = "";
-        currentEpisodes = [];
-
-        document.getElementById("episodes-container").textContent = "";
-        document.getElementById("episode-count").textContent =
-          "Loading episodes, please wait...";
-
-        getEpisodes(selectedShowId, episodeCache)
-          .then(function (episodes) {
-            if (requestShowId !== selectedShowId) {
-              return;
-            }
-
-            currentEpisodes = episodes;
-            loadEpisodes(episodes, episodeSelector);
-          })
-          .catch(function () {
-            if (requestShowId !== selectedShowId) {
-              return;
-            }
-            document.getElementById("episode-count").textContent =
-              "Sorry, we couldn't load the episodes. Please try again.";
-          });
-      });
+      handleShowChange(
+        showSelector,
+        episodeSelector,
+        searchInput,
+        episodeCache,
+        currentEpisodes,
+      );
 
       episodeSelector.addEventListener("change", function () {
         if (episodeSelector.value === "all" || episodeSelector.value === "") {
