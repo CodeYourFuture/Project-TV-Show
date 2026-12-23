@@ -1,21 +1,31 @@
 //You can edit ALL of the code here
-function fetchData(url, errorMessage) {
+function fetchData(url) {
   return fetch(url).then(function (response) {
     if (!response.ok) {
-      throw new Error(errorMessage);
+      throw new Error("Request failed");
     }
     return response.json();
   });
 }
 
-function getEpisodes(showId, episodeCache) {
+async function getEpisodes(showId, episodeCache) {
   const episodesUrl = `https://api.tvmaze.com/shows/${showId}/episodes`;
 
-  if (!episodeCache.has(episodesUrl)) {
-    const episodeRequest = fetchData(episodesUrl, "Failed to load episodes");
-    episodeCache.set(episodesUrl, episodeRequest);
+  if (episodeCache.has(episodesUrl)) {
+    return episodeCache.get(episodesUrl);
   }
-  return episodeCache.get(episodesUrl);
+
+  try {
+    const episodes = await fetchData(episodesUrl);
+    episodeCache.set(episodesUrl, episodes);
+    return episodes;
+  } catch (error) {
+    throw new Error("Failed to load episodes");
+  }
+}
+
+function getEpisodeCode(episode) {
+  return `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
 }
 
 function displayShowOptions(shows, showSelector, showListSelector) {
@@ -36,7 +46,7 @@ function loadEpisodes(episodes, episodeSelector) {
   episodes.forEach(function (episode) {
     const option = document.createElement("option");
     option.value = episode.id;
-    option.textContent = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")} - ${episode.name}`;
+    option.textContent = `${getEpisodeCode(episode)} - ${episode.name}`;
 
     episodeSelector.appendChild(option);
   });
@@ -96,7 +106,7 @@ function setup() {
   let currentEpisodes = [];
   let selectedShowId = null;
 
-  fetchData("https://api.tvmaze.com/shows", "Failed to load TV shows")
+  fetchData("https://api.tvmaze.com/shows")
     .then(function (shows) {
       shows.sort(function (a, b) {
         return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
@@ -170,7 +180,7 @@ function displayEpisodes(episodeList) {
   episodeContainer.textContent = "";
 
   episodeList.forEach(function (episode) {
-    const episodeCode = `S${String(episode.season).padStart(2, "0")}E${String(episode.number).padStart(2, "0")}`;
+    const episodeCode = getEpisodeCode(episode);
 
     const episodeElement = document.createElement("div");
 
