@@ -14,6 +14,33 @@
 
   <body>
     <div id="root">
+      <header class="page-header">
+        <h1>Discover Your Next TV Favourite Show</h1>
+        <p>Explore TV shows and find your next episode to watch</p>
+      </header>
+
+      <section id="shows-view">
+        <h2>TV Shows</h2>
+        <select id="show-list-selector">
+          <option value="" selected disabled>Select a TV show</option>
+        </select>
+      </section>
+
+      <section id="episodes-view">
+        <select id="show-selector">
+          <option value="" selected disabled>Select a TV show</option>
+        </select>
+
+        <input type="text" id="search-input" placeholder="Search episodes..." />
+
+        <select id="episode-selector">
+          <option value="" selected disabled>Select an episode</option>
+          <option value="all">Show all episodes</option>
+        </select>
+
+        <p id="episode-count">Please select a TV show</p>
+        <div id="episodes-container"></div>
+      </section>
       <main>
         <header class="page-header">
           <h1>Discover Your Next TV Favourite Show</h1>
