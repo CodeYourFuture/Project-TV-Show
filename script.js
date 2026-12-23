@@ -120,12 +120,6 @@ function setup() {
   let selectedShowId = null;
   let allShows = [];
 
-  fetch("https://api.tvmaze.com/shows")
-    .then(function (response) {
-      if (!response.ok) {
-        throw new Error("Failed to load TV shows");
-      }
-
   fetchData("https://api.tvmaze.com/shows")
     .then(function (shows) {
       allShows = shows;
@@ -140,10 +134,26 @@ function setup() {
         document.getElementById("show-list-selector"),
       );
 
+      filterShows(showSearch, allShows, showSelector, showsView, episodesView);
+
+      showSearch.addEventListener("input", function () {
+        filterShows(
+          showSearch,
+          allShows,
+          showSelector,
+          showsView,
+          episodesView,
+        );
+      });
+
       document
         .getElementById("show-list-selector")
         .addEventListener("change", function () {
           showSelector.value = this.value;
+
+          showsView.style.display = "none";
+          episodesView.style.display = "block";
+
           showSelector.dispatchEvent(new Event("change"));
         });
 
@@ -325,21 +335,18 @@ function createEpisodeElement(episode) {
 
   const episodeElement = document.createElement("div");
 
-
   const episodeTitle = document.createElement("h2");
   const episodeSummary = document.createElement("p");
-  
-    episodeTitle.textContent = episode.name;
 
-    const summaryParser = new DOMParser();
-    const parsedSummary = summaryParser.parseFromString(
-      episode.summary || "",
-      "text/html",
-    );
-    episodeSummary.textContent =
-      parsedSummary.body.textContent || "No summary available.";
+  episodeTitle.textContent = episode.name;
 
-
+  const summaryParser = new DOMParser();
+  const parsedSummary = summaryParser.parseFromString(
+    episode.summary || "",
+    "text/html",
+  );
+  episodeSummary.textContent =
+    parsedSummary.body.textContent || "No summary available.";
 
   episodeElement.appendChild(episodeTitle);
 
